@@ -50,19 +50,15 @@ export class CommentsService {
   async createComment(commentDto: CreateCommentDTO) {
     const comment = this.repository.create(commentDto);
     if (commentDto.parentId) {
-      const parentComment = await this.repository.findOne({
-        where: { id: commentDto.parentId },
+      comment.parent = await this.repository.findOneByOrFail({
+        id: commentDto.parentId,
       });
-      if (!parentComment) {
-        throw new Error("Parent comment not found");
-      }
-      comment.parent = parentComment;
     }
     return await this.repository.save(comment);
   }
 
   async updateComment(id: string, content: string): Promise<CommentDTO | null> {
-    const comment = await this.repository.findOne({ where: { id } });
+    const comment = await this.repository.findOneByOrFail({ id });
     if (!comment) {
       return null;
     }
