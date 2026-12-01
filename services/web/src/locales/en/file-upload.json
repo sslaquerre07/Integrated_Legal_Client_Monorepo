@@ -2,6 +2,7 @@
   "FileUpload": {
     "loadingStatus": "Loading folder...",
     "errorPrefix": "An Error occurred:",
+    "retryButtonContent": "Try again",
     "sections": {
       "folders": "Folders",
       "files": "Files"

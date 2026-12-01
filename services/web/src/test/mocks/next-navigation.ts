@@ -6,13 +6,20 @@ export const mockRouter = {
   prefetch: jest.fn(),
 };
 
+export const mockUseParams = jest.fn(
+  () => ({}) as Record<string, string | string[]>,
+);
+
 export const navigationMock = {
   ...jest.requireActual("next/navigation"),
   useRouter: () => mockRouter,
+  useParams: mockUseParams,
   usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),
 };
 
 export function resetNavigationMock() {
   Object.values(mockRouter).forEach((fn) => fn.mockReset());
+  mockUseParams.mockReset();
+  mockUseParams.mockReturnValue({});
 }

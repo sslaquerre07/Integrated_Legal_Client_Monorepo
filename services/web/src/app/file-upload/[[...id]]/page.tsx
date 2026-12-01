@@ -19,7 +19,7 @@ export default function FileUploadPage({ params }: FileUploadPageProps) {
   const { id } = use(params);
   const folderId = id !== undefined ? id[0] : null;
   if ((id?.length ?? 0) > 1) notFound(); // 404 error if the user mangles the url
-  
+
   const { isLoading, isError, error } = useGetFolderStructureQuery(
     folderStructureArgs(folderId),
   );
