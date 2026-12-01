@@ -68,10 +68,9 @@ async function renderPage({
   );
   const params = folderId ? { id: [folderId] } : {};
   await act(async () => {
-    renderWithProviders(
-      <FileUploadPage params={Promise.resolve(params)} />,
-      { store },
-    );
+    renderWithProviders(<FileUploadPage params={Promise.resolve(params)} />, {
+      store,
+    });
   });
 }
 
@@ -93,19 +92,17 @@ describe("FileUploadPage", () => {
   });
 
   it("shows an error state when the folder structure fails to load", async () => {
+    const errorFixture = {
+      status: "bad",
+      error: "demo error",
+    };
     mockUseGetFolderStructureQuery.mockReturnValue({
       isLoading: false,
       isError: true,
-      error: {
-        status: "bad",
-        error: "demo error",
-      },
+      error: errorFixture,
     });
 
-    await expect(renderPage()).rejects.toEqual({
-      status: "bad",
-      error: "demo error",
-    });
+    await expect(renderPage()).rejects.toEqual(errorFixture);
   });
 
   it("renders folders and files in separate sections", async () => {
