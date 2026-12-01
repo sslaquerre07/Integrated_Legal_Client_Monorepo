@@ -1,19 +1,16 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { baseApi } from "./nodesApi/baseApi";
-import folderNavReducer from "./folderNav/folderNavSlice";
 
 export const makeStore = () =>
   configureStore({
-  reducer: {
-    folderNav: folderNavReducer,
-    [baseApi.reducerPath]: baseApi.reducer,
-  },
+    reducer: {
+      [baseApi.reducerPath]: baseApi.reducer,
+    },
 
-  middleware: (getDefaultMiddleware) => {
-    return getDefaultMiddleware().concat(baseApi.middleware);
-  },
-});
-
+    middleware: (getDefaultMiddleware) => {
+      return getDefaultMiddleware().concat(baseApi.middleware);
+    },
+  });
 
 // Create store that this app will use
 export const store = makeStore();
