@@ -65,7 +65,7 @@ describe("NodeSection", () => {
     expect(screen.getAllByTestId("node-card")).toHaveLength(1);
   });
 
-  it("back button works in folder section", () => {
+  it("navigates back when the back button is pressed", () => {
     mockUseParams.mockReturnValue({
       id: [rootFolderMockData.id],
     });
