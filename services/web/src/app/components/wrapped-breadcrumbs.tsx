@@ -60,7 +60,7 @@ export default function WrappedBreadcrumbs({
     }
   };
 
-  // Navigates to the href if need by and closes the modal
+  // Navigates to the href (if need be) and closes the modal
   const handleClose = (href?: string) => {
     if (href) router.push(href);
     setAnchorEl(null);
