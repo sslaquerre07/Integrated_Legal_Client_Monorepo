@@ -6,6 +6,8 @@ import MenuItem from "@mui/material/MenuItem";
 import IconButton from "@mui/material/IconButton";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import { useRouter } from "next/navigation";
+import MuiLink from "@mui/material/Link";
+import { Typography } from "@mui/material";
 import Link from "next/link";
 
 type Crumb = {
@@ -18,62 +20,71 @@ type WrappedBreadcrumbsProps = {
   crumbs: Crumb[];
 };
 
-export default function WrappedBreadcrumbs({ crumbs }: WrappedBreadcrumbsProps) {
+export default function WrappedBreadcrumbs({
+  crumbs,
+}: WrappedBreadcrumbsProps) {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
   const open = Boolean(anchorEl);
   const router = useRouter();
 
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement> | null) => {
+  const handleOpenDropdown = (
+    event: React.MouseEvent<HTMLButtonElement> | null,
+  ) => {
     if (event) {
       setAnchorEl(event.currentTarget);
     }
   };
 
-  // Navigates to the href and closes the modal
-  const handleClose = (href: string) => {
-    router.push(href);
+  // Navigates to the href and/or closes the modal
+  const handleClose = (href?: string) => {
+    if (href) router.push(href);
     setAnchorEl(null);
   };
 
-  // Use Menu Strategy (at first)
   const firstCrumb = crumbs[0];
   const middleCrumbs = crumbs.slice(1, -2);
   const lastCrumbs = crumbs.slice(-2).filter((crumb) => crumb !== firstCrumb);
 
   return (
     <Fragment>
-      <Menu
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-        aria-labelledby="with-menu-demo-breadcrumbs"
-      >
+      <Menu anchorEl={anchorEl} open={open} onClose={() => handleClose()}>
         {middleCrumbs.map((crumb: Crumb) => {
           return (
-            <MenuItem key={crumb.href} onClick={() => handleClose(crumb.href)}>
-              {crumb.name}
+            <MenuItem
+              key={crumb.href}
+              onClick={() => handleClose(crumb.href)}
+              sx={{ maxWidth: 500 }}
+              title={crumb.name} // Shows the full name on hover
+            >
+              <Typography noWrap>{crumb.name}</Typography>
             </MenuItem>
           );
         })}
       </Menu>
       <Breadcrumbs
         maxItems={8}
-        aria-label="breadcrumbs"
-        sx={{ maxWidth: 500, color: "common.white" }}
+        aria-label="breadcrumbs" //TODO: Move this to locales
+        sx={{
+          color: "common.white",
+        }}
       >
         {/* Render the first crumb */}
-        <Link
+        <MuiLink
+          component={Link}
           key={firstCrumb.href}
           className="text-inherit no-underline hover:underline"
           color="inherit"
           href={firstCrumb.href}
+          title={firstCrumb.name}
+          sx={{ display: "block", maxWidth: 160 }}
+          noWrap
         >
           {firstCrumb.name}
-        </Link>
+        </MuiLink>
 
         {/* Render the menu condensation, if there are many crumbs*/}
         {middleCrumbs.length > 0 ? (
-          <IconButton color="inherit" size="small" onClick={handleClick}>
+          <IconButton color="inherit" size="small" onClick={handleOpenDropdown}>
             <MoreHorizIcon />
           </IconButton>
         ) : null}
@@ -82,14 +93,18 @@ export default function WrappedBreadcrumbs({ crumbs }: WrappedBreadcrumbsProps) 
         {lastCrumbs.length > 0
           ? lastCrumbs.map((crumb) => {
               return (
-                <Link
+                <MuiLink
+                  component={Link}
                   key={crumb.href}
                   className="text-inherit no-underline hover:underline"
                   color="inherit"
                   href={crumb.href}
+                  title={crumb.name}
+                  sx={{ display: "block", maxWidth: 160 }}
+                  noWrap
                 >
                   {crumb.name}
-                </Link>
+                </MuiLink>
               );
             })
           : null}
