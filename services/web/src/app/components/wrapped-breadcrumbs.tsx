@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import MuiLink from "@mui/material/Link";
 import { Typography } from "@mui/material";
 import Link from "next/link";
+import { messages } from "$src/i18n/messages";
 
 type Crumb = {
   href: string;
@@ -63,7 +64,7 @@ export default function WrappedBreadcrumbs({
       </Menu>
       <Breadcrumbs
         maxItems={8}
-        aria-label="breadcrumbs" //TODO: Move this to locales
+        aria-label={messages.Components.breadcrumbs}
         sx={{
           color: "common.white",
         }}

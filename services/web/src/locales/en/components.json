@@ -1,5 +1,6 @@
 {
   "Components": {
-    "backButton": "Go back"
+    "backButton": "Go back",
+    "breadcrumbs": "Breadcrumbs"
   }
 }
