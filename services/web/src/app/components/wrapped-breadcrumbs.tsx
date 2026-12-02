@@ -11,10 +11,33 @@ import { Typography } from "@mui/material";
 import Link from "next/link";
 import { messages } from "$src/i18n/messages";
 
+// TODO: Remove once breadcrumbs are hooked up
+const HARDCODED_CRUMBS: Crumb[] = [
+  {
+    href: "/file-upload",
+    name: "Home",
+  },
+  {
+    href: "#",
+    name: "Folder 1",
+  },
+  {
+    href: "#",
+    name: "Folder 2",
+  },
+  {
+    href: "#",
+    name: "Folder 3",
+  },
+  {
+    href: "#",
+    name: "Folder 4",
+  },
+];
+
 type Crumb = {
   href: string;
   name: string;
-  isActive: boolean;
 };
 
 type WrappedBreadcrumbsProps = {
@@ -24,6 +47,7 @@ type WrappedBreadcrumbsProps = {
 export default function WrappedBreadcrumbs({
   crumbs,
 }: WrappedBreadcrumbsProps) {
+  crumbs = HARDCODED_CRUMBS; // Temporary
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
   const open = Boolean(anchorEl);
   const router = useRouter();
@@ -36,7 +60,7 @@ export default function WrappedBreadcrumbs({
     }
   };
 
-  // Navigates to the href and/or closes the modal
+  // Navigates to the href if need by and closes the modal
   const handleClose = (href?: string) => {
     if (href) router.push(href);
     setAnchorEl(null);
