@@ -82,41 +82,6 @@ const HARDCODED_CRUMBS = [
     name: "Variants",
     isActive: false,
   },
-  {
-    href: "/folders/b5a0e8c6-2f7d-4917-b3c4-9e8d1f6a0b27",
-    name: "Round 3",
-    isActive: false,
-  },
-  {
-    href: "/folders/72e4f9d1-c8b5-4a3e-94f7-3b2a6e0d8c58",
-    name: "Feedback",
-    isActive: false,
-  },
-  {
-    href: "/folders/9f1c6a3e-0d5b-4e8f-a2c9-7e4b8d1f5a06",
-    name: "Legal Review",
-    isActive: false,
-  },
-  {
-    href: "/folders/2c7b4e90-6a1f-4d3c-8b5e-f0a9c3d2e714",
-    name: "Exports",
-    isActive: false,
-  },
-  {
-    href: "/folders/e08d2b7f-5c9a-4f14-9d6b-2a8e4f0c1b93",
-    name: "Archived",
-    isActive: false,
-  },
-  {
-    href: "/folders/58f3a6c2-d1e9-4b07-a4f8-6c0d9e2b7a41",
-    name: "Old Drafts",
-    isActive: false,
-  },
-  {
-    href: "/folders/c6e9d4b1-7f20-4a85-b9e3-1d5f8a0c6e62",
-    name: "Final v2 (copy)",
-    isActive: true,
-  },
 ];
 export default function NodeSection({
   isFolderNodeSection = false,

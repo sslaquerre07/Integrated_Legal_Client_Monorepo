@@ -22,7 +22,11 @@ export default function WrappedBreadcrumbs({
   crumbs,
 }: WrappedBreadcrumbsProps) {
   return (
-    <Breadcrumbs maxItems={8} aria-label="breadcrumb">
+    <Breadcrumbs
+      maxItems={8}
+      aria-label="breadcrumb"
+      sx={{ maxWidth: 450, color: "common.white" }}
+    >
       {crumbs.map((crumb: Crumb) => {
         if (!crumb.isActive) {
           return (
@@ -37,7 +41,7 @@ export default function WrappedBreadcrumbs({
           );
         } else {
           return (
-            <Typography key={crumb.href} sx={{ color: "text.primary" }}>
+            <Typography key={crumb.href} sx={{ color: "inherit" }}>
               {crumb.name}
             </Typography>
           );
