@@ -71,6 +71,7 @@ export class NodesService {
     const node = this.repository.create(nodeDto);
     if (nodeDto.parentId) {
       const parentNode = await this.getNodeById(nodeDto.parentId);
+      if (!parentNode.isFolder) throw new ConflictException("Cannot add a node to a file");
       node.parent = parentNode;
     }
 
