@@ -12,7 +12,7 @@ type ErrorPageProps = {
   retry: () => void;
 };
 
-export default function FileUploadError({ error, retry }: ErrorPageProps) {
+export default function Error({ error, retry }: ErrorPageProps) {
   return (
     <Stack className="bg-company min-h-screen text-white p-8 flex justify-center items-center flex-col gap-7">
       <Typography>{`${messages.FileUpload.errorPrefix} ${getErrorMessage(error)}`}</Typography>

@@ -8,7 +8,7 @@ import { folderStructureArgs } from "$src/utils/node-helper";
 import { Stack } from "@mui/material";
 import { selectFilesAndFolders } from "$src/store/nodesApi/selectors";
 import { use } from "react";
-import Loading from "./loading";
+import Loading from "$src/app/loading";
 import { notFound } from "next/navigation";
 
 type FileUploadPageProps = {
