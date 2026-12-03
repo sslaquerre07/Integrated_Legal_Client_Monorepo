@@ -9,7 +9,11 @@ import CreateFolderForm from "./create-folder-form";
 import { Stack } from "@mui/material";
 import BackButton from "$src/app/components/back-button";
 import { useParams } from "next/navigation";
-import WrappedBreadcrumbs from "$src/app/components/wrapped-breadcrumbs";
+import WrappedBreadcrumbs, {
+  Crumb,
+} from "$src/app/components/wrapped-breadcrumbs";
+import { useSelector } from "react-redux";
+import { selectPath } from "$src/store/nodesApi/selectors";
 
 type NodeSectionProps = {
   isFolderNodeSection?: boolean; // Currently, we have 2 different sections - Files and Folder
@@ -30,6 +34,14 @@ export default function NodeSection({
   const createFileModalTitle = messages.FileUpload.createFileModal.title;
   const createFolderModalTitle = messages.FileUpload.createFolderModal.title;
 
+  const crumbs: Crumb[] = useSelector(selectPath(folderId)).map((path) => {
+    return {
+      name: path.name,
+      href: path.id ? `/file-upload/${path.id}` : `/file-upload/`,
+    };
+  });
+  // const crumbs: Crumb[] = [];
+
   return (
     <>
       <Stack className="flex flex-row items-center justify-between">
@@ -41,7 +53,7 @@ export default function NodeSection({
         </Stack>
         {isFolderNodeSection ? (
           <>
-            <WrappedBreadcrumbs crumbs={[]} />
+            <WrappedBreadcrumbs crumbs={crumbs} />
             <Stack className="flex flex-row items-center gap-2">
               <WrappedModal
                 title={createFileModalTitle}
