@@ -40,7 +40,6 @@ export default function NodeSection({
       href: path.id ? `/file-upload/${path.id}` : `/file-upload/`,
     };
   });
-  // const crumbs: Crumb[] = [];
 
   return (
     <>
