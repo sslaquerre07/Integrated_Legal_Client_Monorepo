@@ -9,6 +9,7 @@ import CreateFolderForm from "./create-folder-form";
 import { Stack } from "@mui/material";
 import BackButton from "$src/app/components/back-button";
 import { useParams } from "next/navigation";
+import WrappedBreadcrumbs from "$src/app/components/wrapped-breadcrumbs";
 
 type NodeSectionProps = {
   isFolderNodeSection?: boolean; // Currently, we have 2 different sections - Files and Folder
@@ -39,25 +40,31 @@ export default function NodeSection({
           </span>
         </Stack>
         {isFolderNodeSection ? (
-          <Stack className="flex flex-row items-center gap-2">
-            <WrappedModal
-              title={createFileModalTitle}
-              content={<CreateFileForm />}
-              trigger={(open) => (
-                <WrappedButton onClick={open} content={createFileModalTitle} />
-              )}
-            />
-            <WrappedModal
-              title={createFolderModalTitle}
-              content={<CreateFolderForm />}
-              trigger={(open) => (
-                <WrappedButton
-                  onClick={open}
-                  content={createFolderModalTitle}
-                />
-              )}
-            />
-          </Stack>
+          <>
+            <WrappedBreadcrumbs crumbs={[]} />
+            <Stack className="flex flex-row items-center gap-2">
+              <WrappedModal
+                title={createFileModalTitle}
+                content={<CreateFileForm />}
+                trigger={(open) => (
+                  <WrappedButton
+                    onClick={open}
+                    content={createFileModalTitle}
+                  />
+                )}
+              />
+              <WrappedModal
+                title={createFolderModalTitle}
+                content={<CreateFolderForm />}
+                trigger={(open) => (
+                  <WrappedButton
+                    onClick={open}
+                    content={createFolderModalTitle}
+                  />
+                )}
+              />
+            </Stack>
+          </>
         ) : null}
       </Stack>
       <Stack direction="row" className="flex flex-wrap gap-4 py-4">
