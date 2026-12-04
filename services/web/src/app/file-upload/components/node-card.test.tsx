@@ -10,7 +10,6 @@ import {
   rootFileMockData,
   rootFolderMockData,
 } from "$src/test/fixtures/node-test-data";
-import { openFolder } from "$src/store/folderNav/folderNavSlice";
 import { renderWithProviders } from "$src/test/utils/render";
 import { messages } from "$src/i18n/messages";
 
@@ -42,11 +41,7 @@ describe("NodeCard", () => {
 
   const renderNodeCard = (node: NodeDto) => {
     const store = makeStore();
-    const dispatchSpy = jest.spyOn(store, "dispatch");
-    return {
-      dispatchSpy,
-      ...renderWithProviders(<NodeCard node={node} />, { store }),
-    };
+    return renderWithProviders(<NodeCard node={node} />, { store });
   };
 
   it("renders folder and file content with the appropriate icon", () => {
@@ -94,11 +89,11 @@ describe("NodeCard", () => {
     });
   });
 
-  it("opens the folder when its content is clicked", () => {
-    const { dispatchSpy } = renderNodeCard(rootFolderMockData);
+  it("links folder content to its route", () => {
+    renderNodeCard(rootFolderMockData);
 
-    fireEvent.click(screen.getByText(rootFolderMockData.name));
-
-    expect(dispatchSpy).toHaveBeenCalledWith(openFolder(rootFolderMockData.id));
+    expect(
+      screen.getByRole("link", { name: rootFolderMockData.name }),
+    ).toHaveAttribute("href", `/file-upload/${rootFolderMockData.id}`);
   });
 });

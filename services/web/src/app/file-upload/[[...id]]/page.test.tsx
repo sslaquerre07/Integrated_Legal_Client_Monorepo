@@ -1,11 +1,10 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { FolderStructureDto, NodeDto } from "@repo/types";
 import FileUploadPage from "./page";
 import {
   nodesApiSlice,
   useGetFolderStructureQuery,
 } from "$src/store/nodesApi/nodesApiSlice";
-import { openFolder } from "$src/store/folderNav/folderNavSlice";
 import { makeStore } from "$src/store/store";
 import { renderWithProviders } from "$src/test/utils/render";
 import { folderStructureArgs } from "$src/utils/node-helper";
@@ -60,7 +59,6 @@ async function renderPage({
   structure = emptyFolderStructure,
 }: { folderId?: string | null; structure?: FolderStructureDto } = {}) {
   const store = makeStore();
-  store.dispatch(openFolder(folderId));
   await store.dispatch(
     nodesApiSlice.util.upsertQueryData(
       "getFolderStructure",
@@ -68,7 +66,12 @@ async function renderPage({
       structure,
     ),
   );
-  return renderWithProviders(<FileUploadPage />, { store });
+  const params = folderId ? { id: [folderId] } : {};
+  await act(async () => {
+    renderWithProviders(<FileUploadPage params={Promise.resolve(params)} />, {
+      store,
+    });
+  });
 }
 
 describe("FileUploadPage", () => {
@@ -89,22 +92,17 @@ describe("FileUploadPage", () => {
   });
 
   it("shows an error state when the folder structure fails to load", async () => {
+    const errorFixture = {
+      status: "bad",
+      error: "demo error",
+    };
     mockUseGetFolderStructureQuery.mockReturnValue({
       isLoading: false,
       isError: true,
-      error: {
-        status: "bad",
-        error: "demo error",
-      },
+      error: errorFixture,
     });
 
-    await renderPage();
-
-    expect(
-      screen.getByText(`${messages.FileUpload.errorPrefix} demo error`),
-    ).toBeInTheDocument();
-    expect(screen.queryByTestId("folder-section")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("file-section")).not.toBeInTheDocument();
+    await expect(renderPage()).rejects.toEqual(errorFixture);
   });
 
   it("renders folders and files in separate sections", async () => {

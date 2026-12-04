@@ -2,20 +2,20 @@ import React from "react";
 import { FormControl, FormHelperText, Input, InputLabel } from "@mui/material";
 import WrappedButton from "$src/app/components/wrapped-button";
 import { useCreateFolderMutation } from "$src/store/nodesApi/nodesApiSlice";
-import { useSelector } from "react-redux";
 import { messages } from "$src/i18n/messages";
-import { selectCurrentFolderId } from "$src/store/folderNav/folderNavSlice";
+import { useParams } from "next/navigation";
 
 export default function CreateFolderForm() {
   const [folderName, setFolderName] = React.useState("");
   const [createFolder] = useCreateFolderMutation();
-  const currentFolderId = useSelector(selectCurrentFolderId);
+  const { id } = useParams<{ id: string[] }>();
+  const folderId = id !== undefined ? id[0] : null;
 
   const handleCreate = async () => {
     if (!folderName.trim()) return;
     await createFolder({
       name: folderName.trim(),
-      parentId: currentFolderId || undefined,
+      parentId: folderId || undefined,
     });
     setFolderName("");
   };

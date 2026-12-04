@@ -3,21 +3,21 @@
 import { useCreateFileMutation } from "$src/store/nodesApi/nodesApiSlice";
 import { FormControl, Input, Typography } from "@mui/material";
 import React, { useState } from "react";
-import { useSelector } from "react-redux";
 import WrappedButton from "../../components/wrapped-button";
-import { selectCurrentFolderId } from "$src/store/folderNav/folderNavSlice";
 import { getErrorMessage } from "$src/utils/general-helper";
 import { messages } from "$src/i18n/messages";
+import { useParams } from "next/navigation";
 
 export default function CreateFileForm() {
   const [createFile, { isError, error }] = useCreateFileMutation();
-  const currentFolderId = useSelector(selectCurrentFolderId);
+  const { id } = useParams<{ id: string[] }>();
+  const folderId = id !== undefined ? id[0] : null;
   const [files, setFiles] = useState<File[]>([]);
 
   // Uploads the user-selected files
   const handleCreateFile = () =>
     files.forEach((file) =>
-      createFile({ parentId: currentFolderId || undefined, file }),
+      createFile({ parentId: folderId || undefined, file }),
     );
 
   // Updates the state object whenever user changes their uploads

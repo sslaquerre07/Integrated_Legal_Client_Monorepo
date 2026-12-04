@@ -5,11 +5,11 @@ import {
   rootFileMockData,
   rootFolderMockData,
 } from "$src/test/fixtures/node-test-data";
-import NodeSection from "./node-section";
 import {
-  openFolder,
-  selectCurrentFolderId,
-} from "$src/store/folderNav/folderNavSlice";
+  mockRouter,
+  mockUseParams,
+} from "$src/test/mocks/next-navigation";
+import NodeSection from "./node-section";
 import { Typography } from "@mui/material";
 import { renderWithProviders } from "$src/test/utils/render";
 import { messages } from "$src/i18n/messages";
@@ -49,14 +49,10 @@ function renderSection(
   );
 }
 
-function makeStoreInsideFolder() {
-  const store = makeStore();
-  store.dispatch(openFolder(rootFolderMockData.id));
-  return store;
-}
-
 describe("NodeSection", () => {
   it("renders the correct number of child node cards in each section", () => {
+    mockUseParams.mockReturnValue({});
+
     const { rerender } = renderSection(
       [rootFolderMockData, rootFileMockData],
       true,
@@ -69,15 +65,16 @@ describe("NodeSection", () => {
     expect(screen.getAllByTestId("node-card")).toHaveLength(1);
   });
 
-  it("back button works in folder section", () => {
-    const { store } = renderSection([], true, makeStoreInsideFolder());
+  it("navigates back when the back button is pressed", () => {
+    mockUseParams.mockReturnValue({
+      id: [rootFolderMockData.id],
+    });
+
+    renderSection([], true);
     const backButtonLabel = messages.Components.backButton;
 
     fireEvent.click(screen.getByRole("button", { name: backButtonLabel }));
 
-    expect(selectCurrentFolderId(store.getState())).toBeFalsy();
-    expect(
-      screen.queryByRole("button", { name: backButtonLabel }),
-    ).not.toBeInTheDocument();
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 });

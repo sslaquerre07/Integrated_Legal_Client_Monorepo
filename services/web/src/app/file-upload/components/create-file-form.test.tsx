@@ -1,10 +1,10 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { useCreateFileMutation } from "$src/store/nodesApi/nodesApiSlice";
 import CreateFileForm from "./create-file-form";
-import { openFolder } from "$src/store/folderNav/folderNavSlice";
 import { makeStore } from "$src/store/store";
 import { renderWithProviders } from "$src/test/utils/render";
 import { messages } from "$src/i18n/messages";
+import { mockUseParams } from "$src/test/mocks/next-navigation";
 
 jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
   useCreateFileMutation: jest.fn(),
@@ -17,8 +17,8 @@ function getFileInput(container: HTMLElement) {
 }
 
 function renderForm(folderId: string | null = null) {
+  mockUseParams.mockReturnValue(folderId ? { id: [folderId] } : {});
   const store = makeStore();
-  store.dispatch(openFolder(folderId));
   return renderWithProviders(<CreateFileForm />, { store });
 }
 

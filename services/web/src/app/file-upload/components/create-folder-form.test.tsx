@@ -1,10 +1,10 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useCreateFolderMutation } from "$src/store/nodesApi/nodesApiSlice";
 import CreateFolderForm from "./create-folder-form";
-import { openFolder } from "$src/store/folderNav/folderNavSlice";
 import { makeStore } from "$src/store/store";
 import { renderWithProviders } from "$src/test/utils/render";
 import { messages } from "$src/i18n/messages";
+import { mockUseParams } from "$src/test/mocks/next-navigation";
 
 jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
   useCreateFolderMutation: jest.fn(),
@@ -13,8 +13,8 @@ jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
 const mockUseCreateFolderMutation = useCreateFolderMutation as jest.Mock;
 
 function renderForm(folderId: string | null = null) {
+  mockUseParams.mockReturnValue(folderId ? { id: [folderId] } : {});
   const store = makeStore();
-  store.dispatch(openFolder(folderId));
   return renderWithProviders(<CreateFolderForm />, { store });
 }
 

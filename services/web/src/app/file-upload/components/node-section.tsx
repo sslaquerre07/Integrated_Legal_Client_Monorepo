@@ -1,19 +1,14 @@
-"use client"
+"use client";
 import NodeCard from "$src/app/file-upload/components/node-card";
 import { NodeDto } from "@repo/types";
-import { useDispatch, useSelector } from "react-redux";
 import { messages } from "$src/i18n/messages";
-import {
-  openFolder,
-  selectCurrentFolderId,
-} from "$src/store/folderNav/folderNavSlice";
-import { selectBackId } from "$src/store/folderNav/selectors";
 import WrappedModal from "$src/app/components/wrapped-modal";
 import CreateFileForm from "./create-file-form";
 import WrappedButton from "$src/app/components/wrapped-button";
 import CreateFolderForm from "./create-folder-form";
 import { Stack } from "@mui/material";
 import BackButton from "$src/app/components/back-button";
+import { useParams } from "next/navigation";
 
 type NodeSectionProps = {
   isFolderNodeSection?: boolean; // Currently, we have 2 different sections - Files and Folder
@@ -24,17 +19,12 @@ export default function NodeSection({
   isFolderNodeSection = false,
   nodes,
 }: NodeSectionProps) {
-  const dispatch = useDispatch();
-  const backId = useSelector(selectBackId);
-
-  const handleGoBack = () => {
-    dispatch(openFolder(backId));
-  };
-
   const section_label = isFolderNodeSection
     ? messages.FileUpload.sections.folders
     : messages.FileUpload.sections.files;
-  const isAtRootFolder = useSelector(selectCurrentFolderId) ? false : true;
+  const { id } = useParams<{ id: string[] }>();
+  const folderId = id !== undefined ? id[0] : null;
+  const isAtRootFolder = folderId ? false : true;
 
   const createFileModalTitle = messages.FileUpload.createFileModal.title;
   const createFolderModalTitle = messages.FileUpload.createFolderModal.title;
@@ -43,9 +33,7 @@ export default function NodeSection({
     <>
       <Stack className="flex flex-row items-center justify-between">
         <Stack className="flex flex-row items-center gap-5">
-          {isFolderNodeSection && !isAtRootFolder ? (
-            <BackButton handleGoBack={handleGoBack} />
-          ) : null}
+          {isFolderNodeSection && !isAtRootFolder ? <BackButton /> : null}
           <span className="whitespace-nowrap text-2xl font-semibold text-white">
             {section_label}
           </span>
