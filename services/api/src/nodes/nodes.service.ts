@@ -47,11 +47,8 @@ export class NodesService {
   }
 
   async getFolderStructure(depth: number = 3, rootId?: string) {
-    // Two recursive walks in one query; one down to find nodes, the other up to build the path
-
     const query = `
-      WITH RECURSIVE 
-      node_tree AS (
+      WITH RECURSIVE node_tree AS (
         SELECT id, name, is_folder, parent_id, 1 AS level
         FROM nodes
         WHERE ($2::uuid IS NULL AND parent_id IS NULL)
@@ -63,11 +60,20 @@ export class NodesService {
         FROM nodes n
         INNER JOIN node_tree nt ON n.parent_id = nt.id
         WHERE nt.level < $1
-      ),
-      node_path AS (
+      )
+      SELECT * FROM node_tree ORDER BY level, name;
+    `;
+
+    const nodes = await this.repository.query(query, [depth, rootId ?? null]);
+    return this.normalizeTree(nodes);
+  }
+
+  async getPath(rootId?: string) {
+    const query = `
+      WITH RECURSIVE node_path AS (
         SELECT id, name, parent_id, 1 AS level
         FROM nodes
-        WHERE id = $2::uuid
+        WHERE id = $1::uuid
 
         UNION ALL
 
@@ -75,31 +81,10 @@ export class NodesService {
         FROM nodes n
         INNER JOIN node_path np ON n.id = np.parent_id
       )
-
-      SELECT
-        (
-          SELECT
-            COALESCE(json_agg(
-              json_build_object('id', id, 'name', name)
-              ORDER BY level DESC
-            ), '[]'::json) FROM node_path
-        ) AS path,
-        (
-          SELECT
-            COALESCE(json_agg(
-              json_build_object('id', id, 'name', name, 'is_folder', is_folder, 'parent_id', parent_id)
-              ORDER BY level, name
-            ), '[]'::json) FROM node_tree
-        ) AS nodes;
+      SELECT * FROM node_path ORDER BY level DESC;
     `;
 
-    const [{ nodes, path }] = await this.repository.query(query, [
-      depth,
-      rootId ?? null,
-    ]);
-
-    const folderStructure = { path, ...this.normalizeTree(nodes) };
-    return folderStructure;
+    return await this.repository.query(query, [rootId ?? null]);
   }
 
   async createNode(nodeDto: CreateNodeDto) {
