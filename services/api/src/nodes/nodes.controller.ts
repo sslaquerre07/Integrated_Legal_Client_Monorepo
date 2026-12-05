@@ -324,4 +324,20 @@ export class NodesController {
 
     return currentVersion;
   }
+
+  /**
+   * Retrieves all versions of a file node.
+   * @param id UUID of the file node.
+   */
+  @Get("/file-versions/:id")
+  async getAllFileVersions(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<UploadedFileVersion[]> {
+    const allVersions = await this.versionsService.getAllVersionEntriesById(id);
+    return allVersions.map((version) => ({
+      name: version.node.name,
+      version: version.nodeVersion,
+      fileType: version.fileType,
+    }));
+  }
 }
