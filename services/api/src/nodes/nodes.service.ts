@@ -3,7 +3,13 @@ import { ConflictException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ItemNode } from "../entities/node.entity";
-import { CreateNodeDto, NodeDto } from "@repo/types";
+import {
+  CreateNodeDto,
+  FolderStructureDto,
+  NodeDto,
+  SnakeCaseKeys,
+  TreeNodeDto,
+} from "@repo/types";
 
 @Injectable()
 export class NodesService {
@@ -13,10 +19,12 @@ export class NodesService {
   ) {}
 
   // Private helper functions
-  private normalizeTree(nodes: any[]) {
-    const tree: any[] = [];
-    const structuralMap = new Map<string, any>();
-    const entities: Record<string, any> = {};
+  private normalizeTree(
+    nodes: SnakeCaseKeys<NodeDto>[],
+  ): Partial<FolderStructureDto> {
+    const tree: TreeNodeDto[] = [];
+    const structuralMap = new Map<string, TreeNodeDto>();
+    const entities: Record<string, NodeDto> = {};
 
     nodes.forEach((node) => {
       entities[node.id] = <NodeDto>{
@@ -31,11 +39,17 @@ export class NodesService {
       });
     });
     nodes.forEach((node) => {
-      const structuralNode = structuralMap.get(node.id);
-      if (node.parent_id && structuralMap.has(node.parent_id)) {
-        structuralMap.get(node.parent_id).children.push(structuralNode);
-      } else {
-        tree.push(structuralNode);
+      if (structuralMap.has(node.id)) {
+        const structuralNode = structuralMap.get(node.id)!;
+        if (node.parent_id && structuralMap.has(node.parent_id)) {
+          const parentNode = entities[node.parent_id];
+          const structuralParentNode = structuralMap.get(node.parent_id)!;
+          if (parentNode.isFolder) {
+            structuralParentNode.children!.push(structuralNode);
+          }
+        } else {
+          tree.push(structuralNode);
+        }
       }
     });
 
