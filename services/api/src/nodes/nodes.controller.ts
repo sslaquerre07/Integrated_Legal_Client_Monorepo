@@ -323,12 +323,9 @@ export class NodesController {
   @Get("/file-versions/:id")
   async getAllFileVersions(
     @Param("id", new ParseUUIDPipe()) id: string,
-  ): Promise<UploadedFileVersion[]> {
-    const allVersions = await this.versionsService.getAllVersionEntriesById(id);
-    return allVersions.map((version) => ({
-      name: version.node.name,
-      version: version.nodeVersion,
-      fileType: version.fileType,
-    }));
+  ) {
+    
+
+    return await this.versionsService.getAllVersionEntriesById(id);
   }
 }
