@@ -330,16 +330,13 @@ export class NodesController {
    * @param id UUID of the file node.
    */
   @Get("/file-versions/:id")
-  async getAllFileVersions(
-    @Param("id", new ParseUUIDPipe()) id: string,
-  ) {
+  async getAllFileVersions(@Param("id", new ParseUUIDPipe()) id: string) {
     const node = await this.nodesService.getNodeById(id); // Will fail if the node doesn't exist
     if (node.isFolder) {
       throw new BadRequestException(
         "The specified node is a folder, not a file.",
       );
     }
-    return await this.filesService.retrieveAllFileVersions(id);
+    return await this.versionsService.getAllVersionEntriesById(id);
   }
-
 }
