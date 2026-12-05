@@ -25,7 +25,10 @@ export class VersionsService {
   }
 
   async getAllVersionEntriesById(nodeId: string) {
-    return this.repository.findBy({nodeId});
+    return this.repository.find({
+      where: { nodeId },
+      order: { createdAt: "DESC" },
+    });
   }
 
   async getNewerVersions(nodeId: string, nodeVersion: string): Promise<Version[]> {
