@@ -15,9 +15,10 @@ import Link from "next/link";
 
 type NodeCardProps = {
   node: NodeDto;
+  determineNavigationPath: (nodeId: string) => string;
 };
 
-export default function NodeCard({ node }: NodeCardProps) {
+export default function NodeCard({ node, determineNavigationPath }: NodeCardProps) {
   const { id, isFolder, name: content } = node;
   const [deleteNodesMutation] = useDeleteNodeMutation();
 
@@ -29,7 +30,7 @@ export default function NodeCard({ node }: NodeCardProps) {
     <Card className="flex items-center whitespace-nowrap rounded-lg bg-white/5 text-white">
       <CardActionArea
         component={Link}
-        href={isFolder ? `/file-upload/${id}` : `/file-view/${id}`}
+        href={determineNavigationPath(id)}
         className="flex min-w-0 flex-1 items-center justify-start gap-3 self-stretch py-4 pl-3 pr-3 font-roboto-mono text-xl font-bold"
       >
         {isFolder ? <FolderIcon fontSize="large" /> : undefined}

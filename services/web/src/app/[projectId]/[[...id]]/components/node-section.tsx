@@ -1,5 +1,5 @@
 "use client";
-import NodeCard from "$src/app/file-upload/components/node-card";
+import NodeCard from "$src/app/[projectId]/[[...id]]/components/node-card";
 import { NodeDto } from "@repo/types";
 import { messages } from "$src/i18n/messages";
 import WrappedModal from "$src/app/components/wrapped-modal";
@@ -8,8 +8,9 @@ import WrappedButton from "$src/app/components/wrapped-button";
 import CreateFolderForm from "./create-folder-form";
 import { Stack } from "@mui/material";
 import BackButton from "$src/app/components/back-button";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import WrappedBreadcrumbs from "$src/app/components/wrapped-breadcrumbs";
+import { ProjectHomeProps } from "../page.types";
 
 type NodeSectionProps = {
   isFolderNodeSection?: boolean; // Currently, we have 2 different sections - Files and Folder
@@ -23,18 +24,37 @@ export default function NodeSection({
   const section_label = isFolderNodeSection
     ? messages.FileUpload.sections.folders
     : messages.FileUpload.sections.files;
-  const { id } = useParams<{ id: string[] }>();
+  const { id } = useParams<ProjectHomeProps>();
   const folderId = id !== undefined ? id[0] : null;
   const isAtRootFolder = folderId ? false : true;
+  const currentPath = usePathname();
 
   const createFileModalTitle = messages.FileUpload.createFileModal.title;
   const createFolderModalTitle = messages.FileUpload.createFolderModal.title;
+  const determineNavigationPath = (nodeId: string) => {
+    const segments = currentPath.split("/");
+    if (isFolderNodeSection) {
+      if (isAtRootFolder)
+        segments.push(nodeId);
+      else
+        segments[segments.length - 1] = nodeId;
+    }
+    else {
+      if (isAtRootFolder) 
+        segments.push('file-view', nodeId);
+      else {
+        segments[segments.length - 1] = 'file-view';
+        segments.push(nodeId);
+      }
+    }
+    return segments.join("/");
+  };
 
   return (
     <>
       <Stack className="flex flex-row items-center justify-between">
         <Stack className="flex flex-row items-center gap-5">
-          {isFolderNodeSection && !isAtRootFolder ? <BackButton /> : null}
+          {(isFolderNodeSection) && <BackButton goBackToWhere={isAtRootFolder ? "/" : undefined} />}
           <span className="whitespace-nowrap text-2xl font-semibold text-white">
             {section_label}
           </span>
@@ -69,7 +89,7 @@ export default function NodeSection({
       </Stack>
       <Stack direction="row" className="flex flex-wrap gap-4 py-4">
         {nodes.map((node) => (
-          <NodeCard key={node.id} node={node} />
+          <NodeCard key={node.id} node={node} determineNavigationPath={determineNavigationPath} />
         ))}
       </Stack>
     </>

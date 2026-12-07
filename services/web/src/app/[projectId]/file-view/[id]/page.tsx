@@ -2,18 +2,15 @@
 
 import { Stack, Typography } from "@mui/material";
 import BackButton from "$src/app/components/back-button";
-import { use } from "react";
 import { useGetFileContentQuery } from "$src/store/nodesApi/nodesApiSlice";
 import { getErrorMessage } from "$src/utils/general-helper";
 import { messages } from "$src/i18n/messages";
+import { useParams } from "next/navigation";
+import { FileViewProps } from "./page.types";
 
-type FileViewPageProps = {
-  params: Promise<{ id: string }>;
-};
-
-export default function FileViewPage({ params }: FileViewPageProps) {
-  const { id: fileId } = use(params);
-  const { isError, error, isLoading } = useGetFileContentQuery({ id: fileId });
+export default function FileViewPage() {
+  const { projectId, id } = useParams<FileViewProps>();
+  const { isError, error, isLoading } = useGetFileContentQuery({ projectId, id: id });
 
   const getStatusText = () => {
     if (isError)
@@ -26,7 +23,7 @@ export default function FileViewPage({ params }: FileViewPageProps) {
     <Stack className="bg-company min-h-screen text-white p-8 flex flex-col gap-7">
       <BackButton />
       <Typography>
-        {messages.FileView.placeholderPrefix} {fileId}
+        {messages.FileView.placeholderPrefix} {id}
       </Typography>
       <Typography>{getStatusText()}</Typography>
     </Stack>
