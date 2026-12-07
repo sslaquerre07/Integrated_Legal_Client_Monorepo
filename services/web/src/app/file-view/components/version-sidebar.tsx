@@ -3,6 +3,7 @@ import { getErrorMessage } from "$src/utils/general-helper";
 import { MoreVert as MoreVertIcon } from "@mui/icons-material";
 import {
   Box,
+  Button,
   CircularProgress,
   Container,
   Drawer,
@@ -54,6 +55,7 @@ export default function VersionSidebar({ fileId, open }: VersionSidebarProps) {
           </Container>
         ) : (
           <List>
+            <Button fullWidth>Upload New Version</Button>
             {versions?.map((v, index) => (
               <ListItem
                 key={v.id}
