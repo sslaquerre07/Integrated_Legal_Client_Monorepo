@@ -9,7 +9,7 @@ export interface UploadedFileVersion {
 }
 
 @Injectable()
-export class FilesService implements OnModuleInit {
+export class StorageService implements OnModuleInit {
     private storage!: Storage;
     private bucket!: Bucket;
 
