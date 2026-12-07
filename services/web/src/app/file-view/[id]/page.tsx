@@ -35,7 +35,7 @@ export default function FileViewPage({ params }: FileViewPageProps) {
         </Typography>
         <Typography>{getStatusText()}</Typography>
       </Stack>
-      <VersionSidebar open/>
+      <VersionSidebar fileId={fileId} open />
     </Stack>
   );
 }

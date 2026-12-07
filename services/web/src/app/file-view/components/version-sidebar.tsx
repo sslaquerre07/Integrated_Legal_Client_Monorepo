@@ -1,56 +1,40 @@
+import { useGetVersionsQuery } from "$src/store/nodesApi/nodesApiSlice";
+import { getErrorMessage } from "$src/utils/general-helper";
 import { MoreVert as MoreVertIcon } from "@mui/icons-material";
 import {
   Box,
+  CircularProgress,
+  Container,
   Drawer,
   IconButton,
   List,
   ListItem,
   ListItemButton,
   ListItemText,
+  Typography,
 } from "@mui/material";
 import { useState } from "react";
 
-type Version = {
-  id: string;
-  name?: string;
-  createdAt: string;
-  isCurrent: boolean;
-};
-
-// TODO: Remove hardcodes once hooked up
-const HARDCODED_VERSIONS: Version[] = [
-  {
-    id: "1",
-    name: "Version 1",
-    createdAt: "2026-12-05T20:38:53.320Z",
-    isCurrent: false,
-  },
-  {
-    id: "2",
-    name: "Version 2",
-    createdAt: "2026-13-05T20:38:53.320Z",
-    isCurrent: false,
-  },
-  {
-    id: "3",
-    name: "Version 3",
-    createdAt: "2026-14-05T20:38:53.320Z",
-    isCurrent: true,
-  },
-];
-
 type VersionSidebarProps = {
+  fileId: string;
   open: boolean;
 };
 
 const WIDTH = 480;
 
-export default function VersionSidebar({ open }: VersionSidebarProps) {
+export default function VersionSidebar({ fileId, open }: VersionSidebarProps) {
+  const {
+    data: versions,
+    isLoading,
+    isError,
+    error,
+  } = useGetVersionsQuery({ id: fileId });
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   function onSelect(id: string) {
     setSelectedId(id);
   }
+
   // TODO: Remove all hardcoded objects and strings from this page
   return (
     <Box component="nav">
@@ -60,36 +44,48 @@ export default function VersionSidebar({ open }: VersionSidebarProps) {
         open={open}
         slotProps={{ paper: { sx: { width: WIDTH } } }}
       >
-        <List>
-          {HARDCODED_VERSIONS.map((v) => (
-            <ListItem
-              key={v.id}
-              disablePadding
-              secondaryAction={
-                <IconButton edge="end" aria-label="Version actions">
-                  <MoreVertIcon />
-                </IconButton>
-              }
-            >
-              <ListItemButton
-                selected={v.id === selectedId}
-                onClick={() => onSelect(v.id)}
+        {isError ? (
+          <Container className="flex items-center justify-center h-full">
+            <Typography>{`Error: ${getErrorMessage(error)}`}</Typography>
+          </Container>
+        ) : isLoading ? (
+          <Container className="flex items-center justify-center h-full">
+            <CircularProgress aria-label="loading versions..." />
+          </Container>
+        ) : (
+          <List>
+            {versions?.map((v, index) => (
+              <ListItem
+                key={v.id}
+                disablePadding
+                secondaryAction={
+                  <IconButton edge="end" aria-label="Version actions">
+                    <MoreVertIcon />
+                  </IconButton>
+                }
               >
-                <ListItemText
-                  primary={v.name?.trim() || `Version ${v.id}`}
-                  secondary={
-                    <>
-                      {v.isCurrent && "Current · "}
-                      <span title={v.createdAt}>{v.createdAt}</span>
-                    </>
-                  }
-                  slotProps={{ primary: { noWrap: true } }}
-                  aria-current={v.isCurrent || undefined}
-                />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
+                <ListItemButton
+                  selected={v.id === selectedId}
+                  onClick={() => onSelect(v.id)}
+                >
+                  <ListItemText
+                    primary={`Version ${index + 1}`}
+                    secondary={
+                      <>
+                        {v.isCurrent && "Current · "}
+                        <span title={v.createdAt}>
+                          {new Date(v.createdAt).toDateString()}
+                        </span>
+                      </>
+                    }
+                    slotProps={{ primary: { noWrap: true } }}
+                    aria-current={v.isCurrent || undefined}
+                  />
+                </ListItemButton>
+              </ListItem>
+            ))}
+          </List>
+        )}
       </Drawer>
     </Box>
   );
