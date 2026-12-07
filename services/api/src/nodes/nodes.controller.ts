@@ -47,7 +47,7 @@ export class NodesController {
   ): Promise<NodeDto> {
     let uploadedFile;
     try {
-      uploadedFile = await this.filesService.uploadFile(file, node.id);
+      uploadedFile = await this.filesService.uploadFile(file, node.project.id, node.id);
     } catch (error) {
       if (deleteNodeOnStorageFailure) {
         await this.nodesService.deleteNode(node.id);
@@ -64,15 +64,16 @@ export class NodesController {
    * @param depth Maximum number of tree levels to return, starting at the root.
    * @param rootId Optional node ID to use as the root of the returned structure.
    */
-  @Get("/structure")
+  @Get("/structure/:projectId")
   async getFolderStructure(
+    @Param("projectId", new ParseUUIDPipe()) projectId: string,
     @Query("depth", new DefaultValuePipe(1), ParseIntPipe) depth: number,
     @Query("rootId", new ParseUUIDPipe({ optional: true })) rootId?: string,
   ) {
     if (depth < 1) {
       throw new BadRequestException("depth must be a positive integer");
     }
-    return await this.nodesService.getFolderStructure(depth, rootId);
+    return await this.nodesService.getFolderStructure(depth, projectId, rootId);
   }
 
   /**
@@ -80,13 +81,14 @@ export class NodesController {
    * @param id UUID of the file node to retrieve.
    * @param version Optional version of the file to retrieve.
    */
-  @Get("/file/:id")
+  @Get("/file/:projectId/:id")
   async getFileContent(
     @Res({ passthrough: true }) res: Response,
+    @Param("projectId", new ParseUUIDPipe()) projectId: string,
     @Param("id", new ParseUUIDPipe()) id: string,
     @Query("version") version?: string,
   ) {
-    const node = await this.nodesService.getNodeById(id);
+    const node = await this.nodesService.getNodeById(id, projectId);
     if (node.isFolder) {
       throw new BadRequestException(
         "The specified node is a folder, not a file.",
@@ -95,7 +97,11 @@ export class NodesController {
     // Either retrieves the user-specified version or the current version
     const nodeVersion = version ?? await this.versionsService.getCurrentNodeVersion(id);
 
-    const fileStream = this.filesService.retrieveFileStream(id, nodeVersion);
+    const fileStream = this.filesService.retrieveFileStream(
+      node.project.id,
+      id,
+      nodeVersion,
+    );
     res.setHeader("Content-Disposition", "inline");
     res.setHeader("Content-Type", "application/octet-stream");
 
@@ -119,11 +125,13 @@ export class NodesController {
       }),
     )
     file: Express.Multer.File,
+    @Body("projectId", new ParseUUIDPipe()) projectId: string,
     @Body("parentId") parentId?: string,
   ): Promise<NodeDto> {
     const nodeDto: CreateNodeDto = {
       name: file.originalname,
       isFolder: false,
+      projectId: projectId,
       parentId: parentId ?? undefined,
     };
     const node = await this.nodesService.createNode(nodeDto);
@@ -166,10 +174,12 @@ export class NodesController {
   @Post("/folders")
   async createFolder(
     @Body("name") name: string,
+    @Body("projectId", new ParseUUIDPipe()) projectId: string,
     @Body("parentId") parentId?: string,
   ): Promise<NodeDto> {
     const nodeDto: CreateNodeDto = {
       name,
+      projectId: projectId,
       isFolder: true,
       parentId: parentId ?? undefined,
     };
@@ -199,10 +209,13 @@ export class NodesController {
   async deleteNode(
     @Param("id", new ParseUUIDPipe()) id: string,
   ): Promise<void> {
-    const allVersions = await this.versionsService.getAllVersionEntriesById(id);
+    const [node, allVersions] = await Promise.all([
+      this.nodesService.getNodeById(id),
+      this.versionsService.getAllVersionEntriesById(id),
+    ]);
     const versionDeletionResults = await Promise.allSettled(
       allVersions.map(async (version) => {
-        await this.filesService.deleteFile(version.nodeId, version.nodeVersion);
+        await this.filesService.deleteFile(node.project.id, version.nodeId, version.nodeVersion);
         await this.versionsService.deleteVersion(
           version.nodeId,
           version.nodeVersion,
@@ -248,8 +261,11 @@ export class NodesController {
     if((await this.versionsService.getAllVersionEntriesById(id)).length <= 1)
       throw new BadRequestException("Calling this endpoint requires more than one remaining version");
 
-    const currentFileVersion = await this.versionsService.getCurrentNodeVersion(id);
-    await this.filesService.deleteFile(id, version);
+    const [node, currentFileVersion] = await Promise.all([
+      this.nodesService.getNodeById(id),
+      this.versionsService.getCurrentNodeVersion(id),
+    ]);
+    await this.filesService.deleteFile(node.project.id, id, version);
     await this.versionsService.deleteVersion(id, version);
     
     if(currentFileVersion === version)
@@ -271,15 +287,16 @@ export class NodesController {
   ): Promise<string> {
     if(await this.versionsService.getCurrentNodeVersion(id) === version)
       throw new BadRequestException("This is already the current version");
-    const newerVersions = await this.versionsService.getNewerVersions(
-      id,
-      version,
-    );
+    const [node, newerVersions] = await Promise.all([
+      this.nodesService.getNodeById(id),
+      this.versionsService.getNewerVersions(id, version),
+    ]);
 
     const deletionResults = await Promise.allSettled(
       newerVersions.map(async (newerVersion) => {
         try {
           await this.filesService.deleteFile(
+            node.project.id,
             newerVersion.nodeId,
             newerVersion.nodeVersion,
           );

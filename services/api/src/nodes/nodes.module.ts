@@ -5,9 +5,10 @@ import { NodesService } from './nodes.service';
 import { ItemNode } from '../entities/node.entity';
 import { Version } from '../entities/version.entity';
 import { VersionsService } from './versions.service';
+import { ProjectModule } from '../projects/project.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ItemNode, Version])],
+  imports: [TypeOrmModule.forFeature([ItemNode, Version]), ProjectModule],
   controllers: [NodesController],
   providers: [NodesService, VersionsService],
 })

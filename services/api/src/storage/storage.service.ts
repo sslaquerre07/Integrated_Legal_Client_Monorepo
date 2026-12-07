@@ -25,22 +25,26 @@ export class StorageService implements OnModuleInit {
         this.bucket = this.storage.bucket(bucketName);
     }
 
-    retrieveFileStream(nodeId: string, nodeVersion: string) {
-        const blob = this.bucket.file(nodeId, {
+    private getFilePath(projectId: string, nodeId: string): string {
+        return `${projectId}/${nodeId}`;
+    }
+
+    retrieveFileStream(projectId:string, nodeId: string, nodeVersion: string) {
+        const blob = this.bucket.file(this.getFilePath(projectId, nodeId), {
             generation: nodeVersion
         });
         return blob.createReadStream();
     }
 
-    async retrieveAllFileVersions(nodeId: string) {
+    async retrieveAllFileVersions(projectId: string, nodeId: string) {
         return this.bucket.getFiles({
-            prefix: nodeId,
+            prefix: this.getFilePath(projectId, nodeId),
             versions: true
         })
     }
 
-    async uploadFile(file: Express.Multer.File, nodeId: string, expectedCurrentVersion?: string): Promise<UploadedFileVersion> {
-        const blob = this.bucket.file(nodeId);
+    async uploadFile(file: Express.Multer.File, projectId: string, nodeId: string, expectedCurrentVersion?: string): Promise<UploadedFileVersion> {
+        const blob = this.bucket.file(this.getFilePath(projectId, nodeId));
         await blob.save(file.buffer, {
             resumable: false,
             contentType: file.mimetype,
@@ -55,18 +59,18 @@ export class StorageService implements OnModuleInit {
 
         const generation = blob.metadata.generation;
         if (generation == null) {
-        throw new Error("Unable to retrieve object version");
+            throw new Error("Unable to retrieve object version");
         }
 
         return {
-        name: blob.name,
-        version: String(generation),
-        fileType: file.mimetype,
+            name: blob.name,
+            version: String(generation),
+            fileType: file.mimetype,
         };
     }
 
-    async deleteFile(nodeId: string, nodeVersion: string): Promise<void> {
-        const blob = this.bucket.file(nodeId, {
+    async deleteFile(projectId: string, nodeId: string, nodeVersion: string): Promise<void> {
+        const blob = this.bucket.file(this.getFilePath(projectId, nodeId), {
             generation: nodeVersion
         });
         try {

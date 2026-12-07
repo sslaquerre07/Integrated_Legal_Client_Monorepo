@@ -6,6 +6,7 @@ export interface TreeNodeDto {
 export interface CreateNodeDto {
   name: string;
   isFolder: boolean;
+  projectId: string;
   parentId?: string;
 }
 
