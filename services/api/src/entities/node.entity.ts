@@ -1,11 +1,12 @@
 import {
   Column,
   Entity,
+  JoinColumn,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
-  JoinColumn,
 } from 'typeorm';
+import { Project } from './project.entity';
 import { Version } from './version.entity';
 
 @Entity('nodes')
@@ -18,6 +19,10 @@ export class ItemNode {
 
   @Column({ name: 'is_folder', type: 'boolean' })
   isFolder!: boolean;
+
+  @ManyToOne(() => Project, (project) => project.nodes, { nullable: false })
+  @JoinColumn({ name: 'project_id' })
+  project!: Project;
 
   @ManyToOne(() => ItemNode, (node) => node.children, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'parent_id' })

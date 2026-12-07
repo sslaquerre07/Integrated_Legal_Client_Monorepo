@@ -22,20 +22,20 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { NodesService } from "./nodes.service";
-import { FilesService, type UploadedFileVersion } from "./files.service";
 import { ItemNode } from "../entities/node.entity";
 import { type Response } from "express";
 
 import { CreateNodeDto, NodeDto } from "@repo/types";
 import { toNodeDto } from "./utils";
 import { VersionsService } from "./versions.service";
+import { StorageService } from "../storage/storage.service";
 
 @Controller("nodes")
 export class NodesController {
   // Utilities setup
   constructor(
     @Inject(NodesService) private readonly nodesService: NodesService,
-    @Inject(FilesService) private readonly filesService: FilesService,
+    @Inject(StorageService) private readonly filesService: StorageService,
     @Inject(VersionsService) private readonly versionsService: VersionsService,
   ) {}
 
@@ -45,7 +45,7 @@ export class NodesController {
     node: ItemNode,
     deleteNodeOnStorageFailure = false,
   ): Promise<NodeDto> {
-    let uploadedFile: UploadedFileVersion;
+    let uploadedFile;
     try {
       uploadedFile = await this.filesService.uploadFile(file, node.id);
     } catch (error) {
