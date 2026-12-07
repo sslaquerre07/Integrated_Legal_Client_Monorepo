@@ -1,5 +1,9 @@
 // app/api/nodes/nodes.service.ts
-import { ConflictException, Injectable } from "@nestjs/common";
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ItemNode } from "../entities/node.entity";
@@ -11,12 +15,13 @@ import {
   SnakeCaseKeys,
   TreeNodeDto,
 } from "@repo/types";
+import { ProjectService } from "../projects/project.service";
 
 @Injectable()
 export class NodesService {
   constructor(
-    @InjectRepository(ItemNode)
-    private readonly repository: Repository<ItemNode>,
+    @InjectRepository(ItemNode) private readonly repository: Repository<ItemNode>,
+    @Inject(ProjectService) private readonly projectsService: ProjectService,
   ) {}
 
   // Private helper functions
@@ -61,25 +66,24 @@ export class NodesService {
     return await this.repository.findOneByOrFail({ id });
   }
 
-  async getFolderStructure(depth: number = 3, rootId?: string) {
+  async getFolderStructure(depth: number = 3, projectId: string, rootId?: string) {
     const query = `
       WITH RECURSIVE node_tree AS (
         SELECT id, name, is_folder, parent_id, 1 AS level
         FROM nodes
-        WHERE ($2::uuid IS NULL AND parent_id IS NULL)
-           OR id = $2::uuid
+        WHERE ($2::uuid IS NULL AND parent_id IS NULL AND project_id = $3::uuid)
+           OR (id = $2::uuid AND project_id = $3::uuid)
 
         UNION ALL
 
         SELECT n.id, n.name, n.is_folder, n.parent_id, nt.level + 1
         FROM nodes n
         INNER JOIN node_tree nt ON n.parent_id = nt.id
-        WHERE nt.level < $1
+        WHERE nt.level < $1 AND n.project_id = $3::uuid
       )
       SELECT * FROM node_tree ORDER BY level, name;
     `;
-
-    const nodes = await this.repository.query(query, [depth, rootId ?? null]);
+    const nodes = await this.repository.query(query, [depth, rootId ?? null, projectId]);
     return this.normalizeTree(nodes);
   }
 
@@ -108,10 +112,17 @@ export class NodesService {
     const node = this.repository.create(nodeDto);
     if (nodeDto.parentId) {
       const parentNode = await this.getNodeById(nodeDto.parentId);
-      if (!parentNode.isFolder)
-        throw new ConflictException("Cannot add a node to a file");
+      if (!parentNode.isFolder) {
+        throw new ConflictException("Cannot add a node to a file.");
+      }
+      if (parentNode.project.id !== nodeDto.projectId) {
+        throw new ConflictException(
+          "Parent node must belong to the same project.",
+        );
+      }
       node.parent = parentNode;
     }
+    node.project = await this.projectsService.getProjectById(nodeDto.projectId);
 
     return await this.repository.save(node);
   }

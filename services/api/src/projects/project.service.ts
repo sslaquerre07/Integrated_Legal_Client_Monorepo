@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { ConflictException, Injectable } from "@nestjs/common";
 import { Project } from "../entities/project.entity";
 import { Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -29,6 +29,13 @@ export class ProjectService {
     }
 
     async removeProject(id: string): Promise<void> {
-        await this.repository.delete(id);
+        try {
+            // The nodes.project_id foreign key prevents deleting projects that still have nodes.
+            await this.repository.delete(id);
+        } catch (_error) {
+            throw new ConflictException(
+                "Cannot delete a project that still contains nodes.",
+            );
+        }
     }
 }
