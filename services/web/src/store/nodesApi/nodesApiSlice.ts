@@ -93,6 +93,11 @@ export const nodesApiSlice = baseApi.injectEndpoints({
         },
         invalidatesTags: ["Folder"],
       }),
+      getVersions: builder.query<VersionDto[], { id: string }>({
+        query: ({ id }) => ({
+          url: nodesUrl(`file-versions/${id}`),
+        }),
+      }),
     };
   },
 });
@@ -105,4 +110,5 @@ export const {
   useCreateFolderMutation,
   useRenameNodeMutation,
   useDeleteNodeMutation,
+  useGetVersionsQuery,
 } = nodesApiSlice;
