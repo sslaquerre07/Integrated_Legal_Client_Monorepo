@@ -6,6 +6,7 @@ import { use } from "react";
 import { useGetFileContentQuery } from "$src/store/nodesApi/nodesApiSlice";
 import { getErrorMessage } from "$src/utils/general-helper";
 import { messages } from "$src/i18n/messages";
+import VersionSidebar from "../components/version-sidebar";
 
 type FileViewPageProps = {
   params: Promise<{ id: string }>;
@@ -23,12 +24,18 @@ export default function FileViewPage({ params }: FileViewPageProps) {
   };
 
   return (
-    <Stack className="bg-company min-h-screen text-white p-8 flex flex-col gap-7">
-      <BackButton />
-      <Typography>
-        {messages.FileView.placeholderPrefix} {fileId}
-      </Typography>
-      <Typography>{getStatusText()}</Typography>
+    <Stack
+      direction="row"
+      className="bg-company min-h-screen text-white p-8 flex flex-col gap-7"
+    >
+      <Stack>
+        <BackButton />
+        <Typography>
+          {messages.FileView.placeholderPrefix} {fileId}
+        </Typography>
+        <Typography>{getStatusText()}</Typography>
+      </Stack>
+      <VersionSidebar open/>
     </Stack>
   );
 }
