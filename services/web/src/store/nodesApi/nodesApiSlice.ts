@@ -1,4 +1,4 @@
-import { FolderStructureDto, NodeDto } from "@repo/types";
+import { FolderStructureDto, NodeDto, VersionDto } from "@repo/types";
 import { baseApi } from "./baseApi";
 
 const nodesUrl = (path: string) => `nodes/${path}`;
@@ -32,10 +32,7 @@ export const nodesApiSlice = baseApi.injectEndpoints({
           },
         }),
       }),
-      createFile: builder.mutation<
-        NodeDto,
-        { parentId?: string; file: File }
-      >({
+      createFile: builder.mutation<NodeDto, { parentId?: string; file: File }>({
         query: ({ parentId, file }) => {
           const formData = new FormData();
           if (parentId) formData.append("parentId", parentId);
@@ -81,6 +78,11 @@ export const nodesApiSlice = baseApi.injectEndpoints({
         },
         invalidatesTags: ["Folder"],
       }),
+      getVersions: builder.query<VersionDto[], { id: string }>({
+        query: ({ id }) => ({
+          url: nodesUrl(`file-versions/${id}`),
+        }),
+      }),
     };
   },
 });
@@ -92,4 +94,5 @@ export const {
   useCreateFolderMutation,
   useRenameNodeMutation,
   useDeleteNodeMutation,
+  useGetVersionsQuery,
 } = nodesApiSlice;
