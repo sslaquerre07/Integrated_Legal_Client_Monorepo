@@ -26,7 +26,7 @@ import { FilesService, type UploadedFileVersion } from "./files.service";
 import { ItemNode } from "../entities/node.entity";
 import { type Response } from "express";
 
-import { CreateNodeDto, NodeDto } from "@repo/types";
+import { CreateNodeDto, NodeDto, VersionDto } from "@repo/types";
 import { toNodeDto } from "./utils";
 import { VersionsService } from "./versions.service";
 
@@ -337,6 +337,13 @@ export class NodesController {
         "The specified node is a folder, not a file.",
       );
     }
-    return await this.versionsService.getAllVersionEntriesById(id);
+    const versions = await this.versionsService.getAllVersionEntriesById(id);
+    return versions.map((v) => {
+      return <VersionDto>{
+        id: v.nodeVersion,
+        createdAt: v.createdAt.toISOString(),
+        isCurrent: v.isCurrent,
+      };
+    });
   }
 }
