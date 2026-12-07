@@ -4,15 +4,18 @@ import { IconButton } from "@mui/material";
 import { useRouter } from "next/navigation";
 
 type BackButtonProps = {
-  handleGoBack?: VoidFunction;
+  goBackToWhere?: string;
 };
 
 // Navigates to the previous page unless a custom function is passed to it.
-export default function BackButton({ handleGoBack }: BackButtonProps) {
+export default function BackButton({ goBackToWhere }: BackButtonProps) {
   const router = useRouter();
-  if (handleGoBack == undefined) {
-    handleGoBack = () => router.back();
-  }
+  const handleGoBack = () => {
+    if (!goBackToWhere) 
+      router.back();
+    else
+      router.push(goBackToWhere);
+  };
   return (
     <IconButton
       aria-label={messages.Components.backButton}

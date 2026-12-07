@@ -1,5 +1,5 @@
 import { FolderStructureDto, NodeDto } from "@repo/types";
-import { baseApi } from "./baseApi";
+import { baseApi } from "../baseApi";
 
 const nodesUrl = (path: string) => `nodes/${path}`;
 
@@ -9,17 +9,23 @@ export const nodesApiSlice = baseApi.injectEndpoints({
     return {
       getFolderStructure: builder.query<
         FolderStructureDto,
-        { depth: number; rootId?: string }
+        { projectId: string; depth?: number; rootId?: string }
       >({
-        query: ({ depth, rootId }) => ({
-          url: nodesUrl("structure"),
+        query: ({ projectId, depth, rootId }) => ({
+          url: nodesUrl(`structure/${encodeURIComponent(projectId)}`),
           params: { depth, rootId },
         }),
         providesTags: ["Folder"],
       }),
-      getFileContent: builder.query<string, { id: string }>({
-        query: ({ id }) => ({
-          url: nodesUrl(`file/${id}`),
+      getFileContent: builder.query<
+        string,
+        { projectId: string; id: string; version?: string }
+      >({
+        query: ({ projectId, id, version }) => ({
+          url: nodesUrl(
+            `file/${encodeURIComponent(projectId)}/${encodeURIComponent(id)}`,
+          ),
+          params: { version },
           responseHandler: async (response: Response) => {
             // Return regular json if anything is wrong
             if (!response.ok) {
@@ -34,10 +40,11 @@ export const nodesApiSlice = baseApi.injectEndpoints({
       }),
       createFile: builder.mutation<
         NodeDto,
-        { parentId?: string; file: File }
+        { projectId: string; parentId?: string; file: File }
       >({
-        query: ({ parentId, file }) => {
+        query: ({ projectId, parentId, file }) => {
           const formData = new FormData();
+          formData.append("projectId", projectId);
           if (parentId) formData.append("parentId", parentId);
           formData.append("file", file);
 
@@ -51,13 +58,13 @@ export const nodesApiSlice = baseApi.injectEndpoints({
       }),
       createFolder: builder.mutation<
         NodeDto,
-        { name: string; parentId?: string }
+        { projectId: string; name: string; parentId?: string }
       >({
-        query: ({ name, parentId }) => {
+        query: ({ projectId, name, parentId }) => {
           return {
             url: nodesUrl("folders"),
             method: "POST",
-            body: { name, parentId },
+            body: { name, projectId, parentId },
           };
         },
         invalidatesTags: ["Folder"],

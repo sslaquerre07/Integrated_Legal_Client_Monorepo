@@ -4,16 +4,18 @@ import WrappedButton from "$src/app/components/wrapped-button";
 import { useCreateFolderMutation } from "$src/store/nodesApi/nodesApiSlice";
 import { messages } from "$src/i18n/messages";
 import { useParams } from "next/navigation";
+import { ProjectHomeProps } from "../page.types";
 
 export default function CreateFolderForm() {
   const [folderName, setFolderName] = React.useState("");
   const [createFolder] = useCreateFolderMutation();
-  const { id } = useParams<{ id: string[] }>();
+  const { projectId, id } = useParams<ProjectHomeProps>();
   const folderId = id !== undefined ? id[0] : null;
 
   const handleCreate = async () => {
     if (!folderName.trim()) return;
     await createFolder({
+      projectId,
       name: folderName.trim(),
       parentId: folderId || undefined,
     });
