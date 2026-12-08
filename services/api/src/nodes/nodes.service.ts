@@ -4,6 +4,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ItemNode } from "../entities/node.entity";
 import {
+  AncestorNodeDto,
   CreateNodeDto,
   FolderStructureDto,
   NodeDto,
@@ -98,7 +99,9 @@ export class NodesService {
       SELECT * FROM node_path ORDER BY level DESC;
     `;
 
-    return await this.repository.query(query, [rootId ?? null]);
+    return await this.repository.query<AncestorNodeDto[]>(query, [
+      rootId ?? null,
+    ]);
   }
 
   async createNode(nodeDto: CreateNodeDto) {

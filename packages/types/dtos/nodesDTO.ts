@@ -27,3 +27,9 @@ export interface FolderStructureDto {
   entities: Record<string, NodeDto>;
   path: AncestorNodeDto[];
 }
+
+export interface VersionDto {
+  id: string;
+  createdAt: string;
+  isCurrent: boolean;
+}

@@ -26,7 +26,7 @@ import { FilesService, type UploadedFileVersion } from "./files.service";
 import { ItemNode } from "../entities/node.entity";
 import { type Response } from "express";
 
-import { CreateNodeDto, NodeDto } from "@repo/types";
+import { CreateNodeDto, NodeDto, VersionDto } from "@repo/types";
 import { toNodeDto } from "./utils";
 import { VersionsService } from "./versions.service";
 
@@ -323,5 +323,27 @@ export class NodesController {
     }
 
     return currentVersion;
+  }
+
+  /**
+   * Retrieves all versions of a file node.
+   * @param id UUID of the file node.
+   */
+  @Get("/file-versions/:id")
+  async getAllFileVersions(@Param("id", new ParseUUIDPipe()) id: string) {
+    const node = await this.nodesService.getNodeById(id); // Will fail if the node doesn't exist
+    if (node.isFolder) {
+      throw new BadRequestException(
+        "The specified node is a folder, not a file.",
+      );
+    }
+    const versions = await this.versionsService.getAllVersionEntriesById(id);
+    return versions.map((v) => {
+      return <VersionDto>{
+        id: v.nodeVersion,
+        createdAt: v.createdAt.toISOString(),
+        isCurrent: v.isCurrent,
+      };
+    });
   }
 }
