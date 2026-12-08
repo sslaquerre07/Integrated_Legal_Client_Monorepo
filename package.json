@@ -30,7 +30,7 @@
   ],
   "devDependencies": {
     "@swc/cli": "^0.8.2",
-    "@swc/core": "^1.16.22",
+    "@swc/core": "^1.16.30",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
     "turbo": "2.11.13",
