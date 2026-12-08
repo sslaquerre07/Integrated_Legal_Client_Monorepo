@@ -72,7 +72,12 @@ export class NodesController {
     if (depth < 1) {
       throw new BadRequestException("depth must be a positive integer");
     }
-    return await this.nodesService.getFolderStructure(depth, rootId);
+    const [treesAndEntities, path] = await Promise.all([
+      this.nodesService.getFolderStructure(depth, rootId),
+      this.nodesService.getPath(rootId),
+    ]);
+
+    return { path, ...treesAndEntities };
   }
 
   /**
@@ -93,7 +98,8 @@ export class NodesController {
       );
     }
     // Either retrieves the user-specified version or the current version
-    const nodeVersion = version ?? await this.versionsService.getCurrentNodeVersion(id);
+    const nodeVersion =
+      version ?? (await this.versionsService.getCurrentNodeVersion(id));
 
     const fileStream = this.filesService.retrieveFileStream(id, nodeVersion);
     res.setHeader("Content-Disposition", "inline");
@@ -140,9 +146,7 @@ export class NodesController {
   async createFileVersion(
     @UploadedFile(
       new ParseFilePipe({
-        validators: [
-          new MaxFileSizeValidator({ maxSize: 10 * 1048576 }),
-        ],
+        validators: [new MaxFileSizeValidator({ maxSize: 10 * 1048576 })],
       }),
     )
     file: Express.Multer.File,
@@ -223,7 +227,9 @@ export class NodesController {
       throw new InternalServerErrorException(message);
     }
 
-    if ((await this.versionsService.getAllVersionEntriesById(id)).length !== 0) {
+    if (
+      (await this.versionsService.getAllVersionEntriesById(id)).length !== 0
+    ) {
       throw new InternalServerErrorException(
         "Another version was uploaded during deletion; the file could not be removed completely.",
       );
@@ -245,14 +251,17 @@ export class NodesController {
     @Query("version") version: string,
   ): Promise<string> {
     // If there is only one remaining version, should call the node deletion endpoint
-    if((await this.versionsService.getAllVersionEntriesById(id)).length <= 1)
-      throw new BadRequestException("Calling this endpoint requires more than one remaining version");
+    if ((await this.versionsService.getAllVersionEntriesById(id)).length <= 1)
+      throw new BadRequestException(
+        "Calling this endpoint requires more than one remaining version",
+      );
 
-    const currentFileVersion = await this.versionsService.getCurrentNodeVersion(id);
+    const currentFileVersion =
+      await this.versionsService.getCurrentNodeVersion(id);
     await this.filesService.deleteFile(id, version);
     await this.versionsService.deleteVersion(id, version);
-    
-    if(currentFileVersion === version)
+
+    if (currentFileVersion === version)
       return this.versionsService.findAndSetNewCurrentVersion(id);
     else return currentFileVersion;
   }
@@ -269,7 +278,7 @@ export class NodesController {
     @Param("id", new ParseUUIDPipe()) id: string,
     @Query("version") version: string,
   ): Promise<string> {
-    if(await this.versionsService.getCurrentNodeVersion(id) === version)
+    if ((await this.versionsService.getCurrentNodeVersion(id)) === version)
       throw new BadRequestException("This is already the current version");
     const newerVersions = await this.versionsService.getNewerVersions(
       id,

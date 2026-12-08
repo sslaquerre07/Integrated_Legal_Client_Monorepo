@@ -1,12 +1,15 @@
 // app/api/nodes/nodes.service.ts
-import {
-  ConflictException,
-  Injectable,
-} from "@nestjs/common";
+import { ConflictException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ItemNode } from "../entities/node.entity";
-import { CreateNodeDto, NodeDto } from "@repo/types";
+import {
+  CreateNodeDto,
+  FolderStructureDto,
+  NodeDto,
+  SnakeCaseKeys,
+  TreeNodeDto,
+} from "@repo/types";
 
 @Injectable()
 export class NodesService {
@@ -16,10 +19,12 @@ export class NodesService {
   ) {}
 
   // Private helper functions
-  private normalizeTree(nodes: any[]) {
-    const tree: any[] = [];
-    const structuralMap = new Map<string, any>();
-    const entities: Record<string, any> = {};
+  private normalizeTree(
+    nodes: SnakeCaseKeys<NodeDto>[],
+  ): Partial<FolderStructureDto> {
+    const tree: TreeNodeDto[] = [];
+    const structuralMap = new Map<string, TreeNodeDto>();
+    const entities: Record<string, NodeDto> = {};
 
     nodes.forEach((node) => {
       entities[node.id] = <NodeDto>{
@@ -28,14 +33,23 @@ export class NodesService {
         isFolder: node.is_folder,
         parentId: node.parent_id,
       };
-      structuralMap.set(node.id, { id: node.id, children: [] });
+      structuralMap.set(node.id, {
+        id: node.id,
+        children: node.is_folder ? [] : null,
+      });
     });
     nodes.forEach((node) => {
-      const structuralNode = structuralMap.get(node.id);
-      if (node.parent_id && structuralMap.has(node.parent_id)) {
-        structuralMap.get(node.parent_id).children.push(structuralNode);
-      } else if (!node.parent_id) {
-        tree.push(structuralNode);
+      if (structuralMap.has(node.id)) {
+        const structuralNode = structuralMap.get(node.id)!;
+        if (node.parent_id && structuralMap.has(node.parent_id)) {
+          const parentNode = entities[node.parent_id];
+          const structuralParentNode = structuralMap.get(node.parent_id)!;
+          if (parentNode.isFolder) {
+            structuralParentNode.children!.push(structuralNode);
+          }
+        } else {
+          tree.push(structuralNode);
+        }
       }
     });
 
@@ -43,7 +57,7 @@ export class NodesService {
   }
 
   async getNodeById(id: string) {
-    return await this.repository.findOneByOrFail({id});
+    return await this.repository.findOneByOrFail({ id });
   }
 
   async getFolderStructure(depth: number = 3, rootId?: string) {
@@ -63,15 +77,36 @@ export class NodesService {
       )
       SELECT * FROM node_tree ORDER BY level, name;
     `;
+
     const nodes = await this.repository.query(query, [depth, rootId ?? null]);
     return this.normalizeTree(nodes);
+  }
+
+  async getPath(rootId?: string) {
+    const query = `
+      WITH RECURSIVE node_path AS (
+        SELECT id, name, parent_id, 1 AS level
+        FROM nodes
+        WHERE id = $1::uuid
+
+        UNION ALL
+
+        SELECT n.id, n.name, n.parent_id, np.level + 1
+        FROM nodes n
+        INNER JOIN node_path np ON n.id = np.parent_id
+      )
+      SELECT * FROM node_path ORDER BY level DESC;
+    `;
+
+    return await this.repository.query(query, [rootId ?? null]);
   }
 
   async createNode(nodeDto: CreateNodeDto) {
     const node = this.repository.create(nodeDto);
     if (nodeDto.parentId) {
       const parentNode = await this.getNodeById(nodeDto.parentId);
-      if (!parentNode.isFolder) throw new ConflictException("Cannot add a node to a file");
+      if (!parentNode.isFolder)
+        throw new ConflictException("Cannot add a node to a file");
       node.parent = parentNode;
     }
 

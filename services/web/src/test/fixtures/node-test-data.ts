@@ -67,9 +67,11 @@ export const folderStructureMockData: FolderStructureDto = {
     [otherFolderMockData.id]: otherFolderMockData,
     [unrelatedFileMockData.id]: unrelatedFileMockData,
   },
+  path: [],
 };
 
 export const emptyFolderStructure: FolderStructureDto = {
   tree: [],
   entities: {},
+  path: [],
 };

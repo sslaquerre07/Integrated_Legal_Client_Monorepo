@@ -6,6 +6,8 @@ import {
   parseFoldersAndFilesFromParentId,
 } from "$src/utils/node-helper";
 import { RootState } from "../store";
+import { AncestorNodeDto } from "@repo/types";
+import { messages } from "$src/i18n/messages";
 
 // Below is a useful selector strategy courtesy of
 // https://redux.js.org/tutorials/essentials/part-8-rtk-query-advanced#selecting-users-data
@@ -36,5 +38,22 @@ function selectEntities(currentFolderId: string | null) {
 export function selectFilesAndFolders(currentFolderId: string | null) {
   return createSelector([selectEntities(currentFolderId)], (entities) =>
     parseFoldersAndFilesFromParentId(entities, currentFolderId ?? undefined),
+  );
+}
+
+export function selectPath(currentFolderId: string | null) {
+  return createSelector(
+    [selectFolderStructure(currentFolderId)],
+    (folderStructure) => {
+      if (folderStructure.data == null) {
+        return [];
+      } else {
+        const path: AncestorNodeDto[] = [
+          { name: messages.FileUpload.breadcrumbs.home, id: null },
+          ...folderStructure.data.path,
+        ];
+        return path;
+      }
+    },
   );
 }
