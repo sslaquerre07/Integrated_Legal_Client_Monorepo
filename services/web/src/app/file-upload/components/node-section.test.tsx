@@ -4,6 +4,7 @@ import { NodeDto } from "@repo/types";
 import {
   rootFileMockData,
   rootFolderMockData,
+  folderStructureMockData,
 } from "$src/test/fixtures/node-test-data";
 import {
   mockRouter,
@@ -13,6 +14,8 @@ import NodeSection from "./node-section";
 import { Typography } from "@mui/material";
 import { renderWithProviders } from "$src/test/utils/render";
 import { messages } from "$src/i18n/messages";
+import { nodesApiSlice } from "$src/store/nodesApi/nodesApiSlice";
+import { folderStructureArgs } from "$src/utils/node-helper";
 
 jest.mock(
   "$src/app/file-upload/components/node-card",
@@ -38,11 +41,19 @@ jest.mock(
     },
 );
 
-function renderSection(
+async function renderSection(
   nodes: NodeDto[] = [],
   isFolderNodeSection = false,
-  store = makeStore(),
+  folderId: string | null = null,
 ) {
+  const store = makeStore();
+  await store.dispatch(
+    nodesApiSlice.util.upsertQueryData(
+      "getFolderStructure",
+      folderStructureArgs(folderId),
+      folderStructureMockData,
+    ),
+  );
   return renderWithProviders(
     <NodeSection isFolderNodeSection={isFolderNodeSection} nodes={nodes} />,
     { store },
@@ -50,10 +61,10 @@ function renderSection(
 }
 
 describe("NodeSection", () => {
-  it("renders the correct number of child node cards in each section", () => {
+  it("renders the correct number of child node cards in each section", async () => {
     mockUseParams.mockReturnValue({});
 
-    const { rerender } = renderSection(
+    const { rerender } = await renderSection(
       [rootFolderMockData, rootFileMockData],
       true,
     );
@@ -65,13 +76,17 @@ describe("NodeSection", () => {
     expect(screen.getAllByTestId("node-card")).toHaveLength(1);
   });
 
-  it("navigates back when the back button is pressed", () => {
+  it("shows the home breadcrumb and navigates back when the back button is pressed", async () => {
     mockUseParams.mockReturnValue({
       id: [rootFolderMockData.id],
     });
 
-    renderSection([], true);
+    await renderSection([], true, rootFolderMockData.id);
     const backButtonLabel = messages.Components.backButton;
+
+    expect(
+      screen.getByText(messages.FileUpload.breadcrumbs.home),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: backButtonLabel }));
 

@@ -1,6 +1,6 @@
 export interface TreeNodeDto {
   id: string;
-  children: TreeNodeDto[];
+  children: TreeNodeDto[] | null;
 }
 
 export interface CreateNodeDto {
@@ -17,7 +17,19 @@ export interface NodeDto {
   parentId?: string;
 }
 
+export interface AncestorNodeDto {
+  id: string | null;
+  name: string;
+}
+
 export interface FolderStructureDto {
   tree: TreeNodeDto[];
   entities: Record<string, NodeDto>;
-};
+  path: AncestorNodeDto[];
+}
+
+export interface VersionDto {
+  id: string;
+  createdAt: string;
+  isCurrent: boolean;
+}
