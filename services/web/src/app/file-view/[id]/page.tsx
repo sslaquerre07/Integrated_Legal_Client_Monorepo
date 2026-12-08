@@ -25,7 +25,7 @@ export default function FileViewPage({ params }: FileViewPageProps) {
       : messages.FileView.loadingStatus;
 
   return (
-    <Stack className="bg-company h-screen text-white flex flex-col gap-7">
+    <Stack className="bg-company h-screen text-white">
       {fileUrl ? (
         <Stack className="flex-1 min-h-0">
           <PDFViewer
@@ -40,9 +40,9 @@ export default function FileViewPage({ params }: FileViewPageProps) {
           </PDFViewer>
         </Stack>
       ) : (
-        <Stack className="flex-row items-center p-2 gap-7">
+        <Stack className="flex-row items-center p-1 gap-5">
           <BackButton />
-          <Typography>{getStatusText()}</Typography>
+          <Typography className="font-bold font-roboto-mono text-xl">{getStatusText()}</Typography>
         </Stack>
       )}
     </Stack>
