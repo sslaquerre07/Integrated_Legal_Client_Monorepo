@@ -72,11 +72,11 @@ export class NodesController {
     if (depth < 1) {
       throw new BadRequestException("depth must be a positive integer");
     }
-    const treesAndEntities = await this.nodesService.getFolderStructure(
-      depth,
-      rootId,
-    );
-    const path = await this.nodesService.getPath(rootId);
+    const [treesAndEntities, path] = await Promise.all([
+      this.nodesService.getFolderStructure(depth, rootId),
+      this.nodesService.getPath(rootId),
+    ]);
+
     return { path, ...treesAndEntities };
   }
 
