@@ -19,8 +19,8 @@ export const config: ViewerConfig = {
 
   features: {
     annotations: false,
-    "annotations.highlight": true,
-    "annotations.markup": true,
+    "annotations.highlight": false,
+    "annotations.markup": false,
     "annotations.drawing": false,
     "annotations.text": false,
     "annotations.notes": false, // Stick Pads
