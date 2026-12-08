@@ -7,8 +7,8 @@ import { useGetFileContentQuery } from "$src/store/nodesApi/nodesApiSlice";
 import { getErrorMessage } from "$src/utils/general-helper";
 import { messages } from "$src/i18n/messages";
 import { PDFViewer, ToolbarItem } from "@embedpdf/viewer-react";
-import { config } from "./config";
-import { theme } from "./theme";
+import { config } from "$src/app/file-view/[id]/config";
+import { theme } from "$src/app/file-view/[id]/theme";
 type FileViewPageProps = {
   params: Promise<{ id: string }>;
 };
