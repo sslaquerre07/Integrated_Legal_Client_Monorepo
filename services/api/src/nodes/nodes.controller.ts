@@ -25,7 +25,7 @@ import { NodesService } from "./nodes.service";
 import { ItemNode } from "../entities/node.entity";
 import { type Response } from "express";
 
-import { CreateNodeDto, NodeDto } from "@repo/types";
+import { CreateNodeDto, NodeDto, VersionDto } from "@repo/types";
 import { toNodeDto } from "./utils";
 import { VersionsService } from "./versions.service";
 import { StorageService } from "../storage/storage.service";
@@ -47,7 +47,11 @@ export class NodesController {
   ): Promise<NodeDto> {
     let uploadedFile;
     try {
-      uploadedFile = await this.filesService.uploadFile(file, node.project.id, node.id);
+      uploadedFile = await this.filesService.uploadFile(
+        file,
+        node.project.id,
+        node.id,
+      );
     } catch (error) {
       if (deleteNodeOnStorageFailure) {
         await this.nodesService.deleteNode(node.id);
@@ -73,7 +77,12 @@ export class NodesController {
     if (depth < 1) {
       throw new BadRequestException("depth must be a positive integer");
     }
-    return await this.nodesService.getFolderStructure(depth, projectId, rootId);
+    const [treesAndEntities, path] = await Promise.all([
+      this.nodesService.getFolderStructure(depth, projectId, rootId),
+      this.nodesService.getPath(rootId),
+    ]);
+
+    return { path, ...treesAndEntities };
   }
 
   /**
@@ -95,7 +104,8 @@ export class NodesController {
       );
     }
     // Either retrieves the user-specified version or the current version
-    const nodeVersion = version ?? await this.versionsService.getCurrentNodeVersion(id);
+    const nodeVersion =
+      version ?? (await this.versionsService.getCurrentNodeVersion(id));
 
     const fileStream = this.filesService.retrieveFileStream(
       node.project.id,
@@ -148,9 +158,7 @@ export class NodesController {
   async createFileVersion(
     @UploadedFile(
       new ParseFilePipe({
-        validators: [
-          new MaxFileSizeValidator({ maxSize: 10 * 1048576 }),
-        ],
+        validators: [new MaxFileSizeValidator({ maxSize: 10 * 1048576 })],
       }),
     )
     file: Express.Multer.File,
@@ -215,7 +223,11 @@ export class NodesController {
     ]);
     const versionDeletionResults = await Promise.allSettled(
       allVersions.map(async (version) => {
-        await this.filesService.deleteFile(node.project.id, version.nodeId, version.nodeVersion);
+        await this.filesService.deleteFile(
+          node.project.id,
+          version.nodeId,
+          version.nodeVersion,
+        );
         await this.versionsService.deleteVersion(
           version.nodeId,
           version.nodeVersion,
@@ -236,7 +248,9 @@ export class NodesController {
       throw new InternalServerErrorException(message);
     }
 
-    if ((await this.versionsService.getAllVersionEntriesById(id)).length !== 0) {
+    if (
+      (await this.versionsService.getAllVersionEntriesById(id)).length !== 0
+    ) {
       throw new InternalServerErrorException(
         "Another version was uploaded during deletion; the file could not be removed completely.",
       );
@@ -258,8 +272,10 @@ export class NodesController {
     @Query("version") version: string,
   ): Promise<string> {
     // If there is only one remaining version, should call the node deletion endpoint
-    if((await this.versionsService.getAllVersionEntriesById(id)).length <= 1)
-      throw new BadRequestException("Calling this endpoint requires more than one remaining version");
+    if ((await this.versionsService.getAllVersionEntriesById(id)).length <= 1)
+      throw new BadRequestException(
+        "Calling this endpoint requires more than one remaining version",
+      );
 
     const [node, currentFileVersion] = await Promise.all([
       this.nodesService.getNodeById(id),
@@ -267,8 +283,8 @@ export class NodesController {
     ]);
     await this.filesService.deleteFile(node.project.id, id, version);
     await this.versionsService.deleteVersion(id, version);
-    
-    if(currentFileVersion === version)
+
+    if (currentFileVersion === version)
       return this.versionsService.findAndSetNewCurrentVersion(id);
     else return currentFileVersion;
   }
@@ -285,7 +301,7 @@ export class NodesController {
     @Param("id", new ParseUUIDPipe()) id: string,
     @Query("version") version: string,
   ): Promise<string> {
-    if(await this.versionsService.getCurrentNodeVersion(id) === version)
+    if ((await this.versionsService.getCurrentNodeVersion(id)) === version)
       throw new BadRequestException("This is already the current version");
     const [node, newerVersions] = await Promise.all([
       this.nodesService.getNodeById(id),
@@ -331,5 +347,27 @@ export class NodesController {
     }
 
     return currentVersion;
+  }
+
+  /**
+   * Retrieves all versions of a file node.
+   * @param id UUID of the file node.
+   */
+  @Get("/file-versions/:id")
+  async getAllFileVersions(@Param("id", new ParseUUIDPipe()) id: string) {
+    const node = await this.nodesService.getNodeById(id); // Will fail if the node doesn't exist
+    if (node.isFolder) {
+      throw new BadRequestException(
+        "The specified node is a folder, not a file.",
+      );
+    }
+    const versions = await this.versionsService.getAllVersionEntriesById(id);
+    return versions.map((v) => {
+      return <VersionDto>{
+        id: v.nodeVersion,
+        createdAt: v.createdAt.toISOString(),
+        isCurrent: v.isCurrent,
+      };
+    });
   }
 }

@@ -7,6 +7,9 @@
       "folders": "Folders",
       "files": "Files"
     },
+    "breadcrumbs": {
+      "home": "Home"
+    },
     "nodeCard": {
       "rename": "rename",
       "delete": "delete"
