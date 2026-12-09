@@ -41,9 +41,12 @@ export function selectFilesAndFolders(currentProjectId: string, currentFolderId:
   );
 }
 
-export function selectPath(currentFolderId: string | null) {
+export function selectPath(
+  currentProjectId: string,
+  currentFolderId: string | null,
+) {
   return createSelector(
-    [selectFolderStructure(currentFolderId)],
+    [selectFolderStructure(currentProjectId, currentFolderId)],
     (folderStructure) => {
       if (folderStructure.data == null) {
         return [];

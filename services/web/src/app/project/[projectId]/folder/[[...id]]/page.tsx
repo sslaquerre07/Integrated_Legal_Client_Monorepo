@@ -28,7 +28,7 @@ export default function FileUploadPage() {
   if (isLoading) return <Loading />;
 
   return (
-    <Stack className="bg-company min-h-screen text-white p-8 flex flex-col gap-7">
+    <Stack className="bg-company min-h-screen text-white p-8 flex flex-col gap-4">
       <NodeSection isFolderNodeSection nodes={folders} />
       <HorizontalDivider />
       <NodeSection nodes={files} />

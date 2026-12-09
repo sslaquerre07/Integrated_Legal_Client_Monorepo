@@ -8,8 +8,8 @@ import { messages } from "$src/i18n/messages";
 import { useParams } from "next/navigation";
 import { FileViewProps } from "./page.types";
 import { PDFViewer, ToolbarItem } from "@embedpdf/viewer-react";
-import { config } from "$src/app/file-view/[id]/config";
-import { theme } from "$src/app/file-view/[id]/theme";
+import { config } from "$src/app/project/[projectId]/file/[id]/config";
+import { theme } from "$src/app/project/[projectId]/file/[id]/theme";
 
 export default function FileViewPage() {
   const { projectId, id } = useParams<FileViewProps>();

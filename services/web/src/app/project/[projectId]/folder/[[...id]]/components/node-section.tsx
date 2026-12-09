@@ -23,12 +23,11 @@ export default function NodeSection({
   isFolderNodeSection = false,
   nodes,
 }: NodeSectionProps) {
-  const section_label = isFolderNodeSection
+  const sectionLabel = isFolderNodeSection
     ? messages.FileUpload.sections.folders
     : messages.FileUpload.sections.files;
   const { projectId, id } = useParams<ProjectHomeProps>();
   const folderId = id !== undefined ? id[0] : null;
-  const isAtRootFolder = folderId ? false : true;
 
   const createFileModalTitle = messages.FileUpload.createFileModal.title;
   const createFolderModalTitle = messages.FileUpload.createFolderModal.title;
@@ -39,55 +38,68 @@ export default function NodeSection({
     return `/project/${encodeURIComponent(projectId)}/file/${encodeURIComponent(nodeId)}`;
   };
 
-  const crumbs: Crumb[] = useSelector(selectPath(folderId)).map((path) => {
+  const crumbs: Crumb[] = useSelector(
+    selectPath(projectId, folderId),
+  ).map((path) => {
     return {
       name: path.name,
-      href: path.id ? `/file-upload/${path.id}` : `/file-upload/`,
+      href: path.id
+        ? `/project/${encodeURIComponent(projectId)}/folder/${encodeURIComponent(path.id)}`
+        : `/project/${encodeURIComponent(projectId)}/folder`,
     };
   });
 
   return (
     <>
-      <Stack className="flex flex-row items-center justify-between">
-        <Stack className="flex flex-row items-center gap-5">
-          {(isFolderNodeSection) && <BackButton goBackToWhere={isAtRootFolder ? "/" : undefined} />}
-          <span className="whitespace-nowrap text-2xl font-semibold text-white">
-            {section_label}
-          </span>
+      {isFolderNodeSection ? (
+        <Stack className="items-center">
+          <WrappedBreadcrumbs crumbs={crumbs} />
         </Stack>
-        {isFolderNodeSection ? (
-          <>
-            <WrappedBreadcrumbs crumbs={crumbs} />
-            <Stack className="flex flex-row items-center gap-2">
-              <WrappedModal
-                title={createFileModalTitle}
-                content={<CreateFileForm />}
-                trigger={(open) => (
-                  <WrappedButton
-                    onClick={open}
-                    content={createFileModalTitle}
-                  />
-                )}
-              />
-              <WrappedModal
-                title={createFolderModalTitle}
-                content={<CreateFolderForm />}
-                trigger={(open) => (
-                  <WrappedButton
-                    onClick={open}
-                    content={createFolderModalTitle}
-                  />
-                )}
-              />
-            </Stack>
-          </>
-        ) : null}
-      </Stack>
-      <Stack direction="row" className="flex flex-wrap gap-4 py-4">
+      ) : null}
+      <Stack direction="row" className="flex flex-wrap gap-4">
+        <span className="w-full text-xl font-semibold text-white">{sectionLabel}</span>
         {nodes.map((node) => (
           <NodeCard key={node.id} node={node} determineNavigationPath={determineNavigationPath} />
         ))}
       </Stack>
+      {isFolderNodeSection ? (
+        <>
+          <Stack
+            direction="row"
+            className="fixed bottom-8 left-8 z-10 flex items-center gap-2"
+          >
+            <BackButton goBackToWhere="/" />
+            <span className="whitespace-nowrap text-lg font-semibold text-white">
+              {messages.FileUpload.backToProjectsButtonContent}
+            </span>
+          </Stack>
+          <Stack
+            direction="row"
+            className="fixed bottom-8 right-8 z-10 flex items-center gap-2"
+          >
+            <WrappedModal
+              title={createFileModalTitle}
+              content={<CreateFileForm />}
+              trigger={(open) => (
+                <WrappedButton
+                  onClick={open}
+                  content={createFileModalTitle}
+                />
+              )}
+            />
+            <WrappedModal
+              title={createFolderModalTitle}
+              content={<CreateFolderForm />}
+              trigger={(open) => (
+                <WrappedButton
+                  onClick={open}
+                  content={createFolderModalTitle}
+                />
+              )}
+            />
+          </Stack>
+        </>
+      ) : null}
     </>
   );
 }

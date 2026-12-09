@@ -93,7 +93,7 @@ export class NodesController {
     @Param("id", new ParseUUIDPipe()) id: string,
     @Query("version") version?: string,
   ) {
-    const node = await this.nodesService.getNodeById(id);
+    const node = await this.nodesService.getNodeById(id, projectId);
     if (node.isFolder) {
       throw new BadRequestException(
         "The specified node is a folder, not a file.",

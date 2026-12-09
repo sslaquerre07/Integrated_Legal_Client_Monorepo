@@ -3,6 +3,7 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
@@ -62,8 +63,15 @@ export class NodesService {
     return { tree, entities };
   }
 
-  async getNodeById(id: string) {
-    return await this.repository.findOneByOrFail({ id });
+  async getNodeById(id: string, projectId?: string) {
+    const node = await this.repository.findOne({
+      where: projectId ? { id, project: { id: projectId } } : { id },
+      relations: { project: true },
+    });
+    if (!node) {
+      throw new NotFoundException("Node not found.");
+    }
+    return node;
   }
 
   async getFolderStructure(depth: number = 3, projectId: string, rootId?: string) {
