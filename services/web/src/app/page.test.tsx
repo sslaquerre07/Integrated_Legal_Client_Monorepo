@@ -1,12 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import Home from "./page";
 
+jest.mock("$src/store/projectsApi/projectsApiSlice", () => ({
+  useGetAllProjectsQuery: () => ({
+    data: [{ id: "project-1", name: "Project 1" }],
+    isLoading: false,
+    isError: false,
+  }),
+}));
+
 describe("Home", () => {
-  it("renders a link to the file upload page", () => {
+  it("renders a link to the project folder page", () => {
     render(<Home />);
-    expect(screen.getByRole("link", { name: "Go to File Upload Page" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Project 1" })).toHaveAttribute(
       "href",
-      "/file-upload",
+      "/project/project-1/folder",
     );
   });
 });

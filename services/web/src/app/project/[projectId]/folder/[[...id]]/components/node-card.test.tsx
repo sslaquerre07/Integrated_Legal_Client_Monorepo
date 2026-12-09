@@ -41,7 +41,17 @@ describe("NodeCard", () => {
 
   const renderNodeCard = (node: NodeDto) => {
     const store = makeStore();
-    return renderWithProviders(<NodeCard node={node} />, { store });
+    const determineNavigationPath = (nodeId: string) =>
+      nodeId === rootFolderMockData.id
+        ? `/project/project-1/folder/${nodeId}`
+        : `/project/project-1/file/${nodeId}`;
+    return renderWithProviders(
+      <NodeCard
+        node={node}
+        determineNavigationPath={determineNavigationPath}
+      />,
+      { store },
+    );
   };
 
   it("renders folder and file content with the appropriate icon", () => {
@@ -50,7 +60,14 @@ describe("NodeCard", () => {
     expect(screen.getByText(rootFolderMockData.name)).toBeInTheDocument();
     expect(screen.getByTestId("FolderIcon")).toBeInTheDocument();
 
-    rerender(<NodeCard node={rootFileMockData} />);
+    rerender(
+      <NodeCard
+        node={rootFileMockData}
+        determineNavigationPath={(nodeId) =>
+          `/project/project-1/file/${nodeId}`
+        }
+      />,
+    );
 
     expect(screen.getByText(rootFileMockData.name)).toBeInTheDocument();
     expect(screen.queryByTestId("FolderIcon")).not.toBeInTheDocument();
@@ -94,6 +111,9 @@ describe("NodeCard", () => {
 
     expect(
       screen.getByRole("link", { name: rootFolderMockData.name }),
-    ).toHaveAttribute("href", `/file-upload/${rootFolderMockData.id}`);
+    ).toHaveAttribute(
+      "href",
+      `/project/project-1/folder/${rootFolderMockData.id}`,
+    );
   });
 });

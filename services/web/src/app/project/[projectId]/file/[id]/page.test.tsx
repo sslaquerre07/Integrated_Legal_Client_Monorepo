@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import FileViewPage from "./page";
 import { useGetFileContentQuery } from "$src/store/nodesApi/nodesApiSlice";
 import { renderWithProviders } from "$src/test/utils/render";
-import { mockRouter } from "$src/test/mocks/next-navigation";
+import { mockRouter, mockUseParams } from "$src/test/mocks/next-navigation";
 import { messages } from "$src/i18n/messages";
 
 jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
@@ -29,6 +29,10 @@ const fileId = "file-123";
 const fileUrl = "blob:http://localhost/file-123";
 
 async function renderPage() {
+  mockUseParams.mockReturnValue({
+    projectId: "project-1",
+    id: fileId,
+  });
   await act(async () => {
     renderWithProviders(
       <FileViewPage params={Promise.resolve({ id: fileId })} />,
@@ -42,7 +46,10 @@ describe("FileViewPage", () => {
 
     await renderPage();
 
-    expect(mockUseGetFileContentQuery).toHaveBeenCalledWith({ id: fileId });
+    expect(mockUseGetFileContentQuery).toHaveBeenCalledWith({
+      id: fileId,
+      projectId: "project-1",
+    });
     expect(
       screen.getByText(messages.FileView.loadingStatus),
     ).toBeInTheDocument();
