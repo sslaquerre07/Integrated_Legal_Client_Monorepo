@@ -1,5 +1,4 @@
 "use client";
-import NodeCard from "$src/app/[projectId]/[[...id]]/components/node-card";
 import { NodeDto } from "@repo/types";
 import { messages } from "$src/i18n/messages";
 import WrappedModal from "$src/app/components/wrapped-modal";
@@ -8,9 +7,10 @@ import WrappedButton from "$src/app/components/wrapped-button";
 import CreateFolderForm from "./create-folder-form";
 import { Stack } from "@mui/material";
 import BackButton from "$src/app/components/back-button";
-import { useParams, usePathname } from "next/navigation";
+import { useParams } from "next/navigation";
 import WrappedBreadcrumbs, {Crumb} from "$src/app/components/wrapped-breadcrumbs";
 import { ProjectHomeProps } from "../page.types";
+import NodeCard from "./node-card";
 import { useSelector } from "react-redux";
 import { selectPath } from "$src/store/nodesApi/selectors";
 
@@ -26,30 +26,17 @@ export default function NodeSection({
   const section_label = isFolderNodeSection
     ? messages.FileUpload.sections.folders
     : messages.FileUpload.sections.files;
-  const { id } = useParams<ProjectHomeProps>();
+  const { projectId, id } = useParams<ProjectHomeProps>();
   const folderId = id !== undefined ? id[0] : null;
   const isAtRootFolder = folderId ? false : true;
-  const currentPath = usePathname();
 
   const createFileModalTitle = messages.FileUpload.createFileModal.title;
   const createFolderModalTitle = messages.FileUpload.createFolderModal.title;
   const determineNavigationPath = (nodeId: string) => {
-    const segments = currentPath.split("/");
     if (isFolderNodeSection) {
-      if (isAtRootFolder)
-        segments.push(nodeId);
-      else
-        segments[segments.length - 1] = nodeId;
+      return `/project/${encodeURIComponent(projectId)}/folder/${encodeURIComponent(nodeId)}`;
     }
-    else {
-      if (isAtRootFolder) 
-        segments.push('file-view', nodeId);
-      else {
-        segments[segments.length - 1] = 'file-view';
-        segments.push(nodeId);
-      }
-    }
-    return segments.join("/");
+    return `/project/${encodeURIComponent(projectId)}/file/${encodeURIComponent(nodeId)}`;
   };
 
   const crumbs: Crumb[] = useSelector(selectPath(folderId)).map((path) => {

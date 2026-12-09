@@ -1,6 +1,5 @@
 "use client";
 
-import NodeSection from "$src/app/[projectId]/[[...id]]/components/node-section";
 import HorizontalDivider from "$src/app/components/horizontal-divider";
 import { useGetFolderStructureQuery } from "$src/store/nodesApi/nodesApiSlice";
 import { useSelector } from "react-redux";
@@ -10,6 +9,7 @@ import { selectFilesAndFolders } from "$src/store/nodesApi/selectors";
 import Loading from "$src/app/loading";
 import { notFound, useParams } from "next/navigation";
 import { ProjectHomeProps } from "./page.types";
+import NodeSection from "./components/node-section";
 
 export default function FileUploadPage() {
   const { projectId, id } = useParams<ProjectHomeProps>();

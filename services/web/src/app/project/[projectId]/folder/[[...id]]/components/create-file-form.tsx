@@ -3,11 +3,11 @@
 import { useCreateFileMutation } from "$src/store/nodesApi/nodesApiSlice";
 import { FormControl, Input, Typography } from "@mui/material";
 import React, { useState } from "react";
-import WrappedButton from "../../../components/wrapped-button";
 import { getErrorMessage } from "$src/utils/general-helper";
 import { messages } from "$src/i18n/messages";
 import { useParams } from "next/navigation";
 import { ProjectHomeProps } from "../page.types";
+import WrappedButton from "$src/app/components/wrapped-button";
 
 export default function CreateFileForm() {
   const [createFile, { isError, error }] = useCreateFileMutation();
