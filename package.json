@@ -36,5 +36,8 @@
     "turbo": "2.11.13",
     "typescript": "^6.0.3"
   },
-  "packageManager": "npm@10.9.2"
+  "packageManager": "npm@10.9.2",
+  "dependencies": {
+    "@embedpdf/viewer-react": "^3.6.0"
+  }
 }
