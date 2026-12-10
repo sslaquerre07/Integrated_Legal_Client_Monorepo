@@ -15,10 +15,10 @@ import { Typography } from "@mui/material";
 import { renderWithProviders } from "$src/test/utils/render";
 import { messages } from "$src/i18n/messages";
 import { nodesApiSlice } from "$src/store/nodesApi/nodesApiSlice";
-import { folderStructureArgs } from "$src/utils/node-helper";
+import { folderStructureArgs } from "$src/store/nodesApi/utils";
 
 jest.mock(
-  "$src/app/file-upload/components/node-card",
+  "./node-card",
   () =>
     function NodeCardMock({ node }: { node: NodeDto }) {
       return <Typography data-testid="node-card">{node.name}</Typography>;
@@ -26,7 +26,7 @@ jest.mock(
 );
 
 jest.mock(
-  "$src/app/file-upload/components/create-folder-form",
+  "./create-folder-form",
   () =>
     function CreateFolderFormMock() {
       return <button type="button">Create Folder</button>;
@@ -34,7 +34,7 @@ jest.mock(
 );
 
 jest.mock(
-  "$src/app/file-upload/components/create-file-form",
+  "./create-file-form",
   () =>
     function CreateFileFormMock() {
       return <button type="button">Create File</button>;
@@ -50,7 +50,7 @@ async function renderSection(
   await store.dispatch(
     nodesApiSlice.util.upsertQueryData(
       "getFolderStructure",
-      folderStructureArgs(folderId),
+      folderStructureArgs("project-1", folderId),
       folderStructureMockData,
     ),
   );
@@ -62,7 +62,7 @@ async function renderSection(
 
 describe("NodeSection", () => {
   it("renders the correct number of child node cards in each section", async () => {
-    mockUseParams.mockReturnValue({});
+    mockUseParams.mockReturnValue({ projectId: "project-1" });
 
     const { rerender } = await renderSection(
       [rootFolderMockData, rootFileMockData],
@@ -78,6 +78,7 @@ describe("NodeSection", () => {
 
   it("shows the home breadcrumb and navigates back when the back button is pressed", async () => {
     mockUseParams.mockReturnValue({
+      projectId: "project-1",
       id: [rootFolderMockData.id],
     });
 
@@ -90,6 +91,6 @@ describe("NodeSection", () => {
 
     fireEvent.click(screen.getByRole("button", { name: backButtonLabel }));
 
-    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    expect(mockRouter.push).toHaveBeenCalledWith("/");
   });
 });

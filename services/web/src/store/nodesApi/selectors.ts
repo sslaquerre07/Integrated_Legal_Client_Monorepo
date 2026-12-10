@@ -4,7 +4,7 @@ import { nodesApiSlice } from "./nodesApiSlice";
 import {
   folderStructureArgs,
   parseFoldersAndFilesFromParentId,
-} from "$src/utils/node-helper";
+} from "$src/store/nodesApi/utils";
 import { RootState } from "../store";
 import { AncestorNodeDto } from "@repo/types";
 import { messages } from "$src/i18n/messages";
@@ -13,16 +13,16 @@ import { messages } from "$src/i18n/messages";
 // https://redux.js.org/tutorials/essentials/part-8-rtk-query-advanced#selecting-users-data
 // This ensures we work with one cache
 
-function selectFolderStructure(currentFolderId: string | null) {
+function selectFolderStructure(currentProjectId: string, currentFolderId: string | null) {
   return createSelector([(state: RootState) => state], (state) => {
-    const args = folderStructureArgs(currentFolderId);
+    const args = folderStructureArgs(currentProjectId, currentFolderId);
     return nodesApiSlice.endpoints.getFolderStructure.select(args)(state);
   });
 }
 
-function selectEntities(currentFolderId: string | null) {
+function selectEntities(currentProjectId: string, currentFolderId: string | null) {
   return createSelector(
-    [selectFolderStructure(currentFolderId)],
+    [selectFolderStructure(currentProjectId, currentFolderId)],
     (folderStructure) => {
       if (folderStructure.data == null) {
         return {};
@@ -35,15 +35,18 @@ function selectEntities(currentFolderId: string | null) {
 
 // Only export a subset of the selectors - ones needed outside this file
 
-export function selectFilesAndFolders(currentFolderId: string | null) {
-  return createSelector([selectEntities(currentFolderId)], (entities) =>
+export function selectFilesAndFolders(currentProjectId: string, currentFolderId: string | null) {
+  return createSelector([selectEntities(currentProjectId, currentFolderId)], (entities) =>
     parseFoldersAndFilesFromParentId(entities, currentFolderId ?? undefined),
   );
 }
 
-export function selectPath(currentFolderId: string | null) {
+export function selectPath(
+  currentProjectId: string,
+  currentFolderId: string | null,
+) {
   return createSelector(
-    [selectFolderStructure(currentFolderId)],
+    [selectFolderStructure(currentProjectId, currentFolderId)],
     (folderStructure) => {
       if (folderStructure.data == null) {
         return [];

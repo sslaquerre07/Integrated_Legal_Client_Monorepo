@@ -2,21 +2,20 @@
 
 import { Stack, Typography } from "@mui/material";
 import BackButton from "$src/app/components/back-button";
-import { use } from "react";
 import { useGetFileContentQuery } from "$src/store/nodesApi/nodesApiSlice";
 import { getErrorMessage } from "$src/utils/general-helper";
 import { messages } from "$src/i18n/messages";
+import { useParams } from "next/navigation";
+import { FileViewProps } from "./page.types";
 import { PDFViewer, ToolbarItem } from "@embedpdf/viewer-react";
-import { config } from "$src/app/file-view/[id]/config";
-import { theme } from "$src/app/file-view/[id]/theme";
-type FileViewPageProps = {
-  params: Promise<{ id: string }>;
-};
+import { config } from "$src/app/project/[projectId]/file/[id]/config";
+import { theme } from "$src/app/project/[projectId]/file/[id]/theme";
 
-export default function FileViewPage({ params }: FileViewPageProps) {
-  const { id: fileId } = use(params);
+export default function FileViewPage() {
+  const { projectId, id } = useParams<FileViewProps>();
   const { data: fileUrl, isError, error } = useGetFileContentQuery({
-    id: fileId,
+    id: id,
+    projectId: projectId,
   });
 
   const getStatusText = () =>

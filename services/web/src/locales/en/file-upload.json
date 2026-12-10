@@ -3,6 +3,7 @@
     "loadingStatus": "Loading folder...",
     "errorPrefix": "An Error occurred:",
     "retryButtonContent": "Try again",
+    "backToProjectsButtonContent": "Back to Projects",
     "sections": {
       "folders": "Folders",
       "files": "Files"

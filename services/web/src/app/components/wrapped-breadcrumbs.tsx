@@ -41,9 +41,17 @@ export default function WrappedBreadcrumbs({
     setAnchorEl(null);
   };
 
-  const firstCrumb = crumbs[0];
-  const middleCrumbs = crumbs.slice(1, -2);
-  const lastCrumbs = crumbs.slice(-2).filter((crumb) => crumb !== firstCrumb);
+  const [firstCrumb, ...remainingCrumbs] = crumbs;
+  const middleCrumbs =
+    remainingCrumbs.length > 2
+      ? remainingCrumbs.slice(0, -2)
+      : [];
+  const lastCrumbs =
+    remainingCrumbs.length > 2
+      ? remainingCrumbs.slice(-2)
+      : remainingCrumbs;
+
+  if (!firstCrumb) return null;
 
   return (
     <Fragment>
@@ -72,7 +80,7 @@ export default function WrappedBreadcrumbs({
         <MuiLink
           component={Link}
           key={firstCrumb.href}
-          className="text-inherit no-underline hover:underline"
+          className="font-roboto-mono text-lg font-bold text-white no-underline hover:underline"
           color="inherit"
           href={firstCrumb.href}
           title={firstCrumb.name}
@@ -96,7 +104,7 @@ export default function WrappedBreadcrumbs({
                 <MuiLink
                   component={Link}
                   key={crumb.href}
-                  className="text-inherit no-underline hover:underline"
+                  className="font-roboto-mono text-lg font-bold text-white no-underline hover:underline"
                   color="inherit"
                   href={crumb.href}
                   title={crumb.name}

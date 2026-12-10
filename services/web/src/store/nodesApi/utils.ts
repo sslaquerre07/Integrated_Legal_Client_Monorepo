@@ -28,7 +28,8 @@ export function parseFoldersAndFilesFromParentId(
   return {files, folders};
 }
 
-export const folderStructureArgs = (rootId: string | null) => ({
+export const folderStructureArgs = (currentProjectId: string, rootId: string | null) => ({
+  projectId: currentProjectId,
   depth: 2,
   rootId: rootId ?? undefined,
 });

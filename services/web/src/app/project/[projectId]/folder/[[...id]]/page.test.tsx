@@ -7,7 +7,8 @@ import {
 } from "$src/store/nodesApi/nodesApiSlice";
 import { makeStore } from "$src/store/store";
 import { renderWithProviders } from "$src/test/utils/render";
-import { folderStructureArgs } from "$src/utils/node-helper";
+import { folderStructureArgs } from "$src/store/nodesApi/utils";
+import { mockUseParams } from "$src/test/mocks/next-navigation";
 import {
   emptyFolderStructure,
   folderStructureMockData,
@@ -22,7 +23,7 @@ jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
 }));
 
 jest.mock(
-  "$src/app/file-upload/components/node-section",
+  "./components/node-section",
   () =>
     function NodeSectionMock({
       isFolderNodeSection = false,
@@ -62,11 +63,15 @@ async function renderPage({
   await store.dispatch(
     nodesApiSlice.util.upsertQueryData(
       "getFolderStructure",
-      folderStructureArgs(folderId),
+      folderStructureArgs("project-1", folderId),
       structure,
     ),
   );
   const params = folderId ? { id: [folderId] } : {};
+  mockUseParams.mockReturnValue({
+    projectId: "project-1",
+    ...(folderId ? { id: [folderId] } : {}),
+  });
   await act(async () => {
     renderWithProviders(<FileUploadPage params={Promise.resolve(params)} />, {
       store,
