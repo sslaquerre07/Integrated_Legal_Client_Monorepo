@@ -7,7 +7,6 @@ type BackButtonProps = {
   goBackToWhere?: string;
 };
 
-// Navigates to the previous page unless a custom function is passed to it.
 export default function BackButton({ goBackToWhere }: BackButtonProps) {
   const router = useRouter();
   const handleGoBack = () => {

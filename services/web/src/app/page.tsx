@@ -1,6 +1,7 @@
 "use client";
 
 import { useGetAllProjectsQuery } from "$src/store/projectsApi/projectsApiSlice";
+import { messages } from "$src/i18n/messages";
 import Loading from "./loading";
 import { Card, CardActionArea, Link, Stack, Typography } from "@mui/material";
 
@@ -18,7 +19,7 @@ export default function Home() {
   return (
     <Stack className="bg-company min-h-screen flex flex-col gap-7 p-8 text-white">
       <Typography component="h1" variant="h4" color="inherit">
-        Projects Home
+        {messages.ProjectPage.title}
       </Typography>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data.map((project) => (
