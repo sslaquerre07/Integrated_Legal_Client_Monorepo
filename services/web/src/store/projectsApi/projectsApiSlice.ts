@@ -7,6 +7,7 @@ export const projectsApiSlice = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getAllProjects: builder.query<ProjectDto[], void>({
       query: () => projectsUrl(),
+      providesTags: ['Project'],
     }),
     getProjectById: builder.query<ProjectDto, string>({
       query: (id) => projectsUrl(`/${encodeURIComponent(id)}`),
@@ -17,6 +18,7 @@ export const projectsApiSlice = baseApi.injectEndpoints({
         method: "POST",
         body: { name },
       }),
+      invalidatesTags: ['Project']
     }),
     renameProject: builder.mutation<
       ProjectDto,
