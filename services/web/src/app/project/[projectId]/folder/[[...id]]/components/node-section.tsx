@@ -68,7 +68,7 @@ export default function NodeSection({
             direction="row"
             className="fixed bottom-8 left-8 z-10 flex items-center gap-2"
           >
-            <BackButton goBackToWhere="/" />
+            <BackButton goBackToWhere="/project" />
             <span className="whitespace-nowrap text-lg font-semibold text-white">
               {messages.FileUpload.backToProjectsButtonContent}
             </span>
