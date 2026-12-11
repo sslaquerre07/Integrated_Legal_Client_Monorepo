@@ -6,6 +6,6 @@ export const baseApi = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: "/api/proxy/",
   }),
-  tagTypes: ["Folder"],
+  tagTypes: ["Folder", "Project"],
   endpoints: () => ({}),
 });
