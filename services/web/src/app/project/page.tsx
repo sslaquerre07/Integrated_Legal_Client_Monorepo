@@ -27,7 +27,7 @@ export default function ProjectsPage() {
           >
             <CardActionArea
               component={Link}
-              href={`/project/${project.id}/folder`}
+              href={`/project/${encodeURIComponent(project.id)}/folder`}
               className="flex min-w-0 flex-1 items-center justify-start gap-3 self-stretch px-3 font-roboto-mono text-xl font-bold"
             >
               <span className="min-w-0 truncate" title={project.name}>
