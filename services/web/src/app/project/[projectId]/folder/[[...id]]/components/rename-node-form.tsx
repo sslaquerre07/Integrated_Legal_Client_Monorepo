@@ -29,7 +29,7 @@ export default function RenameNodeForm({
     <>
       <FormControl className="flex flex-col gap-2 my-8">
         <InputLabel htmlFor="my-input" className="text-white">
-          {messages.FileUpload.renameNodeModal.form.inputLabel}
+          {messages.FoldersPage.renameNodeModal.form.inputLabel}
         </InputLabel>
         <Input
           id="new-node-name"
@@ -38,11 +38,11 @@ export default function RenameNodeForm({
           onChange={(e) => setNewName(e.target.value)}
         />
         <FormHelperText id="rename-name-helper-text" className="text-white">
-          {messages.FileUpload.renameNodeModal.form.helperText}
+          {messages.FoldersPage.renameNodeModal.form.helperText}
         </FormHelperText>
       </FormControl>
       <WrappedButton
-        content={messages.FileUpload.renameNodeModal.form.submitButtonContent}
+        content={messages.FoldersPage.renameNodeModal.form.submitButtonContent}
         onClick={handleRename}
       />
     </>

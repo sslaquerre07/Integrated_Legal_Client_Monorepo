@@ -1,6 +1,6 @@
 import { act, screen } from "@testing-library/react";
 import { FolderStructureDto, NodeDto } from "@repo/types";
-import FileUploadPage from "./page";
+import FoldersPage from "./page";
 import {
   nodesApiSlice,
   useGetFolderStructureQuery,
@@ -73,13 +73,13 @@ async function renderPage({
     ...(folderId ? { id: [folderId] } : {}),
   });
   await act(async () => {
-    renderWithProviders(<FileUploadPage params={Promise.resolve(params)} />, {
+    renderWithProviders(<FoldersPage params={Promise.resolve(params)} />, {
       store,
     });
   });
 }
 
-describe("FileUploadPage", () => {
+describe("FoldersPage", () => {
   beforeEach(() => {
     mockUseGetFolderStructureQuery.mockReturnValue({ isLoading: false });
   });
@@ -90,7 +90,7 @@ describe("FileUploadPage", () => {
     await renderPage();
 
     expect(
-      screen.getByText(messages.FileUpload.loadingStatus),
+      screen.getByText(messages.FoldersPage.loadingStatus),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("folder-section")).not.toBeInTheDocument();
     expect(screen.queryByTestId("file-section")).not.toBeInTheDocument();

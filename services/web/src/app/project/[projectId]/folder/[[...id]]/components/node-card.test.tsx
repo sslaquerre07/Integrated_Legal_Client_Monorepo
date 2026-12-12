@@ -77,7 +77,7 @@ describe("NodeCard", () => {
     renderNodeCard(rootFileMockData);
 
     fireEvent.click(
-      screen.getByRole("button", { name: messages.FileUpload.nodeCard.delete }),
+      screen.getByRole("button", { name: messages.FoldersPage.nodeCard.delete }),
     );
 
     expect(deleteNodeMutation).toHaveBeenCalledWith(rootFileMockData.id);
@@ -87,14 +87,14 @@ describe("NodeCard", () => {
     renderNodeCard(rootFileMockData);
 
     fireEvent.click(
-      screen.getByRole("button", { name: messages.FileUpload.nodeCard.rename }),
+      screen.getByRole("button", { name: messages.FoldersPage.nodeCard.rename }),
     );
     fireEvent.change(screen.getByRole("textbox"), {
       target: { value: "  Renamed File  " },
     });
     fireEvent.click(
       screen.getByRole("button", {
-        name: messages.FileUpload.renameNodeModal.form.submitButtonContent,
+        name: messages.FoldersPage.renameNodeModal.form.submitButtonContent,
       }),
     );
 

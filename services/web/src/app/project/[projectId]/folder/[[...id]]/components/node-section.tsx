@@ -24,13 +24,13 @@ export default function NodeSection({
   nodes,
 }: NodeSectionProps) {
   const sectionLabel = isFolderNodeSection
-    ? messages.FileUpload.sections.folders
-    : messages.FileUpload.sections.files;
+    ? messages.FoldersPage.sections.folders
+    : messages.FoldersPage.sections.files;
   const { projectId, id } = useParams<ProjectHomeProps>();
   const folderId = id !== undefined ? id[0] : null;
 
-  const createFileModalTitle = messages.FileUpload.createFileModal.title;
-  const createFolderModalTitle = messages.FileUpload.createFolderModal.title;
+  const createFileModalTitle = messages.FoldersPage.createFileModal.title;
+  const createFolderModalTitle = messages.FoldersPage.createFolderModal.title;
   const determineNavigationPath = (nodeId: string) => {
     if (isFolderNodeSection) {
       return `/project/${encodeURIComponent(projectId)}/folder/${encodeURIComponent(nodeId)}`;
@@ -70,7 +70,7 @@ export default function NodeSection({
           >
             <BackButton goBackToWhere="/project" />
             <span className="whitespace-nowrap text-lg font-semibold text-white">
-              {messages.FileUpload.backToProjectsButtonContent}
+              {messages.FoldersPage.backToProjectsButtonContent}
             </span>
           </Stack>
           <Stack
