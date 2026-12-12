@@ -86,7 +86,7 @@ describe("NodeSection", () => {
     const backButtonLabel = messages.Components.backButton;
 
     expect(
-      screen.getByText(messages.FileUpload.breadcrumbs.home),
+      screen.getByText(messages.FoldersPage.breadcrumbs.home),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: backButtonLabel }));

@@ -1,5 +1,5 @@
 {
-  "FileUpload": {
+  "FoldersPage": {
     "loadingStatus": "Loading folder...",
     "errorPrefix": "An Error occurred:",
     "retryButtonContent": "Try again",

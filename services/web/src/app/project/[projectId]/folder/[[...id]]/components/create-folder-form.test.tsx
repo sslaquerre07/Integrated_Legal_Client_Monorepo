@@ -35,7 +35,7 @@ describe("CreateFolderForm", () => {
       });
       fireEvent.click(
         screen.getByRole("button", {
-          name: messages.FileUpload.createFolderModal.form.submitButtonContent,
+          name: messages.FoldersPage.createFolderModal.form.submitButtonContent,
         }),
       );
     }
@@ -56,7 +56,7 @@ describe("CreateFolderForm", () => {
     fireEvent.change(input, { target: { value: "  New Folder  " } });
     fireEvent.click(
       screen.getByRole("button", {
-        name: messages.FileUpload.createFolderModal.form.submitButtonContent,
+        name: messages.FoldersPage.createFolderModal.form.submitButtonContent,
       }),
     );
 
@@ -76,7 +76,7 @@ describe("CreateFolderForm", () => {
     });
     fireEvent.click(
       screen.getByRole("button", {
-        name: messages.FileUpload.createFolderModal.form.submitButtonContent,
+        name: messages.FoldersPage.createFolderModal.form.submitButtonContent,
       }),
     );
 

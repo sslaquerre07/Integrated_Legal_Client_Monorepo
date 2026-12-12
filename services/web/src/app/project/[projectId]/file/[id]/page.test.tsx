@@ -51,7 +51,7 @@ describe("FileViewPage", () => {
       projectId: "project-1",
     });
     expect(
-      screen.getByText(messages.FileView.loadingStatus),
+      screen.getByText(messages.FileViewPage.loadingStatus),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("pdf-viewer")).not.toBeInTheDocument();
   });
@@ -66,7 +66,7 @@ describe("FileViewPage", () => {
     await renderPage();
 
     expect(
-      screen.getByText(`${messages.FileView.errorPrefix} file not found`),
+      screen.getByText(`${messages.FileViewPage.errorPrefix} file not found`),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("pdf-viewer")).not.toBeInTheDocument();
 
@@ -85,7 +85,7 @@ describe("FileViewPage", () => {
     await renderPage();
 
     expect(
-      screen.queryByText(messages.FileView.loadingStatus),
+      screen.queryByText(messages.FileViewPage.loadingStatus),
     ).not.toBeInTheDocument();
     expect(screen.getByTestId("pdf-viewer")).toHaveAttribute(
       "data-src",

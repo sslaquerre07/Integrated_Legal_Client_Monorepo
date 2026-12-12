@@ -41,11 +41,11 @@ export default function NodeCard({ node, determineNavigationPath }: NodeCardProp
 
       <Stack direction="row" className="flex shrink-0 gap-2 pr-3">
         <WrappedModal
-          title={`${messages.FileUpload.renameNodeModal.title} ${content}`}
+          title={`${messages.FoldersPage.renameNodeModal.title} ${content}`}
           content={<RenameNodeForm id={id} initialName={content} />}
           trigger={(open) => (
             <IconButton
-              aria-label={messages.FileUpload.nodeCard.rename}
+              aria-label={messages.FoldersPage.nodeCard.rename}
               size="large"
               className="h-12 w-12 rounded-lg bg-teal-400/5 text-white"
               onClick={open}
@@ -55,7 +55,7 @@ export default function NodeCard({ node, determineNavigationPath }: NodeCardProp
           )}
         />
         <IconButton
-          aria-label={messages.FileUpload.nodeCard.delete}
+          aria-label={messages.FoldersPage.nodeCard.delete}
           size="large"
           className="h-12 w-12 rounded-lg bg-teal-400/5 text-white"
           onClick={handleDeleteNode}

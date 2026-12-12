@@ -41,7 +41,7 @@ describe("CreateFileForm", () => {
     fireEvent.change(getFileInput(container), { target: { files } });
     fireEvent.click(
       screen.getByRole("button", {
-        name: messages.FileUpload.createFileModal.form.submitButtonContent,
+        name: messages.FoldersPage.createFileModal.form.submitButtonContent,
       }),
     );
 
@@ -63,7 +63,7 @@ describe("CreateFileForm", () => {
     fireEvent.change(getFileInput(container), { target: { files } });
     fireEvent.click(
       screen.getByRole("button", {
-        name: messages.FileUpload.createFileModal.form.submitButtonContent,
+        name: messages.FoldersPage.createFileModal.form.submitButtonContent,
       }),
     );
 
