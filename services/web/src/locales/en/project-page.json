@@ -1,5 +1,10 @@
 {
     "ProjectPage": {
-        "title": "Projects Home"
+        "title": "Projects Home",
+        "createProjectForm": {
+            "title": "Create Project",
+            "nameHelperText": "Type in the name of the project",
+            "submitButtonContent": "Submit"
+        }
     }
 }
