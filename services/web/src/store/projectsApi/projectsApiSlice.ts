@@ -29,6 +29,7 @@ export const projectsApiSlice = baseApi.injectEndpoints({
         method: "PATCH",
         body: { newName },
       }),
+      invalidatesTags: ['Project']
     }),
     archiveProject: builder.mutation<
       ProjectDto,
