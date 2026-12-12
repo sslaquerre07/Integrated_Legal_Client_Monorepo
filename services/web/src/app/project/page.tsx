@@ -38,10 +38,7 @@ export default function ProjectsPage() {
           </Card>
         ))}
       </div>
-      <Stack
-        direction="row"
-        className="fixed bottom-8 right-8 z-10 flex items-center gap-2"
-      >
+      <>
         <Stack
           direction="row"
           className="fixed bottom-8 left-8 z-10 flex items-center gap-2"
@@ -51,17 +48,22 @@ export default function ProjectsPage() {
             {messages.ProjectPage.backToDashboardLabel}
           </span>
         </Stack>
-        <WrappedModal
-          title={messages.ProjectPage.createProjectModal.title}
-          content={<CreateProjectForm />}
-          trigger={(open) => (
-            <WrappedButton
-              onClick={open}
-              content={messages.ProjectPage.createProjectButton.content}
-            />
-          )}
-        />
-      </Stack>
+        <Stack
+          direction="row"
+          className="fixed bottom-8 right-8 z-10 flex items-center gap-2"
+        >
+          <WrappedModal
+            title={messages.ProjectPage.createProjectModal.title}
+            content={<CreateProjectForm />}
+            trigger={(open) => (
+              <WrappedButton
+                onClick={open}
+                content={messages.ProjectPage.createProjectButton.content}
+              />
+            )}
+          />
+        </Stack>
+      </>
     </Stack>
   );
 }
