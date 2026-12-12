@@ -6,7 +6,8 @@ import Loading from "$src/app/loading";
 import { Card, CardActionArea, Link, Stack, Typography } from "@mui/material";
 import WrappedModal from "$src/app/components/wrapped-modal";
 import WrappedButton from "$src/app/components/wrapped-button";
-import CreateProjectForm from "./components/create-project-form";
+import BackButton from "$src/app/components/back-button";
+import CreateProjectForm from "$src/app/project/components/create-project-form";
 
 export default function ProjectsPage() {
   const { data, isLoading, isError, error } = useGetAllProjectsQuery();
@@ -41,11 +42,23 @@ export default function ProjectsPage() {
         direction="row"
         className="fixed bottom-8 right-8 z-10 flex items-center gap-2"
       >
+        <Stack
+          direction="row"
+          className="fixed bottom-8 left-8 z-10 flex items-center gap-2"
+        >
+          <BackButton goBackToWhere="/" />
+          <span className="whitespace-nowrap text-lg font-semibold text-white">
+            {messages.ProjectPage.backToDashboardLabel}
+          </span>
+        </Stack>
         <WrappedModal
-          title="Create Project"
+          title={messages.ProjectPage.createProjectModal.title}
           content={<CreateProjectForm />}
           trigger={(open) => (
-            <WrappedButton onClick={open} content="Create Project" />
+            <WrappedButton
+              onClick={open}
+              content={messages.ProjectPage.createProjectButton.content}
+            />
           )}
         />
       </Stack>
