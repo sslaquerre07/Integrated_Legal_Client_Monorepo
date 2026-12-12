@@ -1,4 +1,5 @@
 import WrappedButton from "$src/app/components/wrapped-button";
+import { messages } from "$src/i18n/messages";
 import { useCreateProjectMutation } from "$src/store/projectsApi/projectsApiSlice";
 import { FormControl, FormHelperText, Input, InputLabel } from "@mui/material";
 import { useState } from "react";
@@ -19,7 +20,7 @@ export default function CreateProjectForm() {
     <>
       <FormControl className="flex flex-col gap-2 my-8">
         <InputLabel htmlFor="my-input" className="text-white">
-          Create Project
+          {messages.ProjectPage.createProjectForm.title}
         </InputLabel>
         <Input
           id="folder-name"
@@ -28,10 +29,13 @@ export default function CreateProjectForm() {
           onChange={(e) => setProjectName(e.target.value)}
         />
         <FormHelperText id="folder-name-helper-text" className="text-white">
-          Type in the name of the project
+          {messages.ProjectPage.createProjectForm.nameHelperText}
         </FormHelperText>
       </FormControl>
-      <WrappedButton content="Submit" onClick={handleCreate} />
+      <WrappedButton
+        content={messages.ProjectPage.createProjectForm.submitButtonContent}
+        onClick={handleCreate}
+      />
     </>
   );
 }

@@ -1,6 +1,6 @@
 {
   "FoldersPage": {
-    "loadingStatus": "Loading folder...",
+    "loadingStatus": "Loading...",
     "errorPrefix": "An Error occurred:",
     "retryButtonContent": "Try again",
     "backToProjectsButtonContent": "Back to Projects",
