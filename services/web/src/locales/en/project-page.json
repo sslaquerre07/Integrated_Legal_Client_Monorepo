@@ -12,6 +12,17 @@
             "title": "Create Project",
             "nameHelperText": "Type in the name of the project",
             "submitButtonContent": "Submit"
+        },
+        "renameProjectForm": {
+            "inputLabel": "New Project Name",
+            "helperText": "Enter the new project name.",
+            "submitButtonContent": "Submit"
+        },
+        "renameProjectModal": {
+            "title": "Rename Project"
+        },
+        "projectCard": {
+            "renameAction": "Rename"
         }
     }
 }
