@@ -67,13 +67,12 @@ async function renderPage({
       structure,
     ),
   );
-  const params = folderId ? { id: [folderId] } : {};
   mockUseParams.mockReturnValue({
     projectId: "project-1",
     ...(folderId ? { id: [folderId] } : {}),
   });
   await act(async () => {
-    renderWithProviders(<FoldersPage params={Promise.resolve(params)} />, {
+    renderWithProviders(<FoldersPage />, {
       store,
     });
   });

@@ -35,7 +35,7 @@ async function renderPage() {
   });
   await act(async () => {
     renderWithProviders(
-      <FileViewPage params={Promise.resolve({ id: fileId })} />,
+      <FileViewPage />,
     );
   });
 }
