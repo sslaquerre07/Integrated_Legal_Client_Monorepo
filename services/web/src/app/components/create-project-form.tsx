@@ -20,7 +20,7 @@ export default function CreateProjectForm() {
     <>
       <FormControl className="flex flex-col gap-2 my-8">
         <InputLabel htmlFor="my-input" className="text-white">
-          {messages.ProjectPage.createProjectForm.title}
+          {messages.DashboardPage.createProjectForm.title}
         </InputLabel>
         <Input
           id="folder-name"
@@ -29,11 +29,11 @@ export default function CreateProjectForm() {
           onChange={(e) => setProjectName(e.target.value)}
         />
         <FormHelperText id="folder-name-helper-text" className="text-white">
-          {messages.ProjectPage.createProjectForm.nameHelperText}
+          {messages.DashboardPage.createProjectForm.nameHelperText}
         </FormHelperText>
       </FormControl>
       <WrappedButton
-        content={messages.ProjectPage.createProjectForm.submitButtonContent}
+        content={messages.DashboardPage.createProjectForm.submitButtonContent}
         onClick={handleCreate}
       />
     </>
