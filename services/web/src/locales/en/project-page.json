@@ -1,5 +1,17 @@
 {
     "ProjectPage": {
-        "title": "Projects Home"
+        "title": "Projects Home",
+        "backToDashboardLabel": "Back to Dashboard",
+        "createProjectModal": {
+            "title": "Create Project"
+        },
+        "createProjectButton": {
+            "content": "Create Project"
+        },
+        "createProjectForm": {
+            "title": "Create Project",
+            "nameHelperText": "Type in the name of the project",
+            "submitButtonContent": "Submit"
+        }
     }
 }

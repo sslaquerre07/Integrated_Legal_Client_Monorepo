@@ -1,6 +1,6 @@
 {
-  "FileUpload": {
-    "loadingStatus": "Loading folder...",
+  "FoldersPage": {
+    "loadingStatus": "Loading...",
     "errorPrefix": "An Error occurred:",
     "retryButtonContent": "Try again",
     "backToProjectsButtonContent": "Back to Projects",

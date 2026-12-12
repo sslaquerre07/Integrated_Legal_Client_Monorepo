@@ -26,7 +26,7 @@ describe("RenameNodeForm", () => {
       });
       fireEvent.click(
         screen.getByRole("button", {
-          name: messages.FileUpload.renameNodeModal.form.submitButtonContent,
+          name: messages.FoldersPage.renameNodeModal.form.submitButtonContent,
         }),
       );
     }
@@ -44,7 +44,7 @@ describe("RenameNodeForm", () => {
     });
     fireEvent.click(
       screen.getByRole("button", {
-        name: messages.FileUpload.renameNodeModal.form.submitButtonContent,
+        name: messages.FoldersPage.renameNodeModal.form.submitButtonContent,
       }),
     );
 

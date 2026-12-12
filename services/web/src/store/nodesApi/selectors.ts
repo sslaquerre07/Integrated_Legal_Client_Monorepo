@@ -52,7 +52,7 @@ export function selectPath(
         return [];
       } else {
         const path: AncestorNodeDto[] = [
-          { name: messages.FileUpload.breadcrumbs.home, id: null },
+          { name: messages.FoldersPage.breadcrumbs.home, id: null },
           ...folderStructure.data.path,
         ];
         return path;

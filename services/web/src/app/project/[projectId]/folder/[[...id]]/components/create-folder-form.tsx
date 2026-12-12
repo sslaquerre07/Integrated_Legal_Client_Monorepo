@@ -26,7 +26,7 @@ export default function CreateFolderForm() {
     <>
       <FormControl className="flex flex-col gap-2 my-8">
         <InputLabel htmlFor="my-input" className="text-white">
-          {messages.FileUpload.createFolderModal.form.inputLabel}
+          {messages.FoldersPage.createFolderModal.form.inputLabel}
         </InputLabel>
         <Input
           id="folder-name"
@@ -35,11 +35,11 @@ export default function CreateFolderForm() {
           onChange={(e) => setFolderName(e.target.value)}
         />
         <FormHelperText id="folder-name-helper-text" className="text-white">
-          {messages.FileUpload.createFolderModal.form.helperText}
+          {messages.FoldersPage.createFolderModal.form.helperText}
         </FormHelperText>
       </FormControl>
       <WrappedButton
-        content={messages.FileUpload.createFolderModal.form.submitButtonContent}
+        content={messages.FoldersPage.createFolderModal.form.submitButtonContent}
         onClick={handleCreate}
       />
     </>

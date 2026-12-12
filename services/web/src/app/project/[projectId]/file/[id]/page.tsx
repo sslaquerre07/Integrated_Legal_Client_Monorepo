@@ -20,8 +20,8 @@ export default function FileViewPage() {
 
   const getStatusText = () =>
     isError
-      ? `${messages.FileView.errorPrefix} ${getErrorMessage(error)}`
-      : messages.FileView.loadingStatus;
+      ? `${messages.FileViewPage.errorPrefix} ${getErrorMessage(error)}`
+      : messages.FileViewPage.loadingStatus;
 
   return (
     <Stack className="bg-company h-screen text-white">
