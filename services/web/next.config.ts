@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
     pollIntervalMs: 500,
   },
   output: "standalone",
+
+  // Prevent generation of AGENTS.md file
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
 };
 
 export default nextConfig;

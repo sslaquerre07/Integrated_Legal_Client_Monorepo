@@ -39,12 +39,12 @@ export default function CreateFileForm() {
         />
       </FormControl>
       <WrappedButton
-        content={messages.FileUpload.createFileModal.form.submitButtonContent}
+        content={messages.FoldersPage.createFileModal.form.submitButtonContent}
         onClick={handleCreateFile}
       />
       {isError && (
         <Typography>
-          {messages.FileUpload.createFileModal.form.errorPrefix}{" "}
+          {messages.FoldersPage.createFileModal.form.errorPrefix}{" "}
           {getErrorMessage(error)}
         </Typography>
       )}

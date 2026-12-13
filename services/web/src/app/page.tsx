@@ -2,16 +2,14 @@
 
 import { useGetAllProjectsQuery } from "$src/store/projectsApi/projectsApiSlice";
 import { messages } from "$src/i18n/messages";
-import Loading from "./loading";
+import Loading from "$src/app/loading";
 import { Card, CardActionArea, Link, Stack, Typography } from "@mui/material";
+import WrappedModal from "$src/app/components/wrapped-modal";
+import WrappedButton from "$src/app/components/wrapped-button";
+import CreateProjectForm from "$src/app/components/create-project-form";
 
-export default function Home() {
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-  } = useGetAllProjectsQuery();
+export default function ProjectsPage() {
+  const { data, isLoading, isError, error } = useGetAllProjectsQuery();
 
   if (isError) throw error;
   if (isLoading || !data) return <Loading />;
@@ -19,7 +17,7 @@ export default function Home() {
   return (
     <Stack className="bg-company min-h-screen flex flex-col gap-7 p-8 text-white">
       <Typography component="h1" variant="h4" color="inherit">
-        {messages.ProjectPage.title}
+        {messages.DashboardPage.title}
       </Typography>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data.map((project) => (
@@ -29,7 +27,7 @@ export default function Home() {
           >
             <CardActionArea
               component={Link}
-              href={`/project/${project.id}/folder`}
+              href={`/project/${encodeURIComponent(project.id)}/folder`}
               className="flex min-w-0 flex-1 items-center justify-start gap-3 self-stretch px-3 font-roboto-mono text-xl font-bold"
             >
               <span className="min-w-0 truncate" title={project.name}>
@@ -39,6 +37,23 @@ export default function Home() {
           </Card>
         ))}
       </div>
+      <>
+        <Stack
+          direction="row"
+          className="fixed bottom-8 right-8 z-10 flex items-center gap-2"
+        >
+          <WrappedModal
+            title={messages.DashboardPage.createProjectModal.title}
+            content={<CreateProjectForm />}
+            trigger={(open) => (
+              <WrappedButton
+                onClick={open}
+                content={messages.DashboardPage.createProjectButton.content}
+              />
+            )}
+          />
+        </Stack>
+      </>
     </Stack>
   );
 }

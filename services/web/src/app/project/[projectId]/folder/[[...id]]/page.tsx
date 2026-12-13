@@ -11,7 +11,7 @@ import { notFound, useParams } from "next/navigation";
 import { ProjectHomeProps } from "./page.types";
 import NodeSection from "./components/node-section";
 
-export default function FileUploadPage() {
+export default function FoldersPage() {
   const { projectId, id } = useParams<ProjectHomeProps>();
 
   if (id && id.length > 1) notFound(); // 404 error if the user adds to the URL

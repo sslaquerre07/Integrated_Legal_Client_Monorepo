@@ -9,7 +9,7 @@ jest.mock("$src/store/projectsApi/projectsApiSlice", () => ({
   }),
 }));
 
-describe("Home", () => {
+describe("ProjectsPage", () => {
   it("renders a link to the project folder page", () => {
     render(<Home />);
     expect(screen.getByRole("link", { name: "Project 1" })).toHaveAttribute(

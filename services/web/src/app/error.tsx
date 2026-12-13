@@ -15,9 +15,9 @@ type ErrorPageProps = {
 export default function Error({ error, retry }: ErrorPageProps) {
   return (
     <Stack className="bg-company min-h-screen text-white p-8 flex justify-center items-center flex-col gap-7">
-      <Typography>{`${messages.FileUpload.errorPrefix} ${getErrorMessage(error)}`}</Typography>
+      <Typography>{`${messages.FoldersPage.errorPrefix} ${getErrorMessage(error)}`}</Typography>
       <WrappedButton
-        content={messages.FileUpload.retryButtonContent}
+        content={messages.FoldersPage.retryButtonContent}
         onClick={() => retry()}
       />
     </Stack>
