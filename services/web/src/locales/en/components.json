@@ -1,6 +1,10 @@
 {
   "Components": {
     "backButton": "Go back",
-    "breadcrumbs": "Breadcrumbs"
+    "breadcrumbs": "Breadcrumbs",
+    "wrappedDialog": {
+      "submitButton": "Submit",
+      "cancelButton": "Cancel"
+    }
   }
 }
