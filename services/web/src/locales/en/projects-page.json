@@ -1,0 +1,19 @@
+{
+  "ProjectsPage": {
+    "title": "Projects",
+    "createProjectModal": {
+      "title": "Create Project"
+    },
+    "createProjectButton": {
+      "content": "Create Project"
+    },
+    "createProjectForm": {
+      "nameLabel": "Project Name",
+      "nameValidationError": "Enter the project name",
+      "serverError": "Could not create the project"
+    },
+    "projectCreatedNotification": {
+      "message": "Project created"
+    }
+  }
+}
