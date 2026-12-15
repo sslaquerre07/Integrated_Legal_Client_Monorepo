@@ -29,7 +29,15 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
   return (
     <>
-      <Card>
+      <Card
+        sx={{
+          "@media (hover: hover)": {
+            "&:not(:hover, :has(:focus-visible)) .MuiCardHeader-action": {
+              opacity: anchorEl ? 1 : 0,
+            },
+          },
+        }}
+      >
         <CardActionArea
           disableRipple
           component={Link}
@@ -67,7 +75,10 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
       <WrappedDialog
         open={openForm}
-        onClose={() => setOpenForm(false)}
+        onClose={() => {
+          setOpenForm(false);
+          form.reset();
+        }}
         title={messages.ProjectsPage.renameProjectModal.title}
         formControl={form.control}
         formId={formId}
