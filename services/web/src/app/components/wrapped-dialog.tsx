@@ -40,7 +40,7 @@ function FormDialog<In extends FieldValues, Out>({
   formId,
   ...dialog
 }: LayoutProps & { control: Control<In, unknown, Out>; formId?: string }) {
-  const { isSubmitting, isValid } = useFormState({ control });
+  const { isSubmitting, isValid, isDirty } = useFormState({ control });
   if (!formId)
     // Developer facing invariant error: no need for localization
     throw new Error(
@@ -55,7 +55,8 @@ function FormDialog<In extends FieldValues, Out>({
           type="submit"
           form={formId}
           variant="contained"
-          disabled={!isValid}
+          disabled={!isValid || !isDirty}
+          // isDirty is true if the user changed the default value
           loading={isSubmitting}
         >
           {messages.Components.wrappedDialog.submitButton}
