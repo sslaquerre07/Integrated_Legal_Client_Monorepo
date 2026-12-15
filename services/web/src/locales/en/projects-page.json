@@ -12,8 +12,23 @@
       "nameValidationError": "Enter the project name",
       "serverError": "Could not create the project"
     },
+    "renameProjectForm": {
+      "nameLabel": "New Project Name",
+      "nameValidationError": "Enter the new project name.",
+      "serverError": "Could not rename the project"
+    },
+    "renameProjectModal": {
+      "title": "Rename Project"
+    },
+    "projectCard": {
+      "renameAction": "Rename",
+      "deleteAction": "Delete"
+    },
     "projectCreatedNotification": {
       "message": "Project created"
+    },
+    "projectRenamedNotification": {
+      "message": "Project renamed"
     }
   }
 }
