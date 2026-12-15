@@ -3,26 +3,20 @@
 import { useGetAllProjectsQuery } from "$src/store/projectsApi/projectsApiSlice";
 import { messages } from "$src/i18n/messages";
 import Loading from "$src/app/loading";
-import {
-  Button,
-  Card,
-  CardActionArea,
-  Link,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Button, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 import WrappedDialog from "$src/app/components/wrapped-dialog";
 import {
   CreateProjectForm,
-  useProjectForm,
+  useCreateProjectForm,
 } from "./components/create-project-form";
 import { useDispatch } from "react-redux";
 import { notify } from "$src/store/notify/notifySlice";
+import { ProjectCard } from "./components/project-card";
 
 export default function ProjectsPage() {
   const { data, isLoading, isError, error } = useGetAllProjectsQuery();
-  const { form, formId } = useProjectForm();
+  const { form, formId } = useCreateProjectForm();
 
   const [open, setOpen] = useState(false);
   const dispatch = useDispatch();
@@ -37,20 +31,7 @@ export default function ProjectsPage() {
       </Typography>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data.map((project) => (
-          <Card
-            key={project.id}
-            className="flex h-24 items-center whitespace-nowrap rounded-lg bg-white/5 text-white"
-          >
-            <CardActionArea
-              component={Link}
-              href={`/project/${encodeURIComponent(project.id)}/folder`}
-              className="flex min-w-0 flex-1 items-center justify-start gap-3 self-stretch px-3 font-roboto-mono text-xl font-bold"
-            >
-              <span className="min-w-0 truncate" title={project.name}>
-                {project.name}
-              </span>
-            </CardActionArea>
-          </Card>
+          <ProjectCard key={project.id} project={project} />
         ))}
       </div>
       <>
@@ -72,7 +53,8 @@ export default function ProjectsPage() {
                   dispatch(
                     notify({
                       message:
-                        messages.ProjectsPage.projectCreatedNotification.message,
+                        messages.ProjectsPage.projectCreatedNotification
+                          .message,
                       severity: "success",
                     }),
                   );
