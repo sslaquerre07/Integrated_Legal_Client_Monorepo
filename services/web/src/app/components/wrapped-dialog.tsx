@@ -16,7 +16,7 @@ import { messages } from "$src/i18n/messages";
 // Don't and its a generic Dialog
 
 type WrappedDialogProps<In extends FieldValues, Out> = {
-  trigger: React.ReactNode;
+  trigger?: React.ReactNode;
   open: boolean;
   onClose: () => void;
   title: string;
@@ -66,7 +66,7 @@ function FormDialog<In extends FieldValues, Out>({
 }
 
 type LayoutProps = {
-  trigger: React.ReactNode;
+  trigger?: React.ReactNode;
   open: boolean;
   onClose: () => void;
   title: string;
