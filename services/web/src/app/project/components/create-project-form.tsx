@@ -8,7 +8,8 @@ import { useCreateProjectMutation } from "$src/store/projectsApi/projectsApiSlic
 import { messages } from "$src/i18n/messages";
 
 const schema = z.object({
-  name: z.string(messages.ProjectsPage.createProjectForm.nameValidationError)
+  name: z
+    .string(messages.ProjectsPage.createProjectForm.nameValidationError)
     .trim()
     .nonempty(),
 });
@@ -22,7 +23,7 @@ type Project = z.infer<typeof schema>;
  * Returns useful state for validation, and submission.
  * Note: To be called only once at the top level.
  */
-export function useProjectForm() {
+export function useCreateProjectForm() {
   const form = useForm<Project>({
     resolver: zodResolver(schema),
     defaultValues,
@@ -31,7 +32,7 @@ export function useProjectForm() {
   return { form, formId: useId() };
 }
 
-type ProjectFormProps = {
+type CreateProjectFormProps = {
   form: UseFormReturn<Project>;
   formId: string;
   onDone: () => void;
@@ -39,7 +40,11 @@ type ProjectFormProps = {
 
 // TODO: Move this to organization level
 
-export function CreateProjectForm({ form, formId, onDone }: ProjectFormProps) {
+export function CreateProjectForm({
+  form,
+  formId,
+  onDone,
+}: CreateProjectFormProps) {
   const [createProject] = useCreateProjectMutation();
 
   // useFormState reads additional state info about the form using just the control
