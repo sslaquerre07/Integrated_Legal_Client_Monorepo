@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
 import { StoreProvider } from "$src/store/storeProvider";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter"; // v15-appRouter on Next 15
+import "./globals.css";
+import { Notifier } from "$src/app/components/notify";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +28,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex flex-col min-h-screen">
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-          <StoreProvider>{children}</StoreProvider>
+          <StoreProvider>
+            {children}
+            <Notifier />
+          </StoreProvider>
         </AppRouterCacheProvider>
       </body>
     </html>
