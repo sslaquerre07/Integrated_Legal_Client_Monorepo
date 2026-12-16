@@ -1,7 +1,7 @@
 import { useRenameNodeMutation } from "$src/store/nodesApi/nodesApiSlice";
 import { FormControl, FormHelperText, Input, InputLabel } from "@mui/material";
 import React from "react";
-import WrappedButton from "$src/app/components/wrapped-button";
+import WrappedButton from "$src/app/project/components/wrapped-button";
 import { messages } from "$src/i18n/messages";
 
 type RenameNodeFormProps = {

@@ -7,7 +7,7 @@ import IconButton from "@mui/material/IconButton";
 import { useDeleteNodeMutation } from "$src/store/nodesApi/nodesApiSlice";
 import { NodeDto } from "@repo/types";
 import { Stack } from "@mui/material";
-import WrappedModal from "$src/app/components/wrapped-modal";
+import WrappedModal from "$src/app/project/components/wrapped-modal";
 import RenameNodeForm from "./rename-node-form";
 import { messages } from "$src/i18n/messages";
 import DriveFileRenameOutlineIcon from "@mui/icons-material/DriveFileRenameOutline";

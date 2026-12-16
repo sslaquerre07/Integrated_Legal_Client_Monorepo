@@ -91,6 +91,6 @@ describe("NodeSection", () => {
 
     fireEvent.click(screen.getByRole("button", { name: backButtonLabel }));
 
-    expect(mockRouter.push).toHaveBeenCalledWith("/");
+    expect(mockRouter.push).toHaveBeenCalledWith("/project");
   });
 });

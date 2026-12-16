@@ -5,6 +5,7 @@ export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery: fetchBaseQuery({
     baseUrl: "/api/proxy/",
+    credentials: "include",
   }),
   tagTypes: ["Folder", "Project"],
   endpoints: () => ({}),

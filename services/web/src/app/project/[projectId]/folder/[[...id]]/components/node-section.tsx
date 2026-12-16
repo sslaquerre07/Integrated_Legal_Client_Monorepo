@@ -1,14 +1,14 @@
 "use client";
 import { NodeDto } from "@repo/types";
 import { messages } from "$src/i18n/messages";
-import WrappedModal from "$src/app/components/wrapped-modal";
+import WrappedModal from "$src/app/project/components/wrapped-modal";
 import CreateFileForm from "./create-file-form";
-import WrappedButton from "$src/app/components/wrapped-button";
+import WrappedButton from "$src/app/project/components/wrapped-button";
 import CreateFolderForm from "./create-folder-form";
 import { Stack } from "@mui/material";
-import BackButton from "$src/app/components/back-button";
+import BackButton from "$src/app/project/components/back-button";
 import { useParams } from "next/navigation";
-import WrappedBreadcrumbs, {Crumb} from "$src/app/components/wrapped-breadcrumbs";
+import WrappedBreadcrumbs, {Crumb} from "$src/app/project/components/wrapped-breadcrumbs";
 import { ProjectHomeProps } from "../page.types";
 import NodeCard from "./node-card";
 import { useSelector } from "react-redux";
@@ -68,7 +68,7 @@ export default function NodeSection({
             direction="row"
             className="fixed bottom-8 left-8 z-10 flex items-center gap-2"
           >
-            <BackButton goBackToWhere="/" />
+            <BackButton goBackToWhere="/project" />
             <span className="whitespace-nowrap text-lg font-semibold text-white">
               {messages.FoldersPage.backToDashboardButtonContent}
             </span>

@@ -1,0 +1,46 @@
+import { Injectable } from "@nestjs/common";
+import { User, UserWithPassword } from "../entities/user.entity";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+
+@Injectable()
+export class UsersService {
+  constructor(
+    @InjectRepository(User)
+    private readonly repository: Repository<User>,
+  ) {}
+
+  async createUser(
+    email: string,
+    passwordHash: string | null,
+  ) {
+    const user = this.repository.create({
+      email,
+      passwordHash,
+      isAdmin: false,
+      isActive: false,
+    });
+    return await this.repository.save(user);
+  }
+
+  async findById(id: string): Promise<User | null> {
+    return await this.repository.findOneBy({ id });
+  }
+
+  async findByEmail(email: string): Promise<User | null> {
+    return await this.repository.findOneBy({ email });
+  }
+
+  async findCredentials(email: string): Promise<UserWithPassword | null> {
+    const user = await this.repository.findOneBy({ email });
+    if (!user?.passwordHash) return null;
+
+    return { ...user, passwordHash: user.passwordHash };
+  }
+
+  async updatePasswordHash(email: string, passwordHash: string): Promise<User> {
+    const user = await this.repository.findOneByOrFail({ email });
+    user.passwordHash = passwordHash;
+    return await this.repository.save(user);
+  }
+}

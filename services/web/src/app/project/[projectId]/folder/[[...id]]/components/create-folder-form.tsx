@@ -1,6 +1,6 @@
 import React from "react";
 import { FormControl, FormHelperText, Input, InputLabel } from "@mui/material";
-import WrappedButton from "$src/app/components/wrapped-button";
+import WrappedButton from "$src/app/project/components/wrapped-button";
 import { useCreateFolderMutation } from "$src/store/nodesApi/nodesApiSlice";
 import { messages } from "$src/i18n/messages";
 import { useParams } from "next/navigation";

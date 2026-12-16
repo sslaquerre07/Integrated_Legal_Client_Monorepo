@@ -1,0 +1,30 @@
+{
+  "LoginPage": {
+    "logoAlt": "Affaires",
+    "brand": {
+      "legal": "Legal",
+      "portal": "Portal"
+    },
+    "email": {
+      "label": "Email",
+      "placeholder": "email@domain.com"
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Password"
+    },
+    "errors": {
+      "signUp": "We couldn't create your account. Please try again.",
+      "logIn": "Email or password is incorrect."
+    },
+    "actions": {
+      "submitting": "Please wait...",
+      "signUp": "Sign up",
+      "logIn": "Log in"
+    },
+    "accountPrompt": {
+      "existingAccount": "Already have an account?",
+      "newAccount": "Need an account?"
+    }
+  }
+}
