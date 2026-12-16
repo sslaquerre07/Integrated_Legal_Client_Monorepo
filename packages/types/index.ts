@@ -2,6 +2,7 @@
 export * from "./dtos/nodesDTO"
 export * from "./dtos/commentsDTO"
 export * from "./dtos/projectDTO"
+export * from "./dtos/auth.dto"
 
 // General Types
 
