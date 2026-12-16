@@ -37,6 +37,9 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
+        with:
+          driver-opts: |
+            image=ghcr.io/moby/buildkit:buildx-stable-1
 
       - name: Google Auth
         if: github.event_name == 'push'
