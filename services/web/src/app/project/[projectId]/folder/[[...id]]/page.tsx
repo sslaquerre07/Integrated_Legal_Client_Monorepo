@@ -1,6 +1,6 @@
 "use client";
 
-import HorizontalDivider from "$src/app/components/horizontal-divider";
+import HorizontalDivider from "$src/app/project/components/horizontal-divider";
 import { useGetFolderStructureQuery } from "$src/store/nodesApi/nodesApiSlice";
 import { useSelector } from "react-redux";
 import { folderStructureArgs } from "$src/store/nodesApi/utils";

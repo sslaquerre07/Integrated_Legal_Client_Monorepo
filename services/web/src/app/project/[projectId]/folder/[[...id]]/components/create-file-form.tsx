@@ -7,7 +7,7 @@ import { getErrorMessage } from "$src/utils/general-helper";
 import { messages } from "$src/i18n/messages";
 import { useParams } from "next/navigation";
 import { ProjectHomeProps } from "../page.types";
-import WrappedButton from "$src/app/components/wrapped-button";
+import WrappedButton from "$src/app/project/components/wrapped-button";
 
 export default function CreateFileForm() {
   const [createFile, { isError, error }] = useCreateFileMutation();
