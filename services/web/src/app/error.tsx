@@ -1,6 +1,6 @@
 "use client";
 
-import WrappedButton from "$src/app/components/wrapped-button";
+import WrappedButton from "$src/app/project/components/wrapped-button";
 import { messages } from "$src/i18n/messages";
 import { getErrorMessage } from "$src/utils/general-helper";
 import { Stack, Typography } from "@mui/material";
