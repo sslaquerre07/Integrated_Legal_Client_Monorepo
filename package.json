@@ -38,6 +38,6 @@
   },
   "packageManager": "npm@10.9.2",
   "dependencies": {
-    "@embedpdf/viewer-react": "^3.6.0"
+    "@embedpdf/viewer-react": "^3.7.0"
   }
 }
