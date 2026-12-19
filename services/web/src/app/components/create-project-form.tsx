@@ -38,8 +38,6 @@ type CreateProjectFormProps = {
   onDone: () => void;
 };
 
-// TODO: Move this to organization level
-
 export function CreateProjectForm({
   form,
   formId,
