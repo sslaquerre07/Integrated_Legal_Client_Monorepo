@@ -43,20 +43,15 @@ export function CreateProjectForm({
   formId,
   onDone,
 }: CreateProjectFormProps) {
-  const [createProject] = useCreateProjectMutation();
+  const [createProject, { isError }] = useCreateProjectMutation();
 
   // useFormState reads additional state info about the form using just the control
-  const { errors, isSubmitting } = useFormState({ control: form.control });
-  const serverError = errors.root?.server?.message;
+  const { isSubmitting } = useFormState({ control: form.control });
 
   const onSubmit = form.handleSubmit(async (project: Project) => {
     const result = await createProject({ name: project.name });
-    if (result.error) {
-      form.setError("root.server", {
-        message: messages.ProjectsPage.createProjectForm.serverError,
-      });
-      return;
-    }
+    if (result.error) return;
+
     form.reset();
     onDone();
   });
@@ -75,7 +70,11 @@ export function CreateProjectForm({
         label={messages.ProjectsPage.createProjectForm.nameLabel}
         name="name"
       />
-      {serverError && <Alert severity="error">{serverError}</Alert>}
+      {isError && (
+        <Alert severity="error">
+          {messages.ProjectsPage.createProjectForm.serverError}
+        </Alert>
+      )}
     </Stack>
   );
 }
