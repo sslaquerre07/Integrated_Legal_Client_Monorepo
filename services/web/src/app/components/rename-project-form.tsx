@@ -43,19 +43,14 @@ export function RenameProjectForm({
   formId,
   onDone,
 }: RenameProjectFormProps) {
-  const [renameProject] = useRenameProjectMutation();
+  const [renameProject, { isError }] = useRenameProjectMutation();
 
-  const { errors, isSubmitting } = useFormState({ control: form.control });
-  const serverError = errors.root?.server?.message;
+  const { isSubmitting } = useFormState({ control: form.control });
 
   const onSubmit = form.handleSubmit(async ({ name }) => {
     const result = await renameProject({ id: projectId, newName: name });
-    if (result.error) {
-      form.setError("root.server", {
-        message: messages.ProjectsPage.renameProjectForm.serverError,
-      });
-      return;
-    }
+    if (result.error) return;
+
     form.reset({ name });
     onDone();
   });
@@ -74,7 +69,11 @@ export function RenameProjectForm({
         label={messages.ProjectsPage.renameProjectForm.nameLabel}
         name="name"
       />
-      {serverError && <Alert severity="error">{serverError}</Alert>}
+      {isError && (
+        <Alert severity="error">
+          {messages.ProjectsPage.renameProjectForm.serverError}
+        </Alert>
+      )}
     </Stack>
   );
 }
