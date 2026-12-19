@@ -48,7 +48,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             action={
               <IconButton
                 onClick={(e) => {
-                  e.preventDefault(); // Prevent click from propagating through to the Link
+                  e.preventDefault();
                   setAnchorEl(e.currentTarget);
                 }}
               >
