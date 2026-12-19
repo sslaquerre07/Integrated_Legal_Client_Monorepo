@@ -28,7 +28,20 @@ export const authApiSlice = baseApi.injectEndpoints({
         body: credentials,
       }),
     }),
+    verifyEmail: builder.mutation<void, { token: string }>({
+      query: ({ token }) => ({
+        url: "auth/verify-email",
+        method: "POST",
+        body: { token },
+      }),
+    }),
+    resendVerificationEmail: builder.mutation<void, void>({
+      query: () => ({
+        url: "auth/resend-verification-email",
+        method: "POST",
+      }),
+    }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation } = authApiSlice;
+export const { useLoginMutation, useRegisterMutation, useVerifyEmailMutation, useResendVerificationEmailMutation } = authApiSlice;

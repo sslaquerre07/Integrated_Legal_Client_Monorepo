@@ -101,7 +101,7 @@ describe("LoginPage", () => {
         email: "new@example.com",
         password: "newsecret",
       });
-      expect(mockRouter.replace).toHaveBeenCalledWith("/project");
+      expect(mockRouter.replace).toHaveBeenCalledWith("/verify-email");
     });
     expect(mockLogin).not.toHaveBeenCalled();
   });
