@@ -43,4 +43,13 @@ export class UsersService {
     user.passwordHash = passwordHash;
     return await this.repository.save(user);
   }
+
+  async markEmailVerified(userId: string, email: string): Promise<boolean> {
+    const user = await this.repository.findOneBy({ id: userId, email });
+    if (!user) return false;
+
+    user.isActive = true;
+    await this.repository.save(user);
+    return true;
+  }
 }

@@ -4,6 +4,8 @@
   "sourceRoot": "src",
   "entryFile": "index",
   "compilerOptions": {
+    "assets": ["mail/templates/**/*"],
+    "watchAssets": true,
     "plugins": [
       {
         "name": "@nestjs/swagger",

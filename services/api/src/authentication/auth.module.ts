@@ -5,10 +5,11 @@ import { AuthController } from "./auth.controller";
 import { CredentialsService } from "./credentials.service";
 import { UsersService } from "./users.service";
 import { SessionAuth } from "./session-auth.provider";
+import { EmailVerificationMailer } from "./email-verification.mailer";
 
 @Module({
     imports: [TypeOrmModule.forFeature([User])],
     controllers: [AuthController],
-    providers: [UsersService, CredentialsService, SessionAuth],
+    providers: [UsersService, CredentialsService, SessionAuth, EmailVerificationMailer],
 })
 export class AuthModule {}
