@@ -1,20 +1,22 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { NodesModule } from './nodes/nodes.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ItemNode } from './entities/node.entity';
-import { Project } from './entities/project.entity';
-import { Version } from './entities/version.entity';
-import { Comment } from './entities/comment.entity';
+import { ItemNode } from './common/entities/node.entity';
+import { Project } from './common/entities/project.entity';
+import { Version } from './common/entities/version.entity';
+import { Comment } from './common/entities/comment.entity';
 import { CommentsModule } from './comments/comments.modules';
 import { getDatabaseConfig } from './database.config';
 import { ProjectModule } from './projects/project.module';
 import { StorageModule } from './storage/storage.module';
-import { User } from './entities/user.entity';
+import { User } from './common/entities/user.entity';
 import { AuthModule } from './authentication/auth.module';
-import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthenticationGuard, AuthenticationModule } from '@nestjs/authentication';
 import { FileTemplateEngine, LogMailTransport, MailModule } from '@nestjs/mail';
 import { join } from 'node:path';
+import { ActiveUserGuard } from './common/guards/active-user.guard';
 
 @Module({
   imports: [
@@ -38,7 +40,8 @@ import { join } from 'node:path';
         // IMPORTANT TODO: Update this to use the actual app URL once the load balancer is set up. 
         // For now, only localhost is supported for development.
         url: "http://localhost:3000/verify-email"
-      }
+      },
+      globalGuard: false,
     }),
     MailModule.forRootAsync({
       useFactory: () => ({
@@ -54,6 +57,11 @@ import { join } from 'node:path';
     ProjectModule,
     StorageModule,
     AuthModule
+  ],
+  providers: [
+    ActiveUserGuard,
+    { provide: APP_GUARD, useExisting: AuthenticationGuard },
+    { provide: APP_GUARD, useExisting: ActiveUserGuard },
   ],
 })
 export class AppModule {}

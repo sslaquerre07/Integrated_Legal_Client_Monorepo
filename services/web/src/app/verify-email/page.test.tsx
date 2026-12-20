@@ -42,16 +42,36 @@ describe("VerifyEmailPage", () => {
     ]);
   });
 
-  it("shows instructions when no token is provided", () => {
+  it("shows send verification controls when no token is provided", () => {
     setSearchParams("");
 
     render(<VerifyEmailPage />);
 
     expect(
       screen.getByRole("heading", {
-        name: messages.VerifyEmailPage.waiting.title,
+        name: messages.VerifyEmailPage.send.title,
       }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: messages.VerifyEmailPage.send.button,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("sends a verification email from the no-token state", async () => {
+    setSearchParams("");
+
+    render(<VerifyEmailPage />);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.VerifyEmailPage.send.button,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(mockResendVerificationEmail).toHaveBeenCalledWith();
+    });
   });
 
   it("shows the verify button when a token is provided", () => {
@@ -82,7 +102,7 @@ describe("VerifyEmailPage", () => {
     });
   });
 
-  it("shows resend controls after verification fails", () => {
+  it("shows send verification controls after verification fails", () => {
     setSearchParams("token=expired-token");
     mockUseVerifyEmailMutation.mockReturnValue([
       mockVerifyEmail,
@@ -93,17 +113,17 @@ describe("VerifyEmailPage", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: messages.VerifyEmailPage.error.title,
+        name: messages.VerifyEmailPage.send.title,
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: messages.VerifyEmailPage.error.resendButton,
+        name: messages.VerifyEmailPage.send.button,
       }),
     ).toBeInTheDocument();
   });
 
-  it("requests another verification email from the failure state", async () => {
+  it("sends another verification email from the failure state", async () => {
     setSearchParams("token=expired-token");
     mockUseVerifyEmailMutation.mockReturnValue([
       mockVerifyEmail,
@@ -113,7 +133,7 @@ describe("VerifyEmailPage", () => {
     render(<VerifyEmailPage />);
     fireEvent.click(
       screen.getByRole("button", {
-        name: messages.VerifyEmailPage.error.resendButton,
+        name: messages.VerifyEmailPage.send.button,
       }),
     );
 

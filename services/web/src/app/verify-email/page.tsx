@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Box, Button, CircularProgress, Typography } from "@mui/material";
 import {
@@ -38,38 +37,12 @@ function PageTitle({ children }: { children: ReactNode }) {
   );
 }
 
-function ResendFeedback({
-  isError,
-  isSuccess,
-}: {
-  isError: boolean;
-  isSuccess: boolean;
-}) {
-  if (isError) {
-    return (
-      <Typography sx={{ mt: 2, color: "#ffb4ab" }}>
-        {messages.VerifyEmailPage.error.resendError}
-      </Typography>
-    );
-  }
-
-  if (isSuccess) {
-    return (
-      <Typography sx={{ mt: 2, color: "#2dd4bf" }}>
-        {messages.VerifyEmailPage.error.resendSuccess}
-      </Typography>
-    );
-  }
-
-  return null;
-}
-
 function VerifyEmailPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const [verifyEmail, verifyEmailState] = useVerifyEmailMutation();
-  const [resendVerificationEmail, resendVerificationEmailState] =
+  const [sendVerificationEmail, sendVerificationEmailState] =
     useResendVerificationEmailMutation();
 
   const verify = async () => {
@@ -81,61 +54,42 @@ function VerifyEmailPageContent() {
       .catch(() => undefined);
   };
 
-  const resend = () => {
-    void resendVerificationEmail().unwrap().catch(() => undefined);
+  const send = () => {
+    void sendVerificationEmail().unwrap().catch(() => undefined);
   };
 
-  if (!token) {
+  if (!token || verifyEmailState.isError) {
+    const copy = messages.VerifyEmailPage.send;
     return (
       <PageShell>
-        <PageTitle>{messages.VerifyEmailPage.waiting.title}</PageTitle>
-        <Typography sx={{ mb: 2 }}>
-          {messages.VerifyEmailPage.waiting.accountCreated}
-        </Typography>
-        <Typography sx={{ color: "#b8c5cb" }}>
-          {messages.VerifyEmailPage.waiting.instructions}
-        </Typography>
-      </PageShell>
-    );
-  }
-
-  if (verifyEmailState.isError) {
-    return (
-      <PageShell>
-        <PageTitle>{messages.VerifyEmailPage.error.title}</PageTitle>
-        <Typography sx={{ mb: 1 }}>
-          {messages.VerifyEmailPage.error.instructions}
-        </Typography>
-        <Typography sx={{ mb: 3 }}>
-          {messages.VerifyEmailPage.error.resendPrompt}
-        </Typography>
+        <PageTitle>{copy.title}</PageTitle>
+        <Typography sx={{ mb: 3 }}>{copy.instructions}</Typography>
         <Button
           variant="contained"
-          onClick={resend}
-          disabled={resendVerificationEmailState.isLoading}
-          sx={{ mr: 1 }}
+          onClick={send}
+          disabled={sendVerificationEmailState.isLoading}
         >
-          {resendVerificationEmailState.isLoading
-            ? messages.VerifyEmailPage.error.resending
-            : messages.VerifyEmailPage.error.resendButton}
+          {sendVerificationEmailState.isLoading ? copy.sending : copy.button}
         </Button>
-        <Button variant="contained" onClick={() => router.replace("/")}>
-          {messages.VerifyEmailPage.backToLogin}
-        </Button>
-        <ResendFeedback
-          isError={resendVerificationEmailState.isError}
-          isSuccess={resendVerificationEmailState.isSuccess}
-        />
+        {sendVerificationEmailState.isError && (
+          <Typography sx={{ mt: 2, color: "#ffb4ab" }}>
+            {copy.error}
+          </Typography>
+        )}
+        {sendVerificationEmailState.isSuccess && (
+          <Typography sx={{ mt: 2, color: "#2dd4bf" }}>
+            {copy.success}
+          </Typography>
+        )}
       </PageShell>
     );
   }
 
+  const copy = messages.VerifyEmailPage.verification;
   return (
     <PageShell>
-      <PageTitle>{messages.VerifyEmailPage.verification.title}</PageTitle>
-      <Typography sx={{ mb: 3 }}>
-        {messages.VerifyEmailPage.verification.instructions}
-      </Typography>
+      <PageTitle>{copy.title}</PageTitle>
+      <Typography sx={{ mb: 3 }}>{copy.instructions}</Typography>
       <Button
         variant="contained"
         onClick={() => void verify()}
@@ -144,10 +98,10 @@ function VerifyEmailPageContent() {
         {verifyEmailState.isLoading ? (
           <>
             <CircularProgress size={18} sx={{ mr: 1, color: "inherit" }} />
-            {messages.VerifyEmailPage.verification.verifying}
+            {copy.verifying}
           </>
         ) : (
-          messages.VerifyEmailPage.verification.button
+          copy.button
         )}
       </Button>
     </PageShell>

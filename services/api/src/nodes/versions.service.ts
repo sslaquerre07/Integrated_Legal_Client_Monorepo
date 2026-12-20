@@ -5,8 +5,8 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { MoreThan, Not, Repository } from "typeorm";
-import { Version } from "../entities/version.entity";
-import { ItemNode } from "../entities/node.entity";
+import { Version } from "../common/entities/version.entity";
+import { ItemNode } from "../common/entities/node.entity";
 import type { UploadedFileVersion } from "../storage/storage.service";
 
 @Injectable()

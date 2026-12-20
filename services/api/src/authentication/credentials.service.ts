@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { UsersService } from "./users.service";
 import { PasswordHasher } from "@nestjs/authentication";
-import type { User } from "../entities/user.entity";
+import type { User } from "../common/entities/user.entity";
 
 export type PublicUser = Pick<User, "id" | "email" | "isAdmin" | "isVerified">;
 
@@ -31,6 +31,7 @@ export class CredentialsService {
             const newHash = await this.passwordHasher.hash(password);
             await this.usersService.updatePasswordHash(email, newHash);
         }
+
         return this.toPublicUser(foundUser);
     }
 

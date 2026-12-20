@@ -1,5 +1,5 @@
 import { NodeDto } from "@repo/types";
-import { ItemNode } from "../entities/node.entity";
+import { ItemNode } from "../common/entities/node.entity";
 
 export function toNodeDto(entity: ItemNode): NodeDto {
   return <NodeDto>{

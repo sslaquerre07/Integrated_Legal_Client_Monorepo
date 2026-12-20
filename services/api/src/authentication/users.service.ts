@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { User, UserWithPassword } from "../entities/user.entity";
+import { User, UserWithPassword } from "../common/entities/user.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
