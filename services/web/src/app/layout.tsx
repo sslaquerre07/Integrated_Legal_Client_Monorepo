@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           <StoreProvider>
             {children}
-            <Toaster />
+            <Toaster position="bottom-left" />
           </StoreProvider>
         </AppRouterCacheProvider>
       </body>
