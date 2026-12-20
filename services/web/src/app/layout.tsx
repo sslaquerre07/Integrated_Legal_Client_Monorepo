@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { StoreProvider } from "$src/store/storeProvider";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter"; // v15-appRouter on Next 15
 import "./globals.css";
-import { Notifier } from "$src/app/components/notify";
+import { Toaster } from "sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           <StoreProvider>
             {children}
-            <Notifier />
+            <Toaster />
           </StoreProvider>
         </AppRouterCacheProvider>
       </body>

@@ -10,16 +10,14 @@ import {
   CreateProjectForm,
   useCreateProjectForm,
 } from "./components/create-project-form";
-import { useDispatch } from "react-redux";
-import { notify } from "$src/store/notify/notifySlice";
 import { ProjectCard } from "./components/project-card";
+import { notify } from "$src/utils/notify";
 
 export default function ProjectsPage() {
   const { data, isLoading, isError, error } = useGetAllProjectsQuery();
   const { form, formId } = useCreateProjectForm();
 
   const [open, setOpen] = useState(false);
-  const dispatch = useDispatch();
 
   if (isError) throw error;
   if (isLoading || !data) return <Loading />;
@@ -50,13 +48,8 @@ export default function ProjectsPage() {
                 formId={formId}
                 onDone={() => {
                   setOpen(false);
-                  dispatch(
-                    notify({
-                      message:
-                        messages.ProjectsPage.projectCreatedNotification
-                          .message,
-                      severity: "success",
-                    }),
+                  notify.success(
+                    messages.ProjectsPage.projectCreatedNotification.message,
                   );
                 }}
               />
