@@ -11,10 +11,9 @@ import { ProjectDto } from "@repo/types";
 import Link from "next/link";
 import { useState } from "react";
 import WrappedDialog from "./wrapped-dialog";
-import { useDispatch } from "react-redux";
-import { notify } from "$src/store/notify/notifySlice";
 import { messages } from "$src/i18n/messages";
 import { RenameProjectForm, useRenameProjectForm } from "./rename-project-form";
+import { notify } from "$src/utils/notify";
 
 type ProjectCardProps = {
   project: ProjectDto;
@@ -24,7 +23,6 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [openForm, setOpenForm] = useState(false);
   const { form, formId } = useRenameProjectForm(project.name);
-  const dispatch = useDispatch();
   const closeMenu = () => setAnchorEl(null);
 
   return (
@@ -89,12 +87,8 @@ export function ProjectCard({ project }: ProjectCardProps) {
             formId={formId}
             onDone={() => {
               setOpenForm(false);
-              dispatch(
-                notify({
-                  message:
-                    messages.ProjectsPage.projectRenamedNotification.message,
-                  severity: "success",
-                }),
+              notify.success(
+                messages.ProjectsPage.projectRenamedNotification.message,
               );
             }}
           />

@@ -1,11 +1,9 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { baseApi } from "./baseApi";
-import notifyReducer from "$src/store/notify/notifySlice";
 
 export const makeStore = () =>
   configureStore({
     reducer: {
-      notify: notifyReducer,
       [baseApi.reducerPath]: baseApi.reducer,
     },
 

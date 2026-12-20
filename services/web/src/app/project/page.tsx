@@ -7,14 +7,9 @@ import { messages } from "$src/i18n/messages";
 import Loading from "$src/app/loading";
 import {
   Button,
-  Card,
-  CardActionArea,
-  Link,
   Stack,
   Typography,
 } from "@mui/material";
-import WrappedModal from "$src/app/project/components/wrapped-modal";
-import WrappedButton from "$src/app/project/components/wrapped-button";
 import { useState } from "react";
 import WrappedDialog from "$src/app/components/wrapped-dialog";
 import {
@@ -22,8 +17,8 @@ import {
   useCreateProjectForm,
 } from "./components/create-project-form";
 import { useDispatch } from "react-redux";
-import { notify } from "$src/store/notify/notifySlice";
 import { ProjectCard } from "./components/project-card";
+import { notify } from "$src/utils/notify";
 
 export default function ProjectsPage() {
   const { data, isLoading, isError, error } = useGetAllProjectsQuery();
@@ -80,13 +75,8 @@ export default function ProjectsPage() {
                 formId={formId}
                 onDone={() => {
                   setOpen(false);
-                  dispatch(
-                    notify({
-                      message:
-                        messages.ProjectsPage.projectCreatedNotification
-                          .message,
-                      severity: "success",
-                    }),
+                  notify.success(
+                    messages.ProjectsPage.projectCreatedNotification.message,
                   );
                 }}
               />
