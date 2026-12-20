@@ -13,7 +13,6 @@
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@hookform/resolvers": "^7.0.21",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.5.0",
     "@mui/material-nextjs": "^9.6.0",
@@ -26,8 +25,7 @@
     "react-hook-form": "^7.93.0",
     "react-redux": "^9.3.1",
     "sonner": "^2.0.8",
-    "types": "*",
-    "zod": "^4.6.7"
+    "types": "*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
