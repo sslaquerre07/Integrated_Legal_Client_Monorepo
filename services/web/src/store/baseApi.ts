@@ -7,6 +7,6 @@ export const baseApi = createApi({
     baseUrl: "/api/proxy/",
     credentials: "include",
   }),
-  tagTypes: ["Folder", "Project"],
+  tagTypes: ["Folder", "Project", "Comment"],
   endpoints: () => ({}),
 });
