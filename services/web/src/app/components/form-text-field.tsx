@@ -12,12 +12,15 @@ type Props<In extends FieldValues, Out> = Omit<
 > & {
   name: FieldPath<In>;
   control: Control<In, unknown, Out>;
+  rules?: object; // In-built validation.
+  // Check https://react-hook-form.com/docs/usecontroller for specifics
 };
 
 // Text Field of a form
 export function FormTextField<In extends FieldValues, Out>({
   name,
   control,
+  rules,
   helperText,
   ...props
 }: Props<In, Out>) {
@@ -25,6 +28,7 @@ export function FormTextField<In extends FieldValues, Out>({
     <Controller
       name={name}
       control={control}
+      rules={rules}
       render={({
         field: { ref, value, ...field },
         fieldState: { invalid, error },

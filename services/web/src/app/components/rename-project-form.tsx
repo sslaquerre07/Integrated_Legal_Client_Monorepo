@@ -1,20 +1,9 @@
 import { Alert, Stack } from "@mui/material";
 import { useForm, UseFormReturn, useFormState } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import z from "zod";
 import { FormTextField } from "./form-text-field";
 import { useId } from "react";
 import { useRenameProjectMutation } from "$src/store/projectsApi/projectsApiSlice";
 import { messages } from "$src/i18n/messages";
-
-const schema = z.object({
-  name: z
-    .string(messages.ProjectsPage.renameProjectForm.nameValidationError)
-    .trim()
-    .nonempty(),
-});
-
-type RenameProject = z.infer<typeof schema>;
 
 /**
  * Hook for creating and managing the rename project form.
@@ -22,9 +11,8 @@ type RenameProject = z.infer<typeof schema>;
  * Note: To be called only once at the top level.
  */
 export function useRenameProjectForm(currentName: string) {
-  const form = useForm<RenameProject>({
-    resolver: zodResolver(schema),
-    values: { name: currentName },
+  const form = useForm({
+    defaultValues: { projectName: currentName },
     mode: "onTouched",
   });
   return { form, formId: useId() };
@@ -32,7 +20,7 @@ export function useRenameProjectForm(currentName: string) {
 
 type RenameProjectFormProps = {
   projectId: string;
-  form: UseFormReturn<RenameProject>;
+  form: UseFormReturn<{ projectName: string }>;
   formId: string;
   onDone: () => void;
 };
@@ -45,13 +33,15 @@ export function RenameProjectForm({
 }: RenameProjectFormProps) {
   const [renameProject, { isError }] = useRenameProjectMutation();
 
-  const { isSubmitting } = useFormState({ control: form.control });
+  const { isSubmitting, defaultValues } = useFormState({
+    control: form.control,
+  });
 
-  const onSubmit = form.handleSubmit(async ({ name }) => {
-    const result = await renameProject({ id: projectId, newName: name });
+  const onSubmit = form.handleSubmit(async ({ projectName }) => {
+    const result = await renameProject({ id: projectId, newName: projectName });
     if (result.error) return;
 
-    form.reset({ name });
+    form.reset({ projectName });
     onDone();
   });
 
@@ -67,7 +57,19 @@ export function RenameProjectForm({
         disabled={isSubmitting}
         control={form.control}
         label={messages.ProjectsPage.renameProjectForm.nameLabel}
-        name="name"
+        name="projectName"
+        rules={{
+          required: messages.ProjectsPage.createProjectForm.nameValidationError,
+          validate: {
+            nonEmpty: (value: string) =>
+              value.trim().length > 0 ||
+              messages.ProjectsPage.createProjectForm.nameValidationError,
+            notSame: (value: string) =>
+              value.trim() !==
+                (defaultValues && defaultValues["projectName"]) ||
+              messages.ProjectsPage.createProjectForm.nameValidationError,
+          },
+        }}
       />
       {isError && (
         <Alert severity="error">

@@ -1,22 +1,9 @@
 import { Alert, Stack } from "@mui/material";
 import { useForm, UseFormReturn, useFormState } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import z from "zod";
 import { FormTextField } from "./form-text-field";
 import { useId } from "react";
 import { useCreateProjectMutation } from "$src/store/projectsApi/projectsApiSlice";
 import { messages } from "$src/i18n/messages";
-
-const schema = z.object({
-  name: z
-    .string(messages.ProjectsPage.createProjectForm.nameValidationError)
-    .trim()
-    .nonempty(),
-});
-
-const defaultValues = { name: "" };
-
-type Project = z.infer<typeof schema>;
 
 /**
  * Hook for creating and managing project form.
@@ -24,16 +11,15 @@ type Project = z.infer<typeof schema>;
  * Note: To be called only once at the top level.
  */
 export function useCreateProjectForm() {
-  const form = useForm<Project>({
-    resolver: zodResolver(schema),
-    defaultValues,
+  const form = useForm({
+    defaultValues: { projectName: "" },
     mode: "onTouched",
   });
   return { form, formId: useId() };
 }
 
 type CreateProjectFormProps = {
-  form: UseFormReturn<Project>;
+  form: UseFormReturn<{ projectName: string }>;
   formId: string;
   onDone: () => void;
 };
@@ -48,8 +34,8 @@ export function CreateProjectForm({
   // useFormState reads additional state info about the form using just the control
   const { isSubmitting } = useFormState({ control: form.control });
 
-  const onSubmit = form.handleSubmit(async (project: Project) => {
-    const result = await createProject({ name: project.name });
+  const onSubmit = form.handleSubmit(async ({ projectName }) => {
+    const result = await createProject({ name: projectName });
     if (result.error) return;
 
     form.reset();
@@ -68,7 +54,15 @@ export function CreateProjectForm({
         disabled={isSubmitting}
         control={form.control}
         label={messages.ProjectsPage.createProjectForm.nameLabel}
-        name="name"
+        name="projectName"
+        rules={{
+          required: messages.ProjectsPage.createProjectForm.nameValidationError,
+          validate: {
+            nonEmpty: (value: string) =>
+              value.trim().length > 0 ||
+              messages.ProjectsPage.createProjectForm.nameValidationError,
+          },
+        }}
       />
       {isError && (
         <Alert severity="error">
