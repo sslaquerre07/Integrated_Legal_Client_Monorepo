@@ -3,9 +3,10 @@ import { Comment } from "../entities/comment.entity";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { CommentsController } from "./comments.controller";
 import { CommentsService } from "./comments.service";
+import { NodesModule } from "../nodes/nodes.module";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Comment])],
+  imports: [TypeOrmModule.forFeature([Comment]), NodesModule],
   controllers: [CommentsController],
   providers: [CommentsService],
 })
