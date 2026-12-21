@@ -9,7 +9,7 @@
     },
     "createProjectForm": {
       "nameLabel": "Project Name",
-      "nameValidationError": "Enter the new project name",
+      "nameValidationError": "Enter the project name",
       "serverError": "Could not create the project"
     },
     "renameProjectForm": {

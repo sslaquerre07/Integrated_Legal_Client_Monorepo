@@ -59,15 +59,15 @@ export function RenameProjectForm({
         label={messages.ProjectsPage.renameProjectForm.nameLabel}
         name="projectName"
         rules={{
-          required: messages.ProjectsPage.createProjectForm.nameValidationError,
+          required: messages.ProjectsPage.renameProjectForm.nameValidationError,
           validate: {
             nonEmpty: (value: string) =>
               value.trim().length > 0 ||
-              messages.ProjectsPage.createProjectForm.nameValidationError,
+              messages.ProjectsPage.renameProjectForm.nameValidationError,
             notSame: (value: string) =>
               value.trim() !==
                 (defaultValues && defaultValues["projectName"]) ||
-              messages.ProjectsPage.createProjectForm.nameValidationError,
+              messages.ProjectsPage.renameProjectForm.nameValidationError,
           },
         }}
       />
