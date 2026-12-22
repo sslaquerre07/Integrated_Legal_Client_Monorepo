@@ -11,5 +11,6 @@ import { ProjectModule } from '../projects/project.module';
   imports: [TypeOrmModule.forFeature([ItemNode, Version]), ProjectModule],
   controllers: [NodesController],
   providers: [NodesService, VersionsService],
+  exports: [VersionsService]
 })
 export class NodesModule {}

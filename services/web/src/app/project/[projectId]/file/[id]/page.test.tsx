@@ -5,16 +5,45 @@ import { useGetFileContentQuery } from "$src/store/nodesApi/nodesApiSlice";
 import { renderWithProviders } from "$src/test/utils/render";
 import { mockRouter, mockUseParams } from "$src/test/mocks/next-navigation";
 import { messages } from "$src/i18n/messages";
+import { makeStore } from "$src/store/store";
+import { setPageNumber } from "$src/store/pdfViewerState/pdfViewerStateSlice";
 
 jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
   ...jest.requireActual("$src/store/nodesApi/nodesApiSlice"),
   useGetFileContentQuery: jest.fn(),
 }));
 
+jest.mock("$src/store/commentsApi/commentsApiSlice", () => ({
+  useGetPageCommentsQuery: jest.fn(() => ({
+    data: [],
+    isLoading: false,
+    isFetching: false,
+  })),
+  useCreateCommentMutation: jest.fn(() => [
+    jest.fn(),
+    { isLoading: false },
+  ]),
+  useDeleteCommentMutation: jest.fn(() => [
+    jest.fn(),
+    { isLoading: false },
+  ]),
+}));
+
 // The real viewer loads a WebAssembly PDF engine, which jsdom can't run.
 jest.mock("@embedpdf/viewer-react", () => ({
-  PDFViewer: ({ src, children }: { src: string; children?: ReactNode }) => (
+  PDFViewer: ({
+    src,
+    children,
+    appState,
+  }: {
+    src: string;
+    children?: ReactNode;
+    appState?: { toggleComments: () => void };
+  }) => (
     <div data-testid="pdf-viewer" data-src={src}>
+      <button type="button" onClick={appState?.toggleComments}>
+        Comments
+      </button>
       {children}
     </div>
   ),
@@ -28,7 +57,7 @@ const mockUseGetFileContentQuery = useGetFileContentQuery as jest.Mock;
 const fileId = "file-123";
 const fileUrl = "blob:http://localhost/file-123";
 
-async function renderPage() {
+async function renderPage(store = makeStore()) {
   mockUseParams.mockReturnValue({
     projectId: "project-1",
     id: fileId,
@@ -36,8 +65,10 @@ async function renderPage() {
   await act(async () => {
     renderWithProviders(
       <FileViewPage />,
+      { store },
     );
   });
+  return store;
 }
 
 describe("FileViewPage", () => {
@@ -100,5 +131,28 @@ describe("FileViewPage", () => {
 
     fireEvent.click(backButton);
     expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it("opens the comments workflow for the active page", async () => {
+    mockUseGetFileContentQuery.mockReturnValue({
+      isLoading: false,
+      data: fileUrl,
+    });
+    const store = makeStore();
+    store.dispatch(setPageNumber(3));
+
+    await renderPage(store);
+    fireEvent.click(screen.getByRole("button", {
+      name: messages.Comments.title,
+    }));
+
+    expect(
+      screen.getByText(`${messages.Comments.title} (0)`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", {
+        name: messages.Comments.newCommentLabel,
+      }),
+    ).toBeInTheDocument();
   });
 });
