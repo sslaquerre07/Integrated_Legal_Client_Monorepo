@@ -2,5 +2,13 @@
   "FileViewPage": {
     "errorPrefix": "An Error occurred:",
     "loadingStatus": "Loading file..."
+  },
+  "Comments": {
+    "title": "Comments",
+    "noComments": "No comments on this page.",
+    "newCommentLabel": "New comment",
+    "addComment": "Add comment",
+    "deleteComment": "Delete comment",
+    "unknownDate": "Unknown date"
   }
 }

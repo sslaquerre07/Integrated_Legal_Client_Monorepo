@@ -1,9 +1,31 @@
 import type { ViewerConfig } from "@embedpdf/viewer-react";
-export const config: ViewerConfig = {
+
+export interface PDFViewerState {
+  toggleComments: () => void;
+  isCommentPageOpen: boolean;
+}
+
+export const config: ViewerConfig<PDFViewerState> = {
   readOnly: false, // need to this be false - or commenting would be disabled
+  appState: {
+    toggleComments: () => undefined,
+    isCommentPageOpen: false,
+  },
 
   layout: (layout) =>
-    layout.add({ custom: "back" }, { to: "main", before: "menu:document" }),
+    layout
+      .add(
+        { custom: "back", importance: 5 },
+        { to: "main", before: "menu:document" },
+      )
+      .add(
+        {
+          command: "app:toggle-comments",
+          importance: 5,
+        },
+        { to: "main", section: "end" },
+      )
+      .remove("menu:view", { from: "main" }),
 
   plugins: {
     stage: {
@@ -11,8 +33,19 @@ export const config: ViewerConfig = {
     },
     commands: {
       disabledCommands: [
-        "view:rotate-clockwise",
-        "view:rotate-counterclockwise",
+        'view:rotate-clockwise',
+        'view:rotate-counterclockwise',
+      ],
+      commands: [
+        {
+          id: "app:toggle-comments",
+          label: "Comments",
+          icon: "comment",
+          active: ({ appState }) =>
+            (appState as PDFViewerState).isCommentPageOpen,
+          run: ({ appState }) =>
+            (appState as PDFViewerState).toggleComments(),
+        },
       ],
     },
   },

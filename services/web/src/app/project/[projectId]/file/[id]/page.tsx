@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Stack, Typography } from "@mui/material";
 import BackButton from "$src/app/components/back-button";
 import { useGetFileContentQuery } from "$src/store/nodesApi/nodesApiSlice";
@@ -7,11 +8,39 @@ import { getErrorMessage } from "$src/utils/general-helper";
 import { messages } from "$src/i18n/messages";
 import { useParams } from "next/navigation";
 import { FileViewProps } from "./page.types";
+import type { Viewer } from "@embedpdf/viewer-chrome";
 import { PDFViewer, ToolbarItem } from "@embedpdf/viewer-react";
 import { config } from "$src/app/project/[projectId]/file/[id]/config";
 import { theme } from "$src/app/project/[projectId]/file/[id]/theme";
+import { useAppDispatch, useAppSelector } from "$src/store/hooks";
+import {
+  setPageNumber,
+  toggleCommentPageOpen,
+} from "$src/store/pdfViewerState/pdfViewerStateSlice";
+import CommentsPanel from "./components/comments-panel";
 
 export default function FileViewPage() {
+  const dispatch = useAppDispatch();
+  const isCommentPageOpen = useAppSelector(
+    (state) => state.pdfViewerState.isCommentPageOpen,
+  );
+  const stopWatchingPage = useRef<(() => void) | undefined>(undefined);
+
+  const subscribeToPageChanges = (viewer: Viewer) => {
+    stopWatchingPage.current?.();
+    stopWatchingPage.current = viewer.watch(
+      () => viewer.tryGet("stage")?.getCurrentPageIndex() ?? 0,
+      (pageIndex) => dispatch(setPageNumber(pageIndex + 1)),
+      { immediate: true },
+    );
+  };
+  useEffect(() => {
+    return () => {
+      stopWatchingPage.current?.();
+      stopWatchingPage.current = undefined;
+    };
+  }, []);
+
   const { projectId, id } = useParams<FileViewProps>();
   const { data: fileUrl, isError, error } = useGetFileContentQuery({
     id: id,
@@ -26,17 +55,25 @@ export default function FileViewPage() {
   return (
     <Stack className="bg-company h-screen text-white">
       {fileUrl ? (
-        <Stack className="flex-1 min-h-0">
-          <PDFViewer
-            src={fileUrl}
-            {...config}
-            theme={theme}
-            style={{ height: "100%", width: "100%" }}
-          >
-            <ToolbarItem id="back">
-              <BackButton />
-            </ToolbarItem>
-          </PDFViewer>
+        <Stack direction="row" className="flex-1 min-h-0">
+          <Stack className="flex-1 min-h-0">
+            <PDFViewer
+              src={fileUrl}
+              {...config}
+              appState={{
+                toggleComments: () => dispatch(toggleCommentPageOpen()),
+                isCommentPageOpen,
+              }}
+              onReady={subscribeToPageChanges}
+              theme={theme}
+              style={{ height: "100%", width: "100%" }}
+            >
+              <ToolbarItem id="back">
+                <BackButton />
+              </ToolbarItem>
+            </PDFViewer>
+          </Stack>
+          {isCommentPageOpen && <CommentsPanel nodeId={id} />}
         </Stack>
       ) : (
         <Stack className="flex-row items-center p-1 gap-5">
