@@ -30,6 +30,7 @@ export default function CommentsPanel({ nodeId }: CommentsPanelProps) {
         width: "32%",
         minWidth: "18rem",
         maxWidth: "28rem",
+        borderLeft: "1px solid rgba(255,255,255,.15)",
       }}
     >
       <Stack
