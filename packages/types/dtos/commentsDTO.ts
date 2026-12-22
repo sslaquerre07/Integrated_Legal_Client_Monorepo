@@ -10,7 +10,6 @@ export interface CreateCommentDTO {
     // userId: string, // Will be added when users/commenter are added to comments table
     page: number,
     content: string,
-    createdAt: Date,
     nodeVersion?: string,
     parentId?: string
 }

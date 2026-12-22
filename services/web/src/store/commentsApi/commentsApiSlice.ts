@@ -26,7 +26,12 @@ export const commentsApiSlice = baseApi.injectEndpoints({
         method: "POST",
         body: comment,
       }),
-      invalidatesTags: ["Comment"],
+      invalidatesTags: (_result, _error, comment) => [
+        {
+          type: "Comment",
+          id: `${comment.nodeId}:${comment.nodeVersion ?? "current"}:${comment.page}`,
+        },
+      ],
     }),
     updateComment: builder.mutation<
       CommentDTO | null,

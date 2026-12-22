@@ -6,12 +6,14 @@ type ButtonProps = {
   content: string;
   isFolder?: boolean;
   onClick?: () => void;
+  disabled?: boolean;
 };
 
 export default function WrappedButton({
   content,
   isFolder = false,
   onClick,
+  disabled = false,
 }: ButtonProps) {
   // "extra" functionality - in case we need a smaller folder button
   const icon = isFolder ? <FolderIcon /> : undefined;
@@ -23,6 +25,7 @@ export default function WrappedButton({
       startIcon={icon}
       sx={{ textTransform: "none" }}
       onClick={onClick}
+      disabled={disabled}
     >
       {content}
     </Button>
