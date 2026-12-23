@@ -4,7 +4,7 @@ export const company = {
   main: "#394E5E",
   dark: "#2D3D4A",
   darkest: "#1E293B",
-  accent: '#2DD4BF"',
+  accent: "#2DD4BF",
 };
 
 // export const offBlack = "#111827";
