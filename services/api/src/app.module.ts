@@ -32,6 +32,9 @@ import { ActiveUserGuard } from './common/guards/active-user.guard';
       },
     }),
     AuthenticationModule.forRoot({
+      // TODO: Implement a persistent storage mechanism, this means if a backend instance
+      // fails in the cloud, all sessions will be lost (just a temporary workaround for now)
+      allowInMemoryStorage: true,
       session: {
         absoluteTtl: '1d', // Signed out after 1 day automatically no matter how active the user is
         idleTtl: '1h', // Signed out after 1 hour of inactivity
