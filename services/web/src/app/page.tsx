@@ -3,13 +3,21 @@
 import { useGetAllProjectsQuery } from "$src/store/projectsApi/projectsApiSlice";
 import { messages } from "$src/i18n/messages";
 import Loading from "$src/app/loading";
-import { Card, CardActionArea, Link, Stack, Typography } from "@mui/material";
-import WrappedModal from "$src/app/components/wrapped-modal";
-import WrappedButton from "$src/app/components/wrapped-button";
-import CreateProjectForm from "$src/app/components/create-project-form";
+import { Button, Stack, Typography } from "@mui/material";
+import { useState } from "react";
+import WrappedDialog from "$src/app/components/wrapped-dialog";
+import {
+  CreateProjectForm,
+  useCreateProjectForm,
+} from "./components/create-project-form";
+import { ProjectCard } from "./components/project-card";
+import { notify } from "$src/utils/notify";
 
 export default function ProjectsPage() {
   const { data, isLoading, isError, error } = useGetAllProjectsQuery();
+  const { form, formId } = useCreateProjectForm();
+
+  const [open, setOpen] = useState(false);
 
   if (isError) throw error;
   if (isLoading || !data) return <Loading />;
@@ -17,24 +25,11 @@ export default function ProjectsPage() {
   return (
     <Stack className="bg-company min-h-screen flex flex-col gap-7 p-8 text-white">
       <Typography component="h1" variant="h4" color="inherit">
-        {messages.DashboardPage.title}
+        {messages.ProjectsPage.title}
       </Typography>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data.map((project) => (
-          <Card
-            key={project.id}
-            className="flex h-24 items-center whitespace-nowrap rounded-lg bg-white/5 text-white"
-          >
-            <CardActionArea
-              component={Link}
-              href={`/project/${encodeURIComponent(project.id)}/folder`}
-              className="flex min-w-0 flex-1 items-center justify-start gap-3 self-stretch px-3 font-roboto-mono text-xl font-bold"
-            >
-              <span className="min-w-0 truncate" title={project.name}>
-                {project.name}
-              </span>
-            </CardActionArea>
-          </Card>
+          <ProjectCard key={project.id} project={project} />
         ))}
       </div>
       <>
@@ -42,15 +37,36 @@ export default function ProjectsPage() {
           direction="row"
           className="fixed bottom-8 right-8 z-10 flex items-center gap-2"
         >
-          <WrappedModal
-            title={messages.DashboardPage.createProjectModal.title}
-            content={<CreateProjectForm />}
-            trigger={(open) => (
-              <WrappedButton
-                onClick={open}
-                content={messages.DashboardPage.createProjectButton.content}
+          <WrappedDialog
+            open={open}
+            onClose={() => {
+              setOpen(false);
+            }}
+            content={
+              <CreateProjectForm
+                form={form}
+                formId={formId}
+                onDone={() => {
+                  setOpen(false);
+                  notify.success(
+                    messages.ProjectsPage.projectCreatedNotification.message,
+                  );
+                }}
               />
-            )}
+            }
+            formControl={form.control}
+            formId={formId}
+            title={messages.ProjectsPage.createProjectModal.title}
+            trigger={
+              <Button
+                variant="contained"
+                onClick={() => {
+                  setOpen(true);
+                }}
+              >
+                {messages.ProjectsPage.createProjectButton.content}
+              </Button>
+            }
           />
         </Stack>
       </>
