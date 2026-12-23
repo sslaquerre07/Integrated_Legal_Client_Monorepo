@@ -35,6 +35,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
     <>
       <Card
         sx={{
+          height: "100%",
           "@media (hover: hover)": {
             "&:not(:hover, :has(:focus-visible)) .MuiCardHeader-action": {
               opacity: anchorEl ? 1 : 0,
