@@ -23,6 +23,7 @@ type WrappedDialogProps<In extends FieldValues, Out> = {
   content: React.ReactNode;
   formId?: string;
   formControl?: Control<In, unknown, Out>;
+  actionButton?: React.ReactNode;
 };
 
 export default function WrappedDialog<In extends FieldValues, Out>({
@@ -38,8 +39,13 @@ export default function WrappedDialog<In extends FieldValues, Out>({
 function FormDialog<In extends FieldValues, Out>({
   control,
   formId,
+  actionButton,
   ...dialog
-}: LayoutProps & { control: Control<In, unknown, Out>; formId?: string }) {
+}: LayoutProps & {
+  control: Control<In, unknown, Out>;
+  formId?: string;
+  actionButton?: React.ReactNode;
+}) {
   const { isSubmitting, isValid, isDirty } = useFormState({ control });
   if (!formId)
     // Developer facing invariant error: no need for localization
@@ -50,17 +56,19 @@ function FormDialog<In extends FieldValues, Out>({
     <DialogLayout
       {...dialog}
       isSubmitting={isSubmitting}
-      submit={
-        <Button
-          type="submit"
-          form={formId}
-          variant="contained"
-          disabled={!isValid || !isDirty}
-          // isDirty is true if the user changed the default value
-          loading={isSubmitting}
-        >
-          {messages.Components.wrappedDialog.submitButton}
-        </Button>
+      actionButton={
+        actionButton ?? (
+          <Button
+            type="submit"
+            form={formId}
+            variant="contained"
+            disabled={!isValid || !isDirty}
+            // isDirty is true if the user changed the default value
+            loading={isSubmitting}
+          >
+            {messages.Components.wrappedDialog.submitButton}
+          </Button>
+        )
       }
     />
   );
@@ -81,8 +89,8 @@ function DialogLayout({
   title,
   content,
   isSubmitting = false,
-  submit,
-}: LayoutProps & { isSubmitting?: boolean; submit?: React.ReactNode }) {
+  actionButton,
+}: LayoutProps & { isSubmitting?: boolean; actionButton?: React.ReactNode }) {
   return (
     <>
       {trigger}
@@ -97,7 +105,7 @@ function DialogLayout({
           <Button disabled={isSubmitting} onClick={onClose}>
             {messages.Components.wrappedDialog.cancelButton}
           </Button>
-          {submit}
+          {actionButton}
         </DialogActions>
       </Dialog>
     </>
