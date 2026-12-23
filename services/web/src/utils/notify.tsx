@@ -1,6 +1,15 @@
 import { toast } from "sonner";
 import { Alert } from "@mui/material";
 
+/**
+ * Displays dismissible Material UI `Alert` notifications using Sonner toasts.
+ *
+ * @example
+ * ```tsx
+ * notify.success("Profile updated.");
+ * notify.error("Unable to connect to the server.");
+ * ```
+ */
 export const notify = {
   success: (message: string) => {
     return toast.custom((t) => (
