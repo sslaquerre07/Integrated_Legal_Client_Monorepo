@@ -4,6 +4,7 @@ import { StoreProvider } from "$src/store/storeProvider";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter"; // v15-appRouter on Next 15
 import "./globals.css";
 import { Toaster } from "sonner";
+import { AppThemeProvider } from "./app-theme-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,8 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex flex-col min-h-screen">
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           <StoreProvider>
-            {children}
-            <Toaster position="bottom-left" />
+            <AppThemeProvider>
+              {children}
+              <Toaster position="bottom-left" />
+            </AppThemeProvider>
           </StoreProvider>
         </AppRouterCacheProvider>
       </body>
