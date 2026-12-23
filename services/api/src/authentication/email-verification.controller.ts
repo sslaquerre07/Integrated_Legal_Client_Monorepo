@@ -37,7 +37,7 @@ export class EmailVerificationController {
     @Post("verification")
     @HttpCode(202)
     async resend(@CurrentUser() user: PublicUser): Promise<void> {
-        if (user.isActive) {
+        if (user.isVerified) {
             throw new ConflictException("Email address already verified");
         }
         await this.emailVerificationService.send(user);

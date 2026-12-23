@@ -29,7 +29,7 @@ export class AuthController {
     async login(@Body() body: SignUpDto): Promise<{ mfaRequired: boolean }> {
         const user = await this.credentialsService.verifyCredentials(body.email, body.password);
         const {session} = await this.signInService.signIn(user.id, {method: 'password'});
-        if (!user.isActive)
+        if (!user.isVerified)
             throw new ForbiddenException("Email verification required");
         return { mfaRequired: session.mfa === 'pending'};
     }

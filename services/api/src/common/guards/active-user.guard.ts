@@ -37,7 +37,7 @@ export class ActiveUserGuard implements CanActivate {
         const user = await this.usersService.findById(authUser.id);
         if (!user)
             throw new UnauthorizedException();
-        if (!user.isActive)
+        if (!user.isVerified)
             throw new ForbiddenException("Please verify your email address to perform this action");
 
         return true;

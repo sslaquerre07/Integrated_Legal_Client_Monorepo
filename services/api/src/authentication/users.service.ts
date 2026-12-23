@@ -48,7 +48,7 @@ export class UsersService {
     const user = await this.repository.findOneBy({ id: userId, email });
     if (!user) return false;
 
-    user.isActive = true;
+    user.isVerified = true;
     await this.repository.save(user);
     return true;
   }
