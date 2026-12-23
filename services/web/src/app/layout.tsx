@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Roboto_Mono } from "next/font/google";
 import { StoreProvider } from "$src/store/storeProvider";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter"; // v15-appRouter on Next 15
-import "./globals.css";
 import { Toaster } from "sonner";
 import { AppThemeProvider } from "./app-theme-provider";
+import { InitColorSchemeScript } from "@mui/material";
+import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const robotoMono = Roboto_Mono({
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: "--font-roboto-mono",
 });
 
 export const metadata: Metadata = {
@@ -23,11 +19,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="flex flex-col min-h-screen">
+    <html lang="en" className={robotoMono.variable} suppressHydrationWarning>
+      <body>
+        <InitColorSchemeScript attribute="class" defaultMode="dark" />
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           <StoreProvider>
             <AppThemeProvider>

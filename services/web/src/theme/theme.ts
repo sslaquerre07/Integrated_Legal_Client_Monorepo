@@ -33,7 +33,9 @@ export const theme = createTheme({
     },
   },
   focusVisible: true,
+  typography: { fontFamily: "var(--font-roboto-mono), monospace" },
   components: {
+    MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
     ...buttons,
   },
 });
