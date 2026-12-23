@@ -5,7 +5,7 @@ export type AuthUserDto = {
   id: string;
   email: string;
   isAdmin: boolean;
-  isActive: boolean;
+  isVerified: boolean;
 };
 
 export type LoginResponseDto = {
