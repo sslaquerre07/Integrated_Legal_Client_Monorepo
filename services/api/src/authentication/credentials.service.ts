@@ -3,7 +3,7 @@ import { UsersService } from "./users.service";
 import { PasswordHasher } from "@nestjs/authentication";
 import type { User } from "../entities/user.entity";
 
-export type PublicUser = Pick<User, "id" | "email" | "isAdmin" | "isActive">;
+export type PublicUser = Pick<User, "id" | "email" | "isAdmin" | "isVerified">;
 
 @Injectable()
 export class CredentialsService {
@@ -39,7 +39,7 @@ export class CredentialsService {
             id: user.id,
             email: user.email,
             isAdmin: user.isAdmin,
-            isActive: user.isActive,
+            isVerified: user.isVerified,
         };
     }
 }

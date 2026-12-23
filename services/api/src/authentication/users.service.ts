@@ -18,7 +18,7 @@ export class UsersService {
       email,
       passwordHash,
       isAdmin: false,
-      isActive: false,
+      isVerified: false,
     });
     return await this.repository.save(user);
   }

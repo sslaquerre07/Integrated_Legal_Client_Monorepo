@@ -13,8 +13,8 @@ export class User {
     @Column({ type: 'boolean', name: 'is_admin', default: false })
     isAdmin!: boolean;
 
-    @Column({ type: 'boolean', name: 'is_active', default: false })
-    isActive!: boolean;
+    @Column({ type: 'boolean', name: 'is_verified', default: false })
+    isVerified!: boolean;
 
     @Exclude()
     @Column({ type: 'text', name: 'password_hash', nullable: true })
