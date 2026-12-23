@@ -29,8 +29,8 @@ import { AuthenticationModule } from '@nestjs/authentication';
     }),
     AuthenticationModule.forRoot({
       session: {
-        absoluteTtl: '7d', // Signed out after 7 days automatically no matter how active the user is
-        idleTtl: '1d', // Signed out after 1 day of inactivity
+        absoluteTtl: '1d', // Signed out after 7 days automatically no matter how active the user is
+        idleTtl: '1h', // Signed out after 1 day of inactivity
       }
     }),
     NodesModule,
