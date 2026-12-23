@@ -10,6 +10,9 @@ import { CommentsModule } from './comments/comments.modules';
 import { getDatabaseConfig } from './database.config';
 import { ProjectModule } from './projects/project.module';
 import { StorageModule } from './storage/storage.module';
+import { User } from './entities/user.entity';
+import { AuthModule } from './authentication/auth.module';
+import { AuthenticationModule } from '@nestjs/authentication';
 
 @Module({
   imports: [
@@ -20,14 +23,21 @@ import { StorageModule } from './storage/storage.module';
       useFactory: async (configService: ConfigService) => {
         return {
           ...getDatabaseConfig((name) => configService.get<string>(name)),
-          entities: [ItemNode, Project, Version, Comment],
+          entities: [ItemNode, Project, Version, Comment, User],
         };
       },
+    }),
+    AuthenticationModule.forRoot({
+      session: {
+        absoluteTtl: '1d', // Signed out after 7 days automatically no matter how active the user is
+        idleTtl: '1h', // Signed out after 1 day of inactivity
+      }
     }),
     NodesModule,
     CommentsModule,
     ProjectModule,
-    StorageModule
+    StorageModule,
+    AuthModule
   ],
 })
 export class AppModule {}

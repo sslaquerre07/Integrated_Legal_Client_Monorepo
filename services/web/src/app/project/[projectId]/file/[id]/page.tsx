@@ -1,7 +1,7 @@
 "use client";
 
 import { Stack, Typography } from "@mui/material";
-import BackButton from "$src/app/components/back-button";
+import BackButton from "$src/app/project/components/back-button";
 import { useGetFileContentQuery } from "$src/store/nodesApi/nodesApiSlice";
 import { getErrorMessage } from "$src/utils/general-helper";
 import { messages } from "$src/i18n/messages";

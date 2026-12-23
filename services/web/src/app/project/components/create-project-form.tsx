@@ -1,4 +1,4 @@
-import WrappedButton from "$src/app/components/wrapped-button";
+import WrappedButton from "$src/app/project/components/wrapped-button";
 import { messages } from "$src/i18n/messages";
 import { useCreateProjectMutation } from "$src/store/projectsApi/projectsApiSlice";
 import { FormControl, FormHelperText, Input, InputLabel } from "@mui/material";
