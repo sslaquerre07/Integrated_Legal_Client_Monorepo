@@ -8,6 +8,12 @@ jest.mock("$src/store/projectsApi/projectsApiSlice", () => ({
     isError: false,
   }),
 }));
+jest.mock("$src/store/authApi/authApiSlice", () => ({
+  useSignOutMutation: () => [
+    jest.fn(),
+    { isLoading: false, isError: false, isSuccess: false },
+  ],
+}));
 
 describe("ProjectsPage", () => {
   it("renders a link to the project folder page", () => {

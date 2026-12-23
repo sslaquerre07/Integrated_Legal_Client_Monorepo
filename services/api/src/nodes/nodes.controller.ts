@@ -22,7 +22,7 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { NodesService } from "./nodes.service";
-import { ItemNode } from "../entities/node.entity";
+import { ItemNode } from "../common/entities/node.entity";
 import { type Response } from "express";
 
 import { CreateNodeDto, NodeDto, VersionDto } from "@repo/types";

@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { ProjectService } from "./project.service";
-import { Project } from "../entities/project.entity";
+import { Project } from "../common/entities/project.entity";
 import { ProjectDto } from "@repo/types";
 
 @Controller("projects")

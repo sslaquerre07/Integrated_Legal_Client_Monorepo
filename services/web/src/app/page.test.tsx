@@ -101,7 +101,7 @@ describe("LoginPage", () => {
         email: "new@example.com",
         password: "newsecret",
       });
-      expect(mockRouter.replace).toHaveBeenCalledWith("/project");
+      expect(mockRouter.replace).toHaveBeenCalledWith("/verify-email");
     });
     expect(mockLogin).not.toHaveBeenCalled();
   });
@@ -125,5 +125,25 @@ describe("LoginPage", () => {
       messages.LoginPage.errors.logIn,
     );
     expect(mockRouter.replace).not.toHaveBeenCalled();
+  });
+
+  it("redirects inactive users to email verification after login", async () => {
+    mockLogin.mockReturnValue({
+      unwrap: jest.fn().mockRejectedValue({ status: 403 }),
+    });
+    renderPage();
+    fireEvent.change(screen.getByLabelText(messages.LoginPage.email.label), {
+      target: { value: "inactive@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(messages.LoginPage.password.label), {
+      target: { value: "password" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: messages.LoginPage.actions.logIn }),
+    );
+
+    await waitFor(() => {
+      expect(mockRouter.replace).toHaveBeenCalledWith("/verify-email");
+    });
   });
 });

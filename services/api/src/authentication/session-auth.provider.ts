@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { AuthenticationRegistry, SessionCookieProvider, type SessionRecord } from '@nestjs/authentication';
-import { User } from "../entities/user.entity";
+import { User } from "../common/entities/user.entity";
 import { UsersService } from "./users.service";
 
 @Injectable()

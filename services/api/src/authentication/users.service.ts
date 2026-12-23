@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { User, UserWithPassword } from "../entities/user.entity";
+import { User, UserWithPassword } from "../common/entities/user.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
@@ -42,5 +42,14 @@ export class UsersService {
     const user = await this.repository.findOneByOrFail({ email });
     user.passwordHash = passwordHash;
     return await this.repository.save(user);
+  }
+
+  async markEmailVerified(userId: string, email: string): Promise<boolean> {
+    const user = await this.repository.findOneBy({ id: userId, email });
+    if (!user) return false;
+
+    user.isVerified = true;
+    await this.repository.save(user);
+    return true;
   }
 }

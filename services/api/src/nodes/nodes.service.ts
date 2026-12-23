@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { ItemNode } from "../entities/node.entity";
+import { ItemNode } from "../common/entities/node.entity";
 import {
   AncestorNodeDto,
   CreateNodeDto,

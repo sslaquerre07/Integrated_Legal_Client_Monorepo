@@ -39,13 +39,26 @@ export default function LoginPage() {
     setFormError(null);
 
     try {
-      if (isSigningUp)
+      if (isSigningUp) {
         await register({ email, password }).unwrap();
-      else 
+        router.replace("/verify-email");
+        return;
+      } else {
         await login({ email, password }).unwrap();
+      }
 
       router.replace("/project");
-    } catch {
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "status" in error &&
+        error.status === 403
+      ) {
+        router.replace("/verify-email");
+        return;
+      }
+
       setFormError(
         isSigningUp
           ? messages.LoginPage.errors.signUp

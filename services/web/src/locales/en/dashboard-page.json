@@ -1,6 +1,8 @@
 {
     "DashboardPage": {
         "title": "Dashboard",
+        "signOut": "Sign out",
+        "signingOut": "Signing out...",
         "createProjectModal": {
             "title": "Create Project"
         },

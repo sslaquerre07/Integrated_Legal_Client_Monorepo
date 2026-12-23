@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Comment } from "../entities/comment.entity";
+import { Comment } from "../common/entities/comment.entity";
 import { Repository } from "typeorm";
 import type { CommentDTO, CreateCommentDTO } from "@repo/types";
 
