@@ -39,7 +39,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
   return (
     <>
-      <Card>
+      <Card className="h-full">
         <CardActionArea
           disableRipple
           component={Link}
