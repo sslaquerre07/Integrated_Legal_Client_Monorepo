@@ -22,7 +22,7 @@
     },
     "projectCard": {
       "renameAction": "Rename",
-      "deleteAction": "Delete"
+      "deleteAction": "Dev Delete"
     },
     "projectCreatedNotification": {
       "message": "Project created"
