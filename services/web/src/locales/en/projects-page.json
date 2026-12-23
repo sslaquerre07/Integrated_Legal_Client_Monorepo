@@ -22,13 +22,22 @@
     },
     "projectCard": {
       "renameAction": "Rename",
-      "deleteAction": "Dev Delete"
+      "deleteAction": "Dev Delete",
+      "deleteModal": {
+        "title": "Delete '{projectName}' Project",
+        "content": "Do you really want to delete this project? This process cannot be undone.",
+        "deleteButton": "Delete"
+      }
     },
     "projectCreatedNotification": {
       "message": "Project created"
     },
     "projectRenamedNotification": {
       "message": "Project renamed"
+    },
+    "projectDeletedNotification": {
+      "success": "Deleted {projectName} Project",
+      "error": "Unable to delete Project"
     }
   }
 }
