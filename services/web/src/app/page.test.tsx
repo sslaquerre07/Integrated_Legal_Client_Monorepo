@@ -9,6 +9,7 @@ jest.mock("$src/store/projectsApi/projectsApiSlice", () => ({
     isError: false,
   }),
   useCreateProjectMutation: () => [jest.fn()],
+  useDeleteProjectMutation: () => [jest.fn()],
 }));
 
 describe("ProjectsPage", () => {
