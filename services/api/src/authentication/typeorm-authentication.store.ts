@@ -24,7 +24,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 @Injectable()
 export class TypeOrmAuthenticationStore implements SessionStore, EmailTokenStore {
-  protected readonly maxPending = 100_000;
+  protected readonly maxPending = 1_000;
 
   constructor(
     @InjectDataSource()
