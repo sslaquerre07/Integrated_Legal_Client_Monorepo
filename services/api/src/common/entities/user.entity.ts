@@ -1,5 +1,6 @@
-import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, Index, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import { Exclude } from 'class-transformer';
+import { UserPermission } from "./user-permissions.entity";
 
 @Entity('users')
 export class User {
@@ -15,6 +16,9 @@ export class User {
 
     @Column({ type: 'boolean', name: 'is_verified', default: false })
     isVerified!: boolean;
+
+    @OneToMany(() => UserPermission, (permission) => permission.user)
+    projectPermissions!: UserPermission[]
 
     @Exclude()
     @Column({ type: 'text', name: 'password_hash', nullable: true })
