@@ -8,11 +8,19 @@ import { SessionAuth } from "./session-auth.provider";
 import { EmailVerificationMailer } from "./email-verification.mailer";
 import { SessionsController } from "./sessions.controller";
 import { EmailVerificationController } from "./email-verification.controller";
+import { TypeOrmAuthenticationStore } from "./typeorm-authentication.store";
+import { EmailTokenEntity, SessionEntity } from "../common/entities/authentication.entity";
 
 @Module({
-    imports: [TypeOrmModule.forFeature([User])],
+    imports: [TypeOrmModule.forFeature([User, SessionEntity, EmailTokenEntity])],
     controllers: [AuthController, SessionsController, EmailVerificationController],
-    providers: [UsersService, CredentialsService, SessionAuth, EmailVerificationMailer],
+    providers: [
+        UsersService,
+        CredentialsService,
+        SessionAuth,
+        EmailVerificationMailer,
+        TypeOrmAuthenticationStore,
+    ],
     exports: [UsersService],
 })
 export class AuthModule {}
