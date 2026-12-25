@@ -2,7 +2,7 @@
 
 import { alpha, createTheme } from "@mui/material";
 import { company, offBlack, offWhite } from "./brand";
-import { buttons } from "./buttons";
+import { buttons } from "$src/theme/components/buttons";
 
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: "class" },
@@ -11,19 +11,19 @@ export const theme = createTheme({
       palette: {
         company,
         primary: { main: company.main, contrastText: "#FFFFFF" },
-        secondary: { main: company.accent, contrastText: company.darkest },
+        secondary: { main: "rgb(255, 0, 0)", contrastText: "rgb(0, 0, 255)" },
         error: { main: "#B91C1C" },
         success: { main: "#166534" },
-        background: { default: offWhite, paper: "#FFFFFF" },
-        text: { primary: company.darkest, secondary: company.main },
+        background: { default: offWhite, paper: company.lightest },
+        text: { primary: "#000000", secondary: company.main },
         divider: alpha(company.main, 0.2),
       },
     },
     dark: {
       palette: {
         company,
-        primary: { main: offWhite, contrastText: "#000000" },
-        secondary: { main: company.accent, contrastText: company.darkest },
+        primary: { main: company.accent, contrastText: company.darkest },
+        secondary: { main: "rgb(255, 0, 0)", contrastText: "rgb(0, 255, 0)" },
         error: { main: "#FCA5A5" },
         success: { main: "#86EFAC" },
         background: { default: offBlack, paper: company.dark },
