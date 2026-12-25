@@ -1,47 +1,78 @@
-import React from "react";
-import { FormControl, FormHelperText, Input, InputLabel } from "@mui/material";
-import WrappedButton from "$src/app/components/wrapped-button";
+import { Alert, Stack } from "@mui/material";
+import { useId } from "react";
+import { useForm, UseFormReturn, useFormState } from "react-hook-form";
+import { useParams } from "next/navigation";
+import { FormTextField } from "$src/app/components/form-text-field";
 import { useCreateFolderMutation } from "$src/store/nodesApi/nodesApiSlice";
 import { messages } from "$src/i18n/messages";
-import { useParams } from "next/navigation";
 import { ProjectHomeProps } from "../page.types";
 
-export default function CreateFolderForm() {
-  const [folderName, setFolderName] = React.useState("");
-  const [createFolder] = useCreateFolderMutation();
-  const { projectId, id } = useParams<ProjectHomeProps>();
-  const folderId = id !== undefined ? id[0] : null;
+export function useCreateFolderForm() {
+  const form = useForm({
+    defaultValues: { folderName: "" },
+    mode: "onTouched",
+  });
 
-  const handleCreate = async () => {
-    if (!folderName.trim()) return;
-    await createFolder({
+  return { form, formId: useId() };
+}
+
+type CreateFolderFormProps = {
+  form: UseFormReturn<{ folderName: string }>;
+  formId: string;
+  onDone: () => void;
+};
+
+export function CreateFolderForm({
+  form,
+  formId,
+  onDone,
+}: CreateFolderFormProps) {
+  const [createFolder, { isError }] = useCreateFolderMutation();
+  const { projectId, id } = useParams<ProjectHomeProps>();
+  const folderId = id !== undefined ? id[0] : undefined;
+  const { isSubmitting } = useFormState({ control: form.control });
+
+  const onSubmit = form.handleSubmit(async ({ folderName }) => {
+    const result = await createFolder({
       projectId,
-      name: folderName.trim(),
-      parentId: folderId || undefined,
+      name: folderName,
+      parentId: folderId,
     });
-    setFolderName("");
-  };
+    if (result.error) return;
+
+    form.reset();
+    onDone();
+  });
+
+  const validationError =
+    messages.FoldersPage.createFolderModal.form.nameValidationError;
 
   return (
-    <>
-      <FormControl className="flex flex-col gap-2 my-8">
-        <InputLabel htmlFor="my-input" className="text-white">
-          {messages.FoldersPage.createFolderModal.form.inputLabel}
-        </InputLabel>
-        <Input
-          id="folder-name"
-          value={folderName}
-          className="text-white"
-          onChange={(e) => setFolderName(e.target.value)}
-        />
-        <FormHelperText id="folder-name-helper-text" className="text-white">
-          {messages.FoldersPage.createFolderModal.form.helperText}
-        </FormHelperText>
-      </FormControl>
-      <WrappedButton
-        content={messages.FoldersPage.createFolderModal.form.submitButtonContent}
-        onClick={handleCreate}
+    <Stack
+      spacing={2}
+      component="form"
+      id={formId}
+      noValidate
+      onSubmit={onSubmit}
+    >
+      <FormTextField
+        disabled={isSubmitting}
+        control={form.control}
+        label={messages.FoldersPage.createFolderModal.form.inputLabel}
+        name="folderName"
+        rules={{
+          required: validationError,
+          validate: {
+            nonEmpty: (value: string) =>
+              value.trim().length > 0 || validationError,
+          },
+        }}
       />
-    </>
+      {isError && (
+        <Alert severity="error">
+          {messages.FoldersPage.createFolderModal.form.serverError}
+        </Alert>
+      )}
+    </Stack>
   );
 }

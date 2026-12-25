@@ -1,50 +1,81 @@
+import { Alert, Stack } from "@mui/material";
+import { useId } from "react";
+import { useForm, UseFormReturn, useFormState } from "react-hook-form";
+import { FormTextField } from "$src/app/components/form-text-field";
 import { useRenameNodeMutation } from "$src/store/nodesApi/nodesApiSlice";
-import { FormControl, FormHelperText, Input, InputLabel } from "@mui/material";
-import React from "react";
-import WrappedButton from "$src/app/components/wrapped-button";
 import { messages } from "$src/i18n/messages";
 
+type RenameNodeFormValues = {
+  name: string;
+};
+
+export function useRenameNodeForm(currentName: string) {
+  const form = useForm<RenameNodeFormValues>({
+    defaultValues: { name: currentName },
+    mode: "onTouched",
+  });
+
+  return { form, formId: useId() };
+}
+
 type RenameNodeFormProps = {
-  id: string;
-  initialName: string;
+  nodeId: string;
+  form: UseFormReturn<RenameNodeFormValues>;
+  formId: string;
+  onDone: () => void;
 };
 
 export default function RenameNodeForm({
-  id,
-  initialName,
+  nodeId,
+  form,
+  formId,
+  onDone,
 }: RenameNodeFormProps) {
-  const [newName, setNewName] = React.useState(initialName);
-  const [renameNode] = useRenameNodeMutation();
+  const [renameNode, { isError }] = useRenameNodeMutation();
+  const { defaultValues, isSubmitting } = useFormState({
+    control: form.control,
+  });
 
-  const handleRename = async () => {
-    if (!newName.trim()) return;
-    await renameNode({
-      name: newName.trim(),
-      id: id,
-    });
-    setNewName("");
-  };
+  const onSubmit = form.handleSubmit(async ({ name }) => {
+    const result = await renameNode({ id: nodeId, name });
+    if (result.error) return;
+
+    form.reset({ name });
+    onDone();
+  });
+
+  const validationError =
+    messages.FoldersPage.renameNodeModal.form.nameValidationError;
 
   return (
-    <>
-      <FormControl className="flex flex-col gap-2 my-8">
-        <InputLabel htmlFor="my-input" className="text-white">
-          {messages.FoldersPage.renameNodeModal.form.inputLabel}
-        </InputLabel>
-        <Input
-          id="new-node-name"
-          value={newName}
-          className="text-white"
-          onChange={(e) => setNewName(e.target.value)}
-        />
-        <FormHelperText id="rename-name-helper-text" className="text-white">
-          {messages.FoldersPage.renameNodeModal.form.helperText}
-        </FormHelperText>
-      </FormControl>
-      <WrappedButton
-        content={messages.FoldersPage.renameNodeModal.form.submitButtonContent}
-        onClick={handleRename}
+    <Stack
+      spacing={2}
+      component="form"
+      id={formId}
+      noValidate
+      onSubmit={onSubmit}
+    >
+      <FormTextField
+        disabled={isSubmitting}
+        control={form.control}
+        label={messages.FoldersPage.renameNodeModal.form.inputLabel}
+        name="name"
+        rules={{
+          required: validationError,
+          validate: {
+            nonEmpty: (value: string) =>
+              value.trim().length > 0 || validationError,
+            notSame: (value: string) =>
+              value.trim() !== defaultValues?.name ||
+              messages.FoldersPage.renameNodeModal.form.sameNameValidationError,
+          },
+        }}
       />
-    </>
+      {isError && (
+        <Alert severity="error">
+          {messages.FoldersPage.renameNodeModal.form.serverError}
+        </Alert>
+      )}
+    </Stack>
   );
 }

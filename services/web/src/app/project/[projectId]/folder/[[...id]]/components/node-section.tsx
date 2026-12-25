@@ -1,18 +1,20 @@
 "use client";
 import { NodeDto } from "@repo/types";
 import { messages } from "$src/i18n/messages";
-import WrappedModal from "$src/app/components/wrapped-modal";
-import CreateFileForm from "./create-file-form";
-import WrappedButton from "$src/app/components/wrapped-button";
-import CreateFolderForm from "./create-folder-form";
-import { Stack } from "@mui/material";
+import CreateFileForm, { useCreateFileForm } from "./create-file-form";
+import { CreateFolderForm, useCreateFolderForm } from "./create-folder-form";
+import { Button, Grid, Stack, Typography } from "@mui/material";
 import BackButton from "$src/app/components/back-button";
 import { useParams } from "next/navigation";
-import WrappedBreadcrumbs, {Crumb} from "$src/app/components/wrapped-breadcrumbs";
+import WrappedBreadcrumbs, {
+  Crumb,
+} from "$src/app/components/wrapped-breadcrumbs";
 import { ProjectHomeProps } from "../page.types";
 import NodeCard from "./node-card";
 import { useSelector } from "react-redux";
 import { selectPath } from "$src/store/nodesApi/selectors";
+import WrappedDialog from "$src/app/components/wrapped-dialog";
+import { useState } from "react";
 
 type NodeSectionProps = {
   isFolderNodeSection?: boolean; // Currently, we have 2 different sections - Files and Folder
@@ -23,6 +25,11 @@ export default function NodeSection({
   isFolderNodeSection = false,
   nodes,
 }: NodeSectionProps) {
+  const [openCreateFolderDialog, setOpenCreateFolderDialog] = useState(false);
+  const [openCreateFileDialog, setOpenCreateFileDialog] = useState(false);
+  const { form: folderForm, formId: folderFormId } = useCreateFolderForm();
+  const { form: fileForm, formId: fileFormId } = useCreateFileForm();
+
   const sectionLabel = isFolderNodeSection
     ? messages.FoldersPage.sections.folders
     : messages.FoldersPage.sections.files;
@@ -38,16 +45,16 @@ export default function NodeSection({
     return `/project/${encodeURIComponent(projectId)}/file/${encodeURIComponent(nodeId)}`;
   };
 
-  const crumbs: Crumb[] = useSelector(
-    selectPath(projectId, folderId),
-  ).map((path) => {
-    return {
-      name: path.name,
-      href: path.id
-        ? `/project/${encodeURIComponent(projectId)}/folder/${encodeURIComponent(path.id)}`
-        : `/project/${encodeURIComponent(projectId)}/folder`,
-    };
-  });
+  const crumbs: Crumb[] = useSelector(selectPath(projectId, folderId)).map(
+    (path) => {
+      return {
+        name: path.name,
+        href: path.id
+          ? `/project/${encodeURIComponent(projectId)}/folder/${encodeURIComponent(path.id)}`
+          : `/project/${encodeURIComponent(projectId)}/folder`,
+      };
+    },
+  );
 
   return (
     <>
@@ -56,11 +63,19 @@ export default function NodeSection({
           <WrappedBreadcrumbs crumbs={crumbs} />
         </Stack>
       ) : null}
-      <Stack direction="row" className="flex flex-wrap gap-4">
-        <span className="w-full text-xl font-semibold text-white">{sectionLabel}</span>
-        {nodes.map((node) => (
-          <NodeCard key={node.id} node={node} determineNavigationPath={determineNavigationPath} />
-        ))}
+      <Stack spacing={2}>
+        <Typography variant="h6">{sectionLabel}</Typography>
+        <Grid container spacing={2}>
+          {nodes.map((node) => (
+            <Grid key={node.id} size={{ xs: 12, sm: 6, md: 5, lg: 4, xl: 3 }}>
+              <NodeCard
+                key={node.id}
+                node={node}
+                determineNavigationPath={determineNavigationPath}
+              />
+            </Grid>
+          ))}
+        </Grid>
       </Stack>
       {isFolderNodeSection ? (
         <>
@@ -77,25 +92,65 @@ export default function NodeSection({
             direction="row"
             className="fixed bottom-8 right-8 z-10 flex items-center gap-2"
           >
-            <WrappedModal
+            <WrappedDialog
+              open={openCreateFileDialog}
+              onClose={() => {
+                setOpenCreateFileDialog(false);
+                fileForm.reset();
+              }}
               title={createFileModalTitle}
-              content={<CreateFileForm />}
-              trigger={(open) => (
-                <WrappedButton
-                  onClick={open}
-                  content={createFileModalTitle}
+              content={
+                <CreateFileForm
+                  form={fileForm}
+                  formId={fileFormId}
+                  onDone={() => {
+                    setOpenCreateFileDialog(false);
+                  }}
                 />
-              )}
+              }
+              formControl={fileForm.control}
+              formId={fileFormId}
+              trigger={
+                <Button
+                  variant="outlined"
+                  size="large"
+                  onClick={() => {
+                    setOpenCreateFileDialog(true);
+                  }}
+                >
+                  {createFileModalTitle}
+                </Button>
+              }
             />
-            <WrappedModal
+            <WrappedDialog
+              open={openCreateFolderDialog}
+              onClose={() => {
+                setOpenCreateFolderDialog(false);
+                folderForm.reset();
+              }}
               title={createFolderModalTitle}
-              content={<CreateFolderForm />}
-              trigger={(open) => (
-                <WrappedButton
-                  onClick={open}
-                  content={createFolderModalTitle}
+              content={
+                <CreateFolderForm
+                  form={folderForm}
+                  formId={folderFormId}
+                  onDone={() => {
+                    setOpenCreateFolderDialog(false);
+                  }}
                 />
-              )}
+              }
+              formControl={folderForm.control}
+              formId={folderFormId}
+              trigger={
+                <Button
+                  variant="outlined"
+                  size="large"
+                  onClick={() => {
+                    setOpenCreateFolderDialog(true);
+                  }}
+                >
+                  {createFolderModalTitle}
+                </Button>
+              }
             />
           </Stack>
         </>

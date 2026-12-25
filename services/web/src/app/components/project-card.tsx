@@ -31,6 +31,21 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
   const [deleteProject] = useDeleteProjectMutation();
 
+  const handleDeleteProject = async () => {
+    const result = await deleteProject(project.id);
+    if (result.error) {
+      notify.error(messages.ProjectsPage.projectDeletedNotification.error);
+    } else {
+      notify.success(
+        messages.ProjectsPage.projectDeletedNotification.success.replace(
+          "{projectName}",
+          project.name,
+        ),
+      );
+    }
+    setOpenDeleteDialog(false);
+  };
+
   return (
     <>
       <Card
@@ -48,7 +63,16 @@ export function ProjectCard({ project }: ProjectCardProps) {
           href={`/project/${encodeURIComponent(project.id)}/folder`}
         >
           <CardHeader
-            title={project.name}
+            sx={{
+              "& .MuiCardHeader-content": {
+                minWidth: 0,
+              },
+            }}
+            title={
+              <Typography noWrap variant="body1">
+                {project.name}
+              </Typography>
+            }
             action={
               <IconButton
                 onClick={(e) => {
@@ -124,22 +148,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           <Button
             variant="contained"
             color="error"
-            onClick={async () => {
-              const result = await deleteProject(project.id);
-              if (result.error) {
-                notify.error(
-                  messages.ProjectsPage.projectDeletedNotification.error,
-                );
-              } else {
-                notify.success(
-                  messages.ProjectsPage.projectDeletedNotification.success.replace(
-                    "{projectName}",
-                    project.name,
-                  ),
-                );
-              }
-              setOpenDeleteDialog(false);
-            }}
+            onClick={handleDeleteProject}
           >
             {messages.ProjectsPage.projectCard.deleteModal.deleteButton}
           </Button>

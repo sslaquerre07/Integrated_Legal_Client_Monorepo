@@ -4,9 +4,9 @@ import { CircularProgress, Stack, Typography } from "@mui/material";
 // TODO: Improve the loading screen
 export default function Loading() {
   return (
-    <Stack className="bg-company min-h-screen text-white p-8 flex justify-center items-center flex-col gap-7">
+    <Stack spacing={4} className="p-page min-h-screen items-center justify-center">
       <CircularProgress aria-label={messages.FoldersPage.loadingStatus} />
-      <Typography>{messages.FoldersPage.loadingStatus}</Typography>
+      <Typography variant="h6">{messages.FoldersPage.loadingStatus}</Typography>
     </Stack>
   );
 }
