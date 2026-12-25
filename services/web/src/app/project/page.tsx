@@ -37,7 +37,7 @@ export default function ProjectsPage() {
 
   return (
     <>
-      <Stack spacing={4} className="flex flex-col p-page">
+      <Stack spacing={4} className="p-page">
         <Stack spacing={4} direction="row" className="justify-between">
           <Typography component="h1" variant="h4">
             {messages.ProjectsPage.title}
@@ -55,7 +55,10 @@ export default function ProjectsPage() {
 
         <Grid container spacing={2}>
           {data.map((project) => (
-            <Grid key={project.id} size={{ xs: 12, sm: 6, md: 5, lg: 4, xl: 3 }}>
+            <Grid
+              key={project.id}
+              size={{ xs: 12, sm: 6, md: 5, lg: 4, xl: 3 }}
+            >
               <ProjectCard project={project} />
             </Grid>
           ))}

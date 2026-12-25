@@ -1,28 +1,33 @@
+"use client";
+
 import { messages } from "$src/i18n/messages";
-import { ArrowBack } from "@mui/icons-material";
-import { IconButton } from "@mui/material";
+import { ArrowBack as ArrowBackIcon } from "@mui/icons-material";
+import { Button, IconButton } from "@mui/material";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 type BackButtonProps = {
   goBackToWhere?: string;
+  text?: string;
 };
 
-export default function BackButton({ goBackToWhere }: BackButtonProps) {
+export default function BackButton({ goBackToWhere, text }: BackButtonProps) {
   const router = useRouter();
-  const handleGoBack = () => {
-    if (!goBackToWhere) 
-      router.back();
-    else
-      router.push(goBackToWhere);
-  };
+  const action = goBackToWhere
+    ? { component: Link, href: goBackToWhere }
+    : { onClick: () => router.back() };
+
+  if (text) {
+    return (
+      <Button size="large" {...action} startIcon={<ArrowBackIcon />}>
+        {text}
+      </Button>
+    );
+  }
+
   return (
-    <IconButton
-      aria-label={messages.Components.backButton}
-      size="medium"
-      className="h-12 w-12 rounded-lg bg-teal-400/5 text-white"
-      onClick={handleGoBack}
-    >
-      <ArrowBack />
+    <IconButton {...action} aria-label={messages.Components.backButton}>
+      <ArrowBackIcon />
     </IconButton>
   );
 }
