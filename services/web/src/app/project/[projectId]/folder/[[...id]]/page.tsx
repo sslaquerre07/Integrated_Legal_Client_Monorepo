@@ -1,10 +1,9 @@
 "use client";
 
-import HorizontalDivider from "$src/app/components/horizontal-divider";
 import { useGetFolderStructureQuery } from "$src/store/nodesApi/nodesApiSlice";
 import { useSelector } from "react-redux";
 import { folderStructureArgs } from "$src/store/nodesApi/utils";
-import { Stack } from "@mui/material";
+import { Divider, Stack } from "@mui/material";
 import { selectFilesAndFolders } from "$src/store/nodesApi/selectors";
 import Loading from "$src/app/loading";
 import { notFound, useParams } from "next/navigation";
@@ -30,9 +29,8 @@ export default function FoldersPage() {
   if (isLoading) return <Loading />;
 
   return (
-    <Stack spacing={4} className="flex flex-col p-page">
+    <Stack spacing={4} className="p-page" divider={<Divider />}>
       <NodeSection isFolderNodeSection nodes={folders} />
-      <HorizontalDivider />
       <NodeSection nodes={files} />
     </Stack>
   );

@@ -80,78 +80,77 @@ export default function NodeSection({
       {isFolderNodeSection ? (
         <>
           <Stack
+            component="footer"
+            spacing={2}
             direction="row"
-            className="fixed bottom-8 left-8 z-10 flex items-center gap-2"
+            className="fixed w-full p-8 bottom-0 left-0 z-10 justify-between"
           >
-            <BackButton goBackToWhere="/" />
-            <span className="whitespace-nowrap text-lg font-semibold text-white">
-              {messages.FoldersPage.backToDashboardButtonContent}
-            </span>
-          </Stack>
-          <Stack
-            direction="row"
-            className="fixed bottom-8 right-8 z-10 flex items-center gap-2"
-          >
-            <WrappedDialog
-              open={openCreateFileDialog}
-              onClose={() => {
-                setOpenCreateFileDialog(false);
-                fileForm.reset();
-              }}
-              title={createFileModalTitle}
-              content={
-                <CreateFileForm
-                  form={fileForm}
-                  formId={fileFormId}
-                  onDone={() => {
-                    setOpenCreateFileDialog(false);
-                  }}
-                />
-              }
-              formControl={fileForm.control}
-              formId={fileFormId}
-              trigger={
-                <Button
-                  variant="outlined"
-                  size="large"
-                  onClick={() => {
-                    setOpenCreateFileDialog(true);
-                  }}
-                >
-                  {createFileModalTitle}
-                </Button>
-              }
+            <BackButton
+              goBackToWhere="/"
+              text={messages.FoldersPage.backToDashboardButtonContent}
             />
-            <WrappedDialog
-              open={openCreateFolderDialog}
-              onClose={() => {
-                setOpenCreateFolderDialog(false);
-                folderForm.reset();
-              }}
-              title={createFolderModalTitle}
-              content={
-                <CreateFolderForm
-                  form={folderForm}
-                  formId={folderFormId}
-                  onDone={() => {
-                    setOpenCreateFolderDialog(false);
-                  }}
-                />
-              }
-              formControl={folderForm.control}
-              formId={folderFormId}
-              trigger={
-                <Button
-                  variant="outlined"
-                  size="large"
-                  onClick={() => {
-                    setOpenCreateFolderDialog(true);
-                  }}
-                >
-                  {createFolderModalTitle}
-                </Button>
-              }
-            />
+            <Stack spacing={2} direction="row">
+              <WrappedDialog
+                open={openCreateFileDialog}
+                onClose={() => {
+                  setOpenCreateFileDialog(false);
+                  fileForm.reset();
+                }}
+                title={createFileModalTitle}
+                content={
+                  <CreateFileForm
+                    form={fileForm}
+                    formId={fileFormId}
+                    onDone={() => {
+                      setOpenCreateFileDialog(false);
+                    }}
+                  />
+                }
+                formControl={fileForm.control}
+                formId={fileFormId}
+                trigger={
+                  <Button
+                    variant="outlined"
+                    size="large"
+                    onClick={() => {
+                      setOpenCreateFileDialog(true);
+                    }}
+                  >
+                    {createFileModalTitle}
+                  </Button>
+                }
+              />
+              <WrappedDialog
+                open={openCreateFolderDialog}
+                onClose={() => {
+                  setOpenCreateFolderDialog(false);
+                  folderForm.reset();
+                }}
+                title={createFolderModalTitle}
+                content={
+                  <CreateFolderForm
+                    form={folderForm}
+                    formId={folderFormId}
+                    onDone={() => {
+                      setOpenCreateFolderDialog(false);
+                    }}
+                  />
+                }
+                formControl={folderForm.control}
+                formId={folderFormId}
+                trigger={
+                  <Button
+                    variant="outlined"
+                    size="large"
+                    onClick={() => {
+                      setOpenCreateFolderDialog(true);
+                    }}
+                  >
+                    {createFolderModalTitle}
+                  </Button>
+                }
+              />
+            </Stack>
           </Stack>
         </>
       ) : null}

@@ -1,9 +1,8 @@
 "use client";
 
-import WrappedButton from "$src/app/components/wrapped-button";
 import { messages } from "$src/i18n/messages";
 import { getErrorMessage } from "$src/utils/general-helper";
-import { Stack, Typography } from "@mui/material";
+import { Button, Stack, Typography } from "@mui/material";
 import { SerializedError } from "@reduxjs/toolkit";
 import { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 
@@ -14,12 +13,17 @@ type ErrorPageProps = {
 
 export default function Error({ error, retry }: ErrorPageProps) {
   return (
-    <Stack className="bg-company min-h-screen text-white p-8 flex justify-center items-center flex-col gap-7">
-      <Typography>{`${messages.FoldersPage.errorPrefix} ${getErrorMessage(error)}`}</Typography>
-      <WrappedButton
-        content={messages.FoldersPage.retryButtonContent}
-        onClick={() => retry()}
-      />
+    <Stack
+      spacing={4}
+      className="min-h-screen p-8 justify-center items-center"
+    >
+      <Typography
+        className="max-w-xl"
+        variant="h6"
+      >{`${messages.FoldersPage.errorPrefix} ${getErrorMessage(error)}`}</Typography>
+      <Button variant="contained" onClick={() => retry()}>
+        {messages.FoldersPage.retryButtonContent}
+      </Button>
     </Stack>
   );
 }
