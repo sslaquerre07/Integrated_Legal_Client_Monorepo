@@ -12,8 +12,21 @@
       "home": "Home"
     },
     "nodeCard": {
-      "rename": "rename",
-      "delete": "delete"
+      "rename": "Rename",
+      "delete": "Delete",
+      "menuButton": "More actions for {nodeName}",
+      "deleteModal": {
+        "title": "Delete node",
+        "content": "Do you really want to delete \"{nodeName}\"? This process cannot be undone.",
+        "deleteButton": "Delete"
+      },
+      "deleteNotification": {
+        "success": "Deleted {nodeName}",
+        "error": "Unable to delete node"
+      },
+      "renameNotification": {
+        "success": "Node renamed"
+      }
     },
     "createFileModal": {
       "title": "Create File",
@@ -21,6 +34,7 @@
       "form": {
         "inputLabel": "Choose Files",
         "submitButtonContent": "Submit",
+        "fileValidationError": "Choose at least one file.",
         "errorPrefix": "An Error occurred:"
       }
     },
@@ -36,11 +50,14 @@
       }
     },
     "renameNodeModal": {
-      "title": "Renaming -",
+      "title": "Renaming {nodeName}",
       "buttonContent": "",
       "form": {
         "inputLabel": "New Name",
         "helperText": "Enter the new name.",
+        "nameValidationError": "Enter a name for the node.",
+        "sameNameValidationError": "Enter a different name.",
+        "serverError": "Could not rename the node.",
         "submitButtonContent": "Submit"
       }
     }

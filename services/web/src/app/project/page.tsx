@@ -55,7 +55,7 @@ export default function ProjectsPage() {
 
         <Grid container spacing={2}>
           {data.map((project) => (
-            <Grid key={project.id} size={{ xs: 12, sm: 6, lg: 4 }}>
+            <Grid key={project.id} size={{ xs: 12, sm: 6, md: 5, lg: 4, xl: 3 }}>
               <ProjectCard project={project} />
             </Grid>
           ))}
