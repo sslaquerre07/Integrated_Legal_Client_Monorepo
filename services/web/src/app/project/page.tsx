@@ -37,7 +37,7 @@ export default function ProjectsPage() {
 
   return (
     <>
-      <Stack spacing={4} className="flex flex-col p-8">
+      <Stack spacing={4} className="flex flex-col p-page">
         <Stack spacing={4} direction="row" className="justify-between">
           <Typography component="h1" variant="h4">
             {messages.ProjectsPage.title}

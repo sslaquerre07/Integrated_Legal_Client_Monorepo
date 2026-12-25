@@ -4,6 +4,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 
+/** Spacing **/
+@theme inline {
+  --spacing-page: 2rem;
+}
+
+/** Colors **/
 @theme inline {
   --color-page: var(--mui-palette-background-default);
   --color-panel: var(--mui-palette-background-paper);

@@ -22,13 +22,15 @@ export default function FoldersPage() {
   const { isLoading, isError, error } = useGetFolderStructureQuery(
     folderStructureArgs(projectId, folderId),
   );
-  const { files, folders } = useSelector(selectFilesAndFolders(projectId, folderId));
+  const { files, folders } = useSelector(
+    selectFilesAndFolders(projectId, folderId),
+  );
 
   if (isError) throw error;
   if (isLoading) return <Loading />;
 
   return (
-    <Stack className="bg-company min-h-screen text-white p-8 flex flex-col gap-4">
+    <Stack spacing={4} className="flex flex-col p-page">
       <NodeSection isFolderNodeSection nodes={folders} />
       <HorizontalDivider />
       <NodeSection nodes={files} />
