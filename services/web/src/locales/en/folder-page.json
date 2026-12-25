@@ -30,6 +30,8 @@
       "form": {
         "inputLabel": "Folder Name",
         "helperText": "Enter the name of the folder you want to create.",
+        "nameValidationError": "Enter a folder name.",
+        "serverError": "An error occurred while creating the folder.",
         "submitButtonContent": "Submit"
       }
     },
