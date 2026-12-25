@@ -44,7 +44,6 @@ export function ProjectCard({ project }: ProjectCardProps) {
         }}
       >
         <CardActionArea
-          disableRipple
           component={Link}
           href={`/project/${encodeURIComponent(project.id)}/folder`}
         >

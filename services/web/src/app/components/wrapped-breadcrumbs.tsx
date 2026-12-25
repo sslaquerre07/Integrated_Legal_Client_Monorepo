@@ -43,13 +43,9 @@ export default function WrappedBreadcrumbs({
 
   const [firstCrumb, ...remainingCrumbs] = crumbs;
   const middleCrumbs =
-    remainingCrumbs.length > 2
-      ? remainingCrumbs.slice(0, -2)
-      : [];
+    remainingCrumbs.length > 2 ? remainingCrumbs.slice(0, -2) : [];
   const lastCrumbs =
-    remainingCrumbs.length > 2
-      ? remainingCrumbs.slice(-2)
-      : remainingCrumbs;
+    remainingCrumbs.length > 2 ? remainingCrumbs.slice(-2) : remainingCrumbs;
 
   if (!firstCrumb) return null;
 
@@ -69,19 +65,12 @@ export default function WrappedBreadcrumbs({
           );
         })}
       </Menu>
-      <Breadcrumbs
-        maxItems={8}
-        aria-label={messages.Components.breadcrumbs}
-        sx={{
-          color: "common.white",
-        }}
-      >
+      <Breadcrumbs maxItems={8} aria-label={messages.Components.breadcrumbs}>
         {/* Render the first crumb */}
         <MuiLink
           component={Link}
           key={firstCrumb.href}
-          className="font-roboto-mono text-lg font-bold text-white no-underline hover:underline"
-          color="inherit"
+          className="text-lg font-bold no-underline hover:underline"
           href={firstCrumb.href}
           title={firstCrumb.name}
           sx={{ display: "block", maxWidth: 160 }}
@@ -92,7 +81,7 @@ export default function WrappedBreadcrumbs({
 
         {/* Render the menu condensation, if there are many crumbs*/}
         {middleCrumbs.length > 0 ? (
-          <IconButton color="inherit" size="small" onClick={handleOpenDropdown}>
+          <IconButton size="small" onClick={handleOpenDropdown}>
             <MoreHorizIcon />
           </IconButton>
         ) : null}
@@ -104,8 +93,7 @@ export default function WrappedBreadcrumbs({
                 <MuiLink
                   component={Link}
                   key={crumb.href}
-                  className="font-roboto-mono text-lg font-bold text-white no-underline hover:underline"
-                  color="inherit"
+                  className="text-lg font-bold no-underline hover:underline"
                   href={crumb.href}
                   title={crumb.name}
                   sx={{ display: "block", maxWidth: 160 }}
