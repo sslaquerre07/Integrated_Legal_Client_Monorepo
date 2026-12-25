@@ -1,5 +1,6 @@
 // This file define what the colours are.
 export const company = {
+  lightest: "#DCE5E9",
   light: "#9EB4BD",
   main: "#394E5E",
   dark: "#2D3D4A",
