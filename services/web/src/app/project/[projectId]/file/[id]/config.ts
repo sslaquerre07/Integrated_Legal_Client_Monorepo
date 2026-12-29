@@ -1,4 +1,5 @@
 import type { ViewerConfig } from "@embedpdf/viewer-react";
+import { messages } from "$src/i18n/messages";
 
 export interface PDFViewerState {
   toggleComments: () => void;
@@ -39,7 +40,7 @@ export const config: ViewerConfig<PDFViewerState> = {
       commands: [
         {
           id: "app:toggle-comments",
-          label: "Comments",
+          label: messages.Comments.title,
           icon: "comment",
           active: ({ appState }) =>
             (appState as PDFViewerState).isCommentPageOpen,

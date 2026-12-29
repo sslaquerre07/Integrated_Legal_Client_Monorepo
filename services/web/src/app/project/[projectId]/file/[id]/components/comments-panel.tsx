@@ -15,7 +15,7 @@ export default function CommentsPanel({ nodeId }: CommentsPanelProps) {
   const pageNumber = useAppSelector(
     (state) => state.pdfViewerState.pageNumber,
   );
-  const { data: threads, isLoading, isFetching } =
+  const { data: threads, isLoading, isFetching, isError } =
     useGetPageCommentsQuery(
       { id: nodeId, page: pageNumber ?? 0 },
       { skip: pageNumber === null },
@@ -47,17 +47,17 @@ export default function CommentsPanel({ nodeId }: CommentsPanelProps) {
         {isLoading || isFetching ? (
           <CircularProgress size="1.5rem" sx={{ color: "#2dd4bf" }} />
         ) : threads?.length ? (
-          threads.map((thread, threadIndex) =>
-            thread.map((comment, commentIndex) => (
+          threads.map((thread) =>
+            thread.map((comment) => (
               <CommentItem
-                key={`${threadIndex}-${commentIndex}-${String(comment.createdAt)}`}
+                key={`${comment.id}`}
                 comment={comment}
               />
             )),
           )
         ) : (
           <Typography sx={{ color: "rgba(255,255,255,.65)" }}>
-            {messages.Comments.noComments}
+            {isError ? messages.Comments.commentRetrievalError : messages.Comments.noComments}
           </Typography>
         )}
       </Stack>
