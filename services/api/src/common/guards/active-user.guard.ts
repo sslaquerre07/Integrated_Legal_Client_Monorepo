@@ -1,6 +1,6 @@
 import { Injectable, CanActivate, ExecutionContext, UnauthorizedException, ForbiddenException } from "@nestjs/common";
 import { Reflector } from '@nestjs/core';
-import { UsersService } from "../../authentication/users.service";
+import { UsersService } from "../../users/users.service";
 import { ALLOW_INACTIVE_USER_KEY } from "../decorators/allow-inactive-user.decorator";
 
 const AUTHENTICATION_PUBLIC = Symbol.for('@nestjs/authentication:public');

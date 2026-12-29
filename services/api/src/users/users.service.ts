@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { User, UserWithPassword } from "../common/entities/user.entity";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { ILike, Repository } from "typeorm";
 
 @Injectable()
 export class UsersService {
@@ -29,6 +29,12 @@ export class UsersService {
 
   async findByEmail(email: string): Promise<User | null> {
     return await this.repository.findOneBy({ email });
+  }
+
+  async findByEmailPrefix(email: string): Promise<User[]> {
+    return await this.repository.find({
+      where: { email: ILike(`${email}%`) },
+    });
   }
 
   async findCredentials(email: string): Promise<UserWithPassword | null> {
