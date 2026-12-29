@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Project } from '../common/entities/project.entity';
@@ -51,11 +51,10 @@ export class ProjectPermissionsService {
   private async requireProjectAndUser(
     projectId: string,
     userId: string,
-  ): Promise<void> {
-    const project = await this.projectsRepository.findOneBy({ id: projectId });
-    if (!project) throw new NotFoundException('Project not found.');
-
-    const user = await this.usersRepository.findOneBy({ id: userId });
-    if (!user) throw new NotFoundException('User not found.');
+  ): Promise<[Project, User]> {
+    return Promise.all([
+      await this.projectsRepository.findOneByOrFail({ id: projectId }),
+      await this.usersRepository.findOneByOrFail({ id: userId })
+    ]);
   }
 }
