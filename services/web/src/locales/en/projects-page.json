@@ -25,7 +25,7 @@
     },
     "projectCard": {
       "renameAction": "Rename",
-      "deleteAction": "Dev Delete",
+      "deleteAction": "Delete",
       "deleteModal": {
         "title": "Delete '{projectName}' Project",
         "content": "Do you really want to delete this project? This process cannot be undone.",
