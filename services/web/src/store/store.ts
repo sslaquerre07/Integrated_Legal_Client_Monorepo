@@ -1,10 +1,12 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { baseApi } from "./baseApi";
+import pdfViewerStateReducer from "./pdfViewerState/pdfViewerStateSlice";
 
 export const makeStore = () =>
   configureStore({
     reducer: {
       [baseApi.reducerPath]: baseApi.reducer,
+      pdfViewerState: pdfViewerStateReducer,
     },
 
     middleware: (getDefaultMiddleware) => {

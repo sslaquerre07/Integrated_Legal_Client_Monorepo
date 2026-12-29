@@ -30,8 +30,8 @@ export class CommentsController {
   @Get("/perPage/:id")
   async getPageComments(
     @Param("id", new ParseUUIDPipe()) id: string,
-    @Query("version") version: string,
     @Query("page", ParseIntPipe) page: number,
+    @Query("version") version?: string,
   ) {
     const threadHeads = await this.commentsService.getThreadHeads(
       id,
