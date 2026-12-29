@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useDeleteProjectMutation, useRenameProjectMutation } from "$src/store/projectsApi/projectsApiSlice";
 import { messages } from "$src/i18n/messages";
+import { projectMockData } from "$src/test/fixtures/project-test-data";
 import { ProjectCard } from "./project-card";
-import { ProjectDto } from "@repo/types";
 
 jest.mock("$src/store/projectsApi/projectsApiSlice", () => {
   const actual = jest.requireActual("$src/store/projectsApi/projectsApiSlice");
@@ -16,20 +16,15 @@ jest.mock("$src/store/projectsApi/projectsApiSlice", () => {
 const mockUseDeleteProjectMutation = useDeleteProjectMutation as jest.Mock;
 const mockUseRenameProjectMutation = useRenameProjectMutation as jest.Mock;
 
-const project: ProjectDto = {
-  id: "project-1",
-  name: "Project 1",
-  isArchived: false,
-  createdAt: "2026-01-01T00:00:00Z",
-};
-
 describe("ProjectCard", () => {
   const deleteProject = jest.fn();
   const renameProject = jest.fn();
 
   beforeEach(() => {
     deleteProject.mockReset().mockResolvedValue({ data: undefined });
-    renameProject.mockReset().mockResolvedValue({ data: { id: project.id } });
+    renameProject.mockReset().mockResolvedValue({
+      data: { id: projectMockData.id },
+    });
     mockUseDeleteProjectMutation.mockReturnValue([deleteProject]);
     mockUseRenameProjectMutation.mockReturnValue([
       renameProject,
@@ -42,7 +37,7 @@ describe("ProjectCard", () => {
   }
 
   it("deletes the project after confirmation", async () => {
-    render(<ProjectCard project={project} />);
+    render(<ProjectCard project={projectMockData} />);
 
     openProjectMenu();
     fireEvent.click(
@@ -57,12 +52,12 @@ describe("ProjectCard", () => {
     );
 
     await waitFor(() => {
-      expect(deleteProject).toHaveBeenCalledWith(project.id);
+      expect(deleteProject).toHaveBeenCalledWith(projectMockData.id);
       expect(
         screen.queryByRole("heading", {
           name: messages.ProjectsPage.projectCard.deleteModal.title.replace(
             "{projectName}",
-            project.name,
+            projectMockData.name,
           ),
         }),
       ).not.toBeInTheDocument();
@@ -70,7 +65,7 @@ describe("ProjectCard", () => {
   });
 
   it("renames the project with the entered name", async () => {
-    render(<ProjectCard project={project} />);
+    render(<ProjectCard project={projectMockData} />);
 
     openProjectMenu();
     fireEvent.click(
@@ -91,7 +86,7 @@ describe("ProjectCard", () => {
 
     await waitFor(() => {
       expect(renameProject).toHaveBeenCalledWith({
-        id: project.id,
+        id: projectMockData.id,
         newName: "Renamed Project",
       });
       expect(
