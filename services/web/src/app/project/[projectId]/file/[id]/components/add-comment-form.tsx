@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { Stack, TextField } from "@mui/material";
 import { useCreateCommentMutation } from "$src/store/commentsApi/commentsApiSlice";
-import WrappedButton from "$src/app/components/wrapped-button";
+import WrappedButton from "$src/app/project/components/wrapped-button";
 import { messages } from "$src/i18n/messages";
+import { getErrorMessage } from "$src/utils/general-helper";
 
 const COMMENT_MAX_LENGTH = 250;
 
@@ -20,16 +21,22 @@ export default function AddCommentForm({
   const [content, setContent] = useState("");
   const [createComment, { isLoading }] = useCreateCommentMutation();
 
-  const addComment = async () => {
+  const addComment = () => {
     const trimmedContent = content.trim();
     if (!trimmedContent) return;
 
-    await createComment({
+    void createComment({
       nodeId,
       page: pageNumber,
       content: trimmedContent,
-    }).unwrap();
-    setContent("");
+    })
+      .unwrap()
+      .then(() => setContent(""))
+      .catch((error) => {
+        window.alert(
+          `${messages.Comments.addCommentError} ${getErrorMessage(error)}`,
+        );
+      });
   };
 
   return (

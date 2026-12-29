@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Comment } from "../common/entities/comment.entity";
 import { Repository } from "typeorm";
@@ -53,9 +53,12 @@ export class CommentsService {
   }
 
   async createComment(commentDto: CreateCommentDTO) {
+    if(commentDto.content.length > 250)
+      throw new BadRequestException("Comment length exceeds the 250 character limit");
     const nodeVersion =
       commentDto.nodeVersion ??
       (await this.versionsService.getCurrentNodeVersion(commentDto.nodeId));
+    
     const comment = this.repository.create({ ...commentDto, nodeVersion });
     if (commentDto.parentId) {
       comment.parent = await this.repository.findOneByOrFail({
@@ -67,9 +70,9 @@ export class CommentsService {
 
   async updateComment(id: string, content: string): Promise<CommentDTO | null> {
     const comment = await this.repository.findOneByOrFail({ id });
-    if (!comment) {
-      return null;
-    }
+    if (!comment || content.length > 250) 
+      throw new BadRequestException("Comment exceeds length or no longer exists");
+    
     comment.content = content;
     const updatedComment = await this.repository.save(comment);
     return updatedComment as CommentDTO;

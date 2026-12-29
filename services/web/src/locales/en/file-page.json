@@ -8,6 +8,7 @@
     "noComments": "No comments on this page.",
     "newCommentLabel": "New comment",
     "addComment": "Add comment",
+    "addCommentError": "Failed to add comment:",
     "deleteComment": "Delete comment",
     "unknownDate": "Unknown date"
   }
