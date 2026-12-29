@@ -1,6 +1,6 @@
 import { Alert, Stack } from "@mui/material";
 import { useForm, UseFormReturn, useFormState } from "react-hook-form";
-import { FormTextField } from "./form-text-field";
+import { FormTextField } from "../../components/form-text-field";
 import { useId } from "react";
 import { useRenameProjectMutation } from "$src/store/projectsApi/projectsApiSlice";
 import { messages } from "$src/i18n/messages";

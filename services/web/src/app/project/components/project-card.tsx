@@ -10,7 +10,7 @@ import {
 import { ProjectDto } from "@repo/types";
 import Link from "next/link";
 import { useState } from "react";
-import WrappedDialog from "./wrapped-dialog";
+import WrappedDialog from "../../components/wrapped-dialog";
 import { messages } from "$src/i18n/messages";
 import { RenameProjectForm, useRenameProjectForm } from "./rename-project-form";
 import { notify } from "$src/utils/notify";

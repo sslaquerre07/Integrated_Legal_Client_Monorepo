@@ -5,19 +5,14 @@ import { useGetAllProjectsQuery } from "$src/store/projectsApi/projectsApiSlice"
 import { useSignOutMutation } from "$src/store/authApi/authApiSlice";
 import { messages } from "$src/i18n/messages";
 import Loading from "$src/app/loading";
-import {
-  Button,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Button, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 import WrappedDialog from "$src/app/components/wrapped-dialog";
 import {
   CreateProjectForm,
   useCreateProjectForm,
 } from "./components/create-project-form";
-import { useDispatch } from "react-redux";
-import { ProjectCard } from "./components/project-card";
+import { ProjectCard } from "$src/app/project/components/project-card";
 import { notify } from "$src/utils/notify";
 
 export default function ProjectsPage() {
@@ -25,7 +20,6 @@ export default function ProjectsPage() {
   const { form, formId } = useCreateProjectForm();
 
   const [open, setOpen] = useState(false);
-  const dispatch = useDispatch();
 
   const router = useRouter();
   const [signOut, signOutState] = useSignOutMutation();
@@ -42,18 +36,21 @@ export default function ProjectsPage() {
 
   return (
     <Stack className="bg-company min-h-screen flex flex-col gap-7 p-8 text-white">
-      <Typography component="h1" variant="h4" color="inherit">
-        {messages.ProjectsPage.title}
-      </Typography>
-      <Button
-        variant="contained"
-        onClick={() => void handleSignOut()}
-        disabled={signOutState.isLoading}
-      >
-        {signOutState.isLoading
-          ? messages.DashboardPage.signingOut
-          : messages.DashboardPage.signOut}
-      </Button>
+      <Stack className="justify-between" direction="row">
+        <Typography component="h1" variant="h4" color="inherit">
+          {messages.ProjectsPage.title}
+        </Typography>
+        <Button
+          variant="contained"
+          onClick={() => void handleSignOut()}
+          disabled={signOutState.isLoading}
+        >
+          {signOutState.isLoading
+            ? messages.ProjectsPage.signingOut
+            : messages.ProjectsPage.signOut}
+        </Button>
+      </Stack>
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data.map((project) => (
           <ProjectCard key={project.id} project={project} />

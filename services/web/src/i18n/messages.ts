@@ -1,7 +1,5 @@
 import foldersPage from "$src/locales/en/folder-page.json";
 import fileViewPage from "$src/locales/en/file-page.json";
-import dashboardPage from "$src/locales/en/dashboard-page.json";
-import homePage from "$src/locales/en/home-page.json";
 import loginPage from "$src/locales/en/login-page.json";
 import verifyEmailPage from "$src/locales/en/verify-email-page.json";
 import projectsPage from "$src/locales/en/projects-page.json";
@@ -12,8 +10,6 @@ export const messages = {
   ...foldersPage,
   ...fileViewPage,
   ...components,
-  ...dashboardPage,
-  ...homePage,
   ...loginPage,
   ...verifyEmailPage,
   ...projectsPage,

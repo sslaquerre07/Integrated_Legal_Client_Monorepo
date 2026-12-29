@@ -1,6 +1,9 @@
 {
   "ProjectsPage": {
     "title": "Projects",
+    "signOut": "Sign out",
+    "signingOut": "Signing out...",
+
     "createProjectModal": {
       "title": "Create Project"
     },
