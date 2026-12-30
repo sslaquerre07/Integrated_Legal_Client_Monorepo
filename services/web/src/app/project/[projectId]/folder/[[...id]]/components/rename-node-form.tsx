@@ -37,10 +37,11 @@ export default function RenameNodeForm({
   });
 
   const onSubmit = form.handleSubmit(async ({ name }) => {
-    const result = await renameNode({ id: nodeId, name });
+    const trimmedName = name.trim();
+    const result = await renameNode({ id: nodeId, name: trimmedName });
     if (result.error) return;
 
-    form.reset({ name });
+    form.reset({ name: trimmedName });
     onDone();
   });
 

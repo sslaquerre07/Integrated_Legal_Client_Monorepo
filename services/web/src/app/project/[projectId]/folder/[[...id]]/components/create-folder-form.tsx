@@ -33,9 +33,10 @@ export function CreateFolderForm({
   const { isSubmitting } = useFormState({ control: form.control });
 
   const onSubmit = form.handleSubmit(async ({ folderName }) => {
+    const trimmedName = folderName.trim();
     const result = await createFolder({
       projectId,
-      name: folderName,
+      name: trimmedName,
       parentId: folderId,
     });
     if (result.error) return;

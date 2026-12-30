@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { makeStore } from "$src/store/store";
 import { NodeDto } from "@repo/types";
 import {
@@ -6,12 +6,8 @@ import {
   rootFolderMockData,
   folderStructureMockData,
 } from "$src/test/fixtures/node-test-data";
-import {
-  mockRouter,
-  mockUseParams,
-} from "$src/test/mocks/next-navigation";
+import { mockUseParams } from "$src/test/mocks/next-navigation";
 import NodeSection from "./node-section";
-import { Typography } from "@mui/material";
 import { renderWithProviders } from "$src/test/utils/render";
 import { messages } from "$src/i18n/messages";
 import { nodesApiSlice } from "$src/store/nodesApi/nodesApiSlice";
@@ -21,23 +17,7 @@ jest.mock(
   "./node-card",
   () =>
     function NodeCardMock({ node }: { node: NodeDto }) {
-      return <Typography data-testid="node-card">{node.name}</Typography>;
-    },
-);
-
-jest.mock(
-  "./create-folder-form",
-  () =>
-    function CreateFolderFormMock() {
-      return <button type="button">Create Folder</button>;
-    },
-);
-
-jest.mock(
-  "./create-file-form",
-  () =>
-    function CreateFileFormMock() {
-      return <button type="button">Create File</button>;
+      return <div data-testid="node-card">{node.name}</div>;
     },
 );
 
@@ -54,10 +34,14 @@ async function renderSection(
       folderStructureMockData,
     ),
   );
-  return renderWithProviders(
+  const rendered = renderWithProviders(
     <NodeSection isFolderNodeSection={isFolderNodeSection} nodes={nodes} />,
     { store },
   );
+  await act(async () => {
+    await Promise.resolve();
+  });
+  return rendered;
 }
 
 describe("NodeSection", () => {
@@ -70,27 +54,25 @@ describe("NodeSection", () => {
     );
 
     expect(screen.getAllByTestId("node-card")).toHaveLength(2);
-
     rerender(<NodeSection nodes={[rootFileMockData]} />);
-
     expect(screen.getAllByTestId("node-card")).toHaveLength(1);
   });
 
-  it("shows the home breadcrumb and navigates back when the back button is pressed", async () => {
+  it("shows the home breadcrumb and dashboard link", async () => {
     mockUseParams.mockReturnValue({
       projectId: "project-1",
       id: [rootFolderMockData.id],
     });
 
     await renderSection([], true, rootFolderMockData.id);
-    const backButtonLabel = messages.Components.backButton;
-
     expect(
       screen.getByText(messages.FoldersPage.breadcrumbs.home),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: backButtonLabel }));
-
-    expect(mockRouter.push).toHaveBeenCalledWith("/project");
+    expect(
+      screen.getByRole("link", {
+        name: messages.FoldersPage.backToDashboardButtonContent,
+      }),
+    ).toHaveAttribute("href", "/project");
   });
 });

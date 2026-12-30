@@ -45,14 +45,6 @@ jest.mock(
     },
 );
 
-jest.mock(
-  "$src/app/project/components/horizontal-divider",
-  () =>
-    function HorizontalDividerMock() {
-      return <hr data-testid="section-divider" />;
-    },
-);
-
 const mockUseGetFolderStructureQuery = useGetFolderStructureQuery as jest.Mock;
 
 async function renderPage({
@@ -124,6 +116,6 @@ describe("FoldersPage", () => {
     expect(screen.getByTestId("file-section")).not.toHaveTextContent(
       rootFolderMockData.name,
     );
-    expect(screen.getByTestId("section-divider")).toBeInTheDocument();
+    expect(screen.getByRole("separator")).toBeInTheDocument();
   });
 });

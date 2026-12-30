@@ -29,14 +29,17 @@ describe("NodeCard", () => {
   const renameNodeMutation = jest.fn();
 
   beforeEach(() => {
-    deleteNodeMutation.mockReset();
+    deleteNodeMutation.mockReset().mockResolvedValue({ data: undefined });
     renameNodeMutation.mockReset();
     renameNodeMutation.mockResolvedValue({
       data: { id: rootFileMockData.id },
     });
     // RTK Query hooks return the trigger function as the first tuple item.
     (useDeleteNodeMutation as jest.Mock).mockReturnValue([deleteNodeMutation]);
-    (useRenameNodeMutation as jest.Mock).mockReturnValue([renameNodeMutation]);
+    (useRenameNodeMutation as jest.Mock).mockReturnValue([
+      renameNodeMutation,
+      { isError: false },
+    ]);
   });
 
   const renderNodeCard = (node: NodeDto) => {
@@ -51,6 +54,17 @@ describe("NodeCard", () => {
         determineNavigationPath={determineNavigationPath}
       />,
       { store },
+    );
+  };
+
+  const openNodeMenu = (node: NodeDto) => {
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.FoldersPage.nodeCard.menuButton.replace(
+          "{nodeName}",
+          node.name,
+        ),
+      }),
     );
   };
 
@@ -73,30 +87,44 @@ describe("NodeCard", () => {
     expect(screen.queryByTestId("FolderIcon")).not.toBeInTheDocument();
   });
 
-  it("deletes the node when the delete button is clicked", () => {
+  it("deletes the node after confirmation from the actions menu", async () => {
     renderNodeCard(rootFileMockData);
 
+    openNodeMenu(rootFileMockData);
     fireEvent.click(
-      screen.getByRole("button", { name: messages.FoldersPage.nodeCard.delete }),
+      screen.getByRole("menuitem", {
+        name: messages.FoldersPage.nodeCard.delete,
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.FoldersPage.nodeCard.deleteModal.deleteButton,
+      }),
     );
 
-    expect(deleteNodeMutation).toHaveBeenCalledWith(rootFileMockData.id);
+    await waitFor(() => {
+      expect(deleteNodeMutation).toHaveBeenCalledWith(rootFileMockData.id);
+    });
   });
 
   it("renames the node", async () => {
     renderNodeCard(rootFileMockData);
 
+    openNodeMenu(rootFileMockData);
     fireEvent.click(
-      screen.getByRole("button", { name: messages.FoldersPage.nodeCard.rename }),
+      screen.getByRole("menuitem", {
+        name: messages.FoldersPage.nodeCard.rename,
+      }),
     );
     fireEvent.change(screen.getByRole("textbox"), {
       target: { value: "  Renamed File  " },
     });
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: messages.FoldersPage.renameNodeModal.form.submitButtonContent,
-      }),
-    );
+    const submitButton = screen.getByRole("button", {
+      name: messages.FoldersPage.renameNodeModal.form.submitButtonContent,
+    });
+    fireEvent.blur(screen.getByRole("textbox"));
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(renameNodeMutation).toHaveBeenCalledWith({
