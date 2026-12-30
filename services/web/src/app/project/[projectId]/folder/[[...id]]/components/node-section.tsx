@@ -67,7 +67,7 @@ export default function NodeSection({
             <WrappedBreadcrumbs crumbs={crumbs} />
           </Stack>
           <WrappedButton
-            content={messages.DashboardPage.managePermissionsButton.content}
+            content={messages.ProjectsPage.managePermissionsButton.content}
             onClick={() =>
               router.push(
                 `/project/${encodeURIComponent(projectId)}/permissions`,

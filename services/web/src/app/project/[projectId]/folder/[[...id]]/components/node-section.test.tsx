@@ -100,7 +100,7 @@ describe("NodeSection", () => {
 
     expect(
       screen.getByRole("button", {
-        name: messages.DashboardPage.managePermissionsButton.content,
+        name: messages.ProjectsPage.managePermissionsButton.content,
       }),
     ).toBeInTheDocument();
   });
