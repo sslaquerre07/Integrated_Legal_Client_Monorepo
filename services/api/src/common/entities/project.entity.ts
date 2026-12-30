@@ -6,6 +6,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { ItemNode } from './node.entity';
+import { UserPermission } from './user-permissions.entity';
 
 @Entity('projects')
 export class Project {
@@ -27,4 +28,7 @@ export class Project {
 
   @OneToMany(() => ItemNode, (node) => node.project)
   nodes!: ItemNode[];
+
+  @OneToMany(() => UserPermission, (permission) => permission.project)
+  userPermissions!: UserPermission[]
 }
