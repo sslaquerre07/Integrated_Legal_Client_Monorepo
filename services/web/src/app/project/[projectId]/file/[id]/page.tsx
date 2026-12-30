@@ -74,43 +74,41 @@ export default function FileViewPage() {
       : messages.FileViewPage.loadingStatus;
 
   return (
-    <Stack className="bg-company h-screen text-white">
-      <Stack direction="row" className="flex-1 min-h-0">
-        <Stack className="flex-1 min-h-0">
-          {fileUrl && !isError ? (
-            <PDFViewer
-              src={fileUrl}
-              {...config}
-              appState={{
-                toggleComments,
-                isCommentPageOpen,
-                toggleVersionHistory,
-                isVersionHistoryOpen,
-              }}
-              onReady={subscribeToPageChanges}
-              theme={theme}
-              style={{ height: "100%", width: "100%" }}
-            >
-              <ToolbarItem id="back">
-                <BackButton />
-              </ToolbarItem>
-            </PDFViewer>
-          ) : (
-            <Stack className="flex-row items-center p-1 gap-5">
+    <Stack direction="row" className="bg-company h-screen text-white">
+      <Stack className="flex-1 min-h-0">
+        {fileUrl && !isError ? (
+          <PDFViewer
+            src={fileUrl}
+            {...config}
+            appState={{
+              toggleComments,
+              isCommentPageOpen,
+              toggleVersionHistory,
+              isVersionHistoryOpen,
+            }}
+            onReady={subscribeToPageChanges}
+            theme={theme}
+            style={{ height: "100%", width: "100%" }}
+          >
+            <ToolbarItem id="back">
               <BackButton />
-              <Typography className="font-bold font-roboto-mono text-xl">{getStatusText()}</Typography>
-            </Stack>
-          )}
-        </Stack>
-        {isCommentPageOpen && <CommentsPanel nodeId={id} />}
-        {isVersionHistoryOpen && (
-          <VersionHistoryPanel
-            nodeId={id}
-            selectedVersionId={selectedVersionId}
-            onSelectVersion={setSelectedVersionId}
-          />
+            </ToolbarItem>
+          </PDFViewer>
+        ) : (
+          <Stack className="flex-row items-center p-1 gap-5">
+            <BackButton />
+            <Typography className="font-bold font-roboto-mono text-xl">{getStatusText()}</Typography>
+          </Stack>
         )}
       </Stack>
+      {isCommentPageOpen && <CommentsPanel nodeId={id} />}
+      {isVersionHistoryOpen && (
+        <VersionHistoryPanel
+          nodeId={id}
+          selectedVersionId={selectedVersionId}
+          onSelectVersion={setSelectedVersionId}
+        />
+      )}
     </Stack>
   );
 }
