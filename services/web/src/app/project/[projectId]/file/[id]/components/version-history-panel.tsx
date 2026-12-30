@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   CircularProgress,
   IconButton,
@@ -17,15 +16,16 @@ import VersionHistoryItem from "./version-history-item";
 
 interface VersionHistoryPanelProps {
   nodeId: string;
+  selectedVersionId?: string;
+  onSelectVersion: (versionId: string) => void;
 }
 
 export default function VersionHistoryPanel({
   nodeId,
+  selectedVersionId,
+  onSelectVersion,
 }: VersionHistoryPanelProps) {
   const dispatch = useAppDispatch();
-  const [selectedVersionId, setSelectedVersionId] = useState<string | null>(
-    null,
-  );
   const {
     data: versions,
     isLoading,
@@ -35,6 +35,10 @@ export default function VersionHistoryPanel({
 
   const activeVersionId =
     selectedVersionId ?? versions?.find((version) => version.isCurrent)?.id;
+
+  const handleSelect = (versionId: string) => {
+    if (versionId !== activeVersionId) onSelectVersion(versionId);
+  };
 
   const getStatusText = () =>
     isError
@@ -77,7 +81,7 @@ export default function VersionHistoryPanel({
                 key={version.id}
                 version={version}
                 isSelected={version.id === activeVersionId}
-                onSelect={setSelectedVersionId}
+                onSelect={handleSelect}
               />
             ))}
           </Stack>

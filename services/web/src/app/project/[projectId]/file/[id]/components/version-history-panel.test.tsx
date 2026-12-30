@@ -19,7 +19,7 @@ describe("VersionHistoryPanel", () => {
   it("lists every version and labels the current one", () => {
     mockUseGetFileVersionsQuery.mockReturnValue({ data: [current, older] });
 
-    renderWithProviders(<VersionHistoryPanel nodeId="node-1" />);
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />);
 
     expect(mockUseGetFileVersionsQuery).toHaveBeenCalledWith("node-1");
     expect(
@@ -35,19 +35,19 @@ describe("VersionHistoryPanel", () => {
     );
   });
 
-  it("starts on the current version and selects an older one when clicked", () => {
+  it("starts on the current version", () => {
     mockUseGetFileVersionsQuery.mockReturnValue({ data: [current, older] });
 
-    renderWithProviders(<VersionHistoryPanel nodeId="node-1" />);
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />);
 
-    const currentCard = screen.getByRole("button", { name: /2023/ });
-    const olderCard = screen.getByRole("button", { name: /1998/ });
-    expect(currentCard).toHaveAttribute("aria-pressed", "true");
-    expect(olderCard).toHaveAttribute("aria-pressed", "false");
-
-    fireEvent.click(olderCard);
-    expect(olderCard).toHaveAttribute("aria-pressed", "true");
-    expect(currentCard).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: /2023/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: /1998/ })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   });
 
   it("closes when collapsed", () => {
@@ -55,7 +55,7 @@ describe("VersionHistoryPanel", () => {
     const store = makeStore();
     store.dispatch(setVersionHistoryOpen(true));
 
-    renderWithProviders(<VersionHistoryPanel nodeId="node-1" />, { store });
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />, { store });
     fireEvent.click(
       screen.getByRole("button", { name: messages.VersionHistory.collapse }),
     );
@@ -68,7 +68,7 @@ describe("VersionHistoryPanel", () => {
   it("shows a loading state", () => {
     mockUseGetFileVersionsQuery.mockReturnValue({ isLoading: true });
 
-    renderWithProviders(<VersionHistoryPanel nodeId="node-1" />);
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />);
 
     expect(screen.getByRole("progressbar")).toBeInTheDocument();
   });
@@ -79,7 +79,7 @@ describe("VersionHistoryPanel", () => {
       error: { status: 404, data: { message: "file not found" } },
     });
 
-    renderWithProviders(<VersionHistoryPanel nodeId="node-1" />);
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />);
 
     expect(
       screen.getByText(`${messages.VersionHistory.loadError} file not found`),
@@ -89,7 +89,7 @@ describe("VersionHistoryPanel", () => {
   it("says so when there are no versions", () => {
     mockUseGetFileVersionsQuery.mockReturnValue({ data: [] });
 
-    renderWithProviders(<VersionHistoryPanel nodeId="node-1" />);
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />);
 
     expect(
       screen.getByText(messages.VersionHistory.noVersions),

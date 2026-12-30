@@ -18,9 +18,11 @@ jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
 // Its toolbar button is stood in for by one that runs the configured command.
 jest.mock("@embedpdf/viewer-react", () => ({
   PDFViewer: ({
+    src,
     appState,
     plugins,
   }: {
+    src: string;
     appState: PDFViewerState;
     plugins: {
       commands: {
@@ -37,19 +39,80 @@ jest.mock("@embedpdf/viewer-react", () => ({
       ({ id }) => id === "app:toggle-version-history",
     )!;
     return (
-      <button
-        type="button"
-        aria-pressed={command.active({ appState })}
-        onClick={() => command.run({ appState })}
-      >
-        {command.label}
-      </button>
+      <div data-testid="pdf-viewer" data-src={src}>
+        <button
+          type="button"
+          aria-pressed={command.active({ appState })}
+          onClick={() => command.run({ appState })}
+        >
+          {command.label}
+        </button>
+      </div>
     );
   },
   ToolbarItem: () => null,
 }));
 
+const versions = [
+  { id: "2", createdAt: "2023-08-23T00:45:00", isCurrent: true },
+  { id: "1", createdAt: "1998-08-23T00:45:00", isCurrent: false },
+];
+
+async function openVersionHistory() {
+  mockUseParams.mockReturnValue({ projectId: "project-1", id: "file-123" });
+  (useGetFileVersionsQuery as jest.Mock).mockReturnValue({ data: versions });
+  await act(async () => {
+    renderWithProviders(<FileViewPage />);
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: messages.VersionHistory.title }),
+  );
+}
+
 describe("FileViewPage version history", () => {
+  it("displays the file of the version the user selects", async () => {
+    (useGetFileContentQuery as jest.Mock).mockImplementation(({ version }) => ({
+      data: `blob:${version ?? "current"}`,
+    }));
+    await openVersionHistory();
+    expect(screen.getByTestId("pdf-viewer")).toHaveAttribute(
+      "data-src",
+      "blob:current",
+    );
+
+    const olderVersion = screen.getByRole("button", { name: /1998/ });
+    fireEvent.click(olderVersion);
+
+    expect(screen.getByTestId("pdf-viewer")).toHaveAttribute(
+      "data-src",
+      "blob:1",
+    );
+    expect(olderVersion).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /2023/ })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("shows an error and lets the user go back when a version fails to load", async () => {
+    // Like the real query, keeps the last file that loaded as its data
+    (useGetFileContentQuery as jest.Mock).mockImplementation(({ version }) => ({
+      data: "blob:current",
+      isError: version === "1",
+      error: { status: 404, data: { message: "version not found" } },
+    }));
+    await openVersionHistory();
+
+    fireEvent.click(screen.getByRole("button", { name: /1998/ }));
+    expect(
+      screen.getByText(`${messages.FileViewPage.errorPrefix} version not found`),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("pdf-viewer")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /2023/ }));
+    expect(screen.getByTestId("pdf-viewer")).toBeInTheDocument();
+  });
+
   it("opens from the toolbar, collapses from the panel and reopens", async () => {
     mockUseParams.mockReturnValue({ projectId: "project-1", id: "file-123" });
     (useGetFileContentQuery as jest.Mock).mockReturnValue({ data: "blob:x" });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Stack, Typography } from "@mui/material";
 import BackButton from "$src/app/project/components/back-button";
 import { useGetFileContentQuery } from "$src/store/nodesApi/nodesApiSlice";
@@ -47,9 +47,11 @@ export default function FileViewPage() {
   }, []);
 
   const { projectId, id } = useParams<FileViewProps>();
+  const [selectedVersionId, setSelectedVersionId] = useState<string>();
   const { data: fileUrl, isError, error } = useGetFileContentQuery({
     id: id,
     projectId: projectId,
+    version: selectedVersionId,
   });
 
   const getStatusText = () =>
@@ -59,9 +61,9 @@ export default function FileViewPage() {
 
   return (
     <Stack className="bg-company h-screen text-white">
-      {fileUrl ? (
-        <Stack direction="row" className="flex-1 min-h-0">
-          <Stack className="flex-1 min-h-0">
+      <Stack direction="row" className="flex-1 min-h-0">
+        <Stack className="flex-1 min-h-0">
+          {fileUrl && !isError ? (
             <PDFViewer
               src={fileUrl}
               {...config}
@@ -80,16 +82,22 @@ export default function FileViewPage() {
                 <BackButton />
               </ToolbarItem>
             </PDFViewer>
-          </Stack>
-          {isCommentPageOpen && <CommentsPanel nodeId={id} />}
-          {isVersionHistoryOpen && <VersionHistoryPanel nodeId={id} />}
+          ) : (
+            <Stack className="flex-row items-center p-1 gap-5">
+              <BackButton />
+              <Typography className="font-bold font-roboto-mono text-xl">{getStatusText()}</Typography>
+            </Stack>
+          )}
         </Stack>
-      ) : (
-        <Stack className="flex-row items-center p-1 gap-5">
-          <BackButton />
-          <Typography className="font-bold font-roboto-mono text-xl">{getStatusText()}</Typography>
-        </Stack>
-      )}
+        {isCommentPageOpen && <CommentsPanel nodeId={id} />}
+        {isVersionHistoryOpen && (
+          <VersionHistoryPanel
+            nodeId={id}
+            selectedVersionId={selectedVersionId}
+            onSelectVersion={setSelectedVersionId}
+          />
+        )}
+      </Stack>
     </Stack>
   );
 }
