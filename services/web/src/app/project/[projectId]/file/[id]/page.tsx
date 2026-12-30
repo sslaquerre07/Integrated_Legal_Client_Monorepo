@@ -14,10 +14,14 @@ import { config } from "$src/app/project/[projectId]/file/[id]/config";
 import { theme } from "$src/app/project/[projectId]/file/[id]/theme";
 import { useAppDispatch, useAppSelector } from "$src/store/hooks";
 import {
+  setCommentPageOpen,
   setPageNumber,
   toggleCommentPageOpen,
 } from "$src/store/pdfViewerState/pdfViewerStateSlice";
-import { toggleVersionHistoryOpen } from "$src/store/versionHistoryState/versionHistoryStateSlice";
+import {
+  setVersionHistoryOpen,
+  toggleVersionHistoryOpen,
+} from "$src/store/versionHistoryState/versionHistoryStateSlice";
 import CommentsPanel from "./components/comments-panel";
 import VersionHistoryPanel from "./components/version-history-panel";
 
@@ -54,6 +58,16 @@ export default function FileViewPage() {
     version: selectedVersionId,
   });
 
+  // The sidebars are mutually exclusive
+  const toggleComments = () => {
+    dispatch(setVersionHistoryOpen(false));
+    dispatch(toggleCommentPageOpen());
+  };
+  const toggleVersionHistory = () => {
+    dispatch(setCommentPageOpen(false));
+    dispatch(toggleVersionHistoryOpen());
+  };
+
   const getStatusText = () =>
     isError
       ? `${messages.FileViewPage.errorPrefix} ${getErrorMessage(error)}`
@@ -68,10 +82,9 @@ export default function FileViewPage() {
               src={fileUrl}
               {...config}
               appState={{
-                toggleComments: () => dispatch(toggleCommentPageOpen()),
+                toggleComments,
                 isCommentPageOpen,
-                toggleVersionHistory: () =>
-                  dispatch(toggleVersionHistoryOpen()),
+                toggleVersionHistory,
                 isVersionHistoryOpen,
               }}
               onReady={subscribeToPageChanges}

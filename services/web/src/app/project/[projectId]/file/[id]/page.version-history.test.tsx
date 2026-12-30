@@ -15,7 +15,7 @@ jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
 }));
 
 // The real viewer loads a WebAssembly PDF engine, which jsdom can't run.
-// Its toolbar button is stood in for by one that runs the configured command.
+// Its toolbar buttons are stood in for by ones that run the configured commands.
 jest.mock("@embedpdf/viewer-react", () => ({
   PDFViewer: ({
     src,
@@ -34,22 +34,20 @@ jest.mock("@embedpdf/viewer-react", () => ({
         }[];
       };
     };
-  }) => {
-    const command = plugins.commands.commands.find(
-      ({ id }) => id === "app:toggle-version-history",
-    )!;
-    return (
-      <div data-testid="pdf-viewer" data-src={src}>
+  }) => (
+    <div data-testid="pdf-viewer" data-src={src}>
+      {plugins.commands.commands.map(({ id, label, active, run }) => (
         <button
+          key={id}
           type="button"
-          aria-pressed={command.active({ appState })}
-          onClick={() => command.run({ appState })}
+          aria-pressed={active({ appState })}
+          onClick={() => run({ appState })}
         >
-          {command.label}
+          {label}
         </button>
-      </div>
-    );
-  },
+      ))}
+    </div>
+  ),
   ToolbarItem: () => null,
 }));
 
@@ -111,6 +109,28 @@ describe("FileViewPage version history", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /2023/ }));
     expect(screen.getByTestId("pdf-viewer")).toBeInTheDocument();
+  });
+
+  it("only keeps one of the comments and version history sidebars open", async () => {
+    (useGetFileContentQuery as jest.Mock).mockReturnValue({ data: "blob:x" });
+    await openVersionHistory();
+    const historyHeading = { name: messages.VersionHistory.title };
+    const commentsTitle = `${messages.Comments.title} (0)`;
+    expect(screen.getByRole("heading", historyHeading)).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: messages.Comments.title }),
+    );
+    expect(screen.getByText(commentsTitle)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", historyHeading),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: messages.VersionHistory.title }),
+    );
+    expect(screen.getByRole("heading", historyHeading)).toBeInTheDocument();
+    expect(screen.queryByText(commentsTitle)).not.toBeInTheDocument();
   });
 
   it("opens from the toolbar, collapses from the panel and reopens", async () => {
