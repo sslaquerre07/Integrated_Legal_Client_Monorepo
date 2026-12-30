@@ -39,15 +39,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
   return (
     <>
-      <Card
-        sx={{
-          "@media (hover: hover)": {
-            "&:not(:hover, :has(:focus-visible)) .MuiCardHeader-action": {
-              opacity: anchorEl ? 1 : 0,
-            },
-          },
-        }}
-      >
+      <Card>
         <CardActionArea
           disableRipple
           component={Link}
