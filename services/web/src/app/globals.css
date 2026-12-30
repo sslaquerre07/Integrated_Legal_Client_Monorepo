@@ -6,7 +6,7 @@
   --foreground: #171717;
   --company-color: #394e5e;
   --light-company-color: #9eb4bd;
-  --side-panel: #1e293b;
+  --darkest-company-color: #1e293b;
   --deep-red: #e3292c;
   --highlighted: #2dd4bf;
   --pending-yellow: #ffdd63;
@@ -18,7 +18,7 @@
   --color-foreground: var(--foreground);
   --color-company: var(--company-color);
   --color-light-company: var(--light-company-color);
-  --color-side-panel: var(--side-panel);
+  --color-darkest-company: var(--darkest-company-color);
   --color-deep-red: var(--deep-red);
   --color-highlighted: var(--highlighted);
   --color-pending-yellow: var(--pending-yellow);

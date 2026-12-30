@@ -5,9 +5,9 @@ import {
   CircularProgress,
   IconButton,
   Stack,
-  SvgIcon,
   Typography,
 } from "@mui/material";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { messages } from "$src/i18n/messages";
 import { useAppDispatch } from "$src/store/hooks";
 import { useGetFileVersionsQuery } from "$src/store/nodesApi/nodesApiSlice";
@@ -33,9 +33,9 @@ export default function VersionHistoryPanel({
     error,
   } = useGetFileVersionsQuery(nodeId);
 
-  // Temporary: only the current version is listed for now
+  // TODO: update this when more of the versioning is implemented (multiple versions)
   const currentVersion = versions?.find((version) => version.isCurrent);
-  // The file opens on its current version, so that one starts out selected
+
   const activeVersionId = selectedVersionId ?? currentVersion?.id;
 
   const getStatusText = () =>
@@ -47,7 +47,7 @@ export default function VersionHistoryPanel({
     <Stack
       component="aside"
       aria-label={messages.VersionHistory.title}
-      className="h-full shrink-0 overflow-hidden border-x border-company bg-side-panel"
+      className="h-full shrink-0 overflow-hidden border-x border-company bg-darkest-company"
       sx={{ width: "35%", minWidth: "18rem", maxWidth: "505px" }}
     >
       <Stack
@@ -56,15 +56,10 @@ export default function VersionHistoryPanel({
       >
         <IconButton
           aria-label={messages.VersionHistory.collapse}
-          className="h-6 w-6 rounded-[7px] p-0 text-[#d9d9d9]"
+          className="h-6 w-6 rounded-[7px] p-0 text-white"
           onClick={() => dispatch(setVersionHistoryOpen(false))}
         >
-          <SvgIcon
-            sx={{ fill: "none", stroke: "currentColor", strokeWidth: 2 }}
-          >
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <path d="M15 3v18" />
-          </SvgIcon>
+          <ChevronRightIcon />
         </IconButton>
         <Typography
           component="h2"
