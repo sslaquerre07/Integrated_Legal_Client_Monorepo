@@ -9,5 +9,15 @@
   "FileViewPage": {
     "errorPrefix": "An Error occurred:",
     "loadingStatus": "Loading file..."
+  },
+  "Comments": {
+    "title": "Comments",
+    "noComments": "No comments on this page.",
+    "commentRetrievalError": "Could not retrieve the comments for this page",
+    "newCommentLabel": "New comment",
+    "addComment": "Add comment",
+    "addCommentError": "Failed to add comment:",
+    "deleteComment": "Delete comment",
+    "unknownDate": "Unknown date"
   }
 }

@@ -12,7 +12,9 @@ import { getDatabaseConfig } from './database.config';
 import { ProjectModule } from './projects/project.module';
 import { StorageModule } from './storage/storage.module';
 import { User } from './common/entities/user.entity';
+import { UserPermission } from './common/entities/user-permissions.entity';
 import { AuthModule } from './authentication/auth.module';
+import { ProjectPermissionsModule } from './project-permissions/project-permissions.module';
 import { AuthenticationGuard, AuthenticationModule } from '@nestjs/authentication';
 import { FileTemplateEngine, LogMailTransport, MailModule } from '@nestjs/mail';
 import { join } from 'node:path';
@@ -27,7 +29,7 @@ import { ActiveUserGuard } from './common/guards/active-user.guard';
       useFactory: async (configService: ConfigService) => {
         return {
           ...getDatabaseConfig((name) => configService.get<string>(name)),
-          entities: [ItemNode, Project, Version, Comment, User],
+          entities: [ItemNode, Project, Version, Comment, User, UserPermission],
         };
       },
     }),
@@ -58,6 +60,7 @@ import { ActiveUserGuard } from './common/guards/active-user.guard';
     NodesModule,
     CommentsModule,
     ProjectModule,
+    ProjectPermissionsModule,
     StorageModule,
     AuthModule
   ],

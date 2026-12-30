@@ -2,6 +2,8 @@ import type { ViewerConfig } from "@embedpdf/viewer-react";
 import { messages } from "$src/i18n/messages";
 
 export interface PDFViewerState {
+  toggleComments: () => void;
+  isCommentPageOpen: boolean;
   toggleVersionHistory: () => void;
   isVersionHistoryOpen: boolean;
 }
@@ -9,6 +11,8 @@ export interface PDFViewerState {
 export const config: ViewerConfig<PDFViewerState> = {
   readOnly: false, // need to this be false - or commenting would be disabled
   appState: {
+    toggleComments: () => undefined,
+    isCommentPageOpen: false,
     toggleVersionHistory: () => undefined,
     isVersionHistoryOpen: false,
   },
@@ -20,11 +24,22 @@ export const config: ViewerConfig<PDFViewerState> = {
 
   layout: (layout) =>
     layout
-      .add({ custom: "back" }, { to: "main", before: "menu:document" })
+      .add(
+        { custom: "back", importance: 5 },
+        { to: "main", before: "menu:document" },
+      )
+      .add(
+        {
+          command: "app:toggle-comments",
+          importance: 5,
+        },
+        { to: "main", section: "end" },
+      )
       .add(
         { command: "app:toggle-version-history", importance: 5 },
         { to: "main", section: "end" },
-      ),
+      )
+      .remove("menu:view", { from: "main" }),
 
   plugins: {
     stage: {
@@ -32,10 +47,19 @@ export const config: ViewerConfig<PDFViewerState> = {
     },
     commands: {
       disabledCommands: [
-        "view:rotate-clockwise",
-        "view:rotate-counterclockwise",
+        'view:rotate-clockwise',
+        'view:rotate-counterclockwise',
       ],
       commands: [
+        {
+          id: "app:toggle-comments",
+          label: messages.Comments.title,
+          icon: "comment",
+          active: ({ appState }) =>
+            (appState as PDFViewerState).isCommentPageOpen,
+          run: ({ appState }) =>
+            (appState as PDFViewerState).toggleComments(),
+        },
         {
           id: "app:toggle-version-history",
           label: messages.VersionHistory.title,

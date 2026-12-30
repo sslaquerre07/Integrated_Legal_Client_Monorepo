@@ -1,14 +1,16 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Comment } from "../common/entities/comment.entity";
 import { Repository } from "typeorm";
 import type { CommentDTO, CreateCommentDTO } from "@repo/types";
+import { VersionsService } from "../nodes/versions.service";
 
 @Injectable()
 export class CommentsService {
   constructor(
     @InjectRepository(Comment)
     private readonly repository: Repository<Comment>,
+    @Inject(VersionsService) private readonly versionsService: VersionsService,
   ) {}
   
   async buildThread(comment: Comment): Promise<CommentDTO[]> {
@@ -31,13 +33,16 @@ export class CommentsService {
   
   async getThreadHeads(
     nodeId: string,
-    nodeVersion: string,
+    nodeVersion?: string,
     page?: number,
   ): Promise<Comment[]> {
+    const versionToQuery = nodeVersion ?? await this.versionsService.getCurrentNodeVersion(nodeId);
     const query = this.repository
       .createQueryBuilder("comment")
       .where("comment.node_id = :nodeId", { nodeId })
-      .andWhere("comment.node_version = :nodeVersion", { nodeVersion })
+      .andWhere("comment.node_version = :nodeVersion", {
+        nodeVersion: versionToQuery,
+      })
       .andWhere("comment.parent_id IS NULL");
 
     if (page !== undefined) {
@@ -48,7 +53,13 @@ export class CommentsService {
   }
 
   async createComment(commentDto: CreateCommentDTO) {
-    const comment = this.repository.create(commentDto);
+    if(commentDto.content.length > 250)
+      throw new BadRequestException("Comment length exceeds the 250 character limit");
+    const nodeVersion =
+      commentDto.nodeVersion ??
+      (await this.versionsService.getCurrentNodeVersion(commentDto.nodeId));
+    
+    const comment = this.repository.create({ ...commentDto, nodeVersion });
     if (commentDto.parentId) {
       comment.parent = await this.repository.findOneByOrFail({
         id: commentDto.parentId,
@@ -59,9 +70,9 @@ export class CommentsService {
 
   async updateComment(id: string, content: string): Promise<CommentDTO | null> {
     const comment = await this.repository.findOneByOrFail({ id });
-    if (!comment) {
-      return null;
-    }
+    if (!comment || content.length > 250) 
+      throw new BadRequestException("Comment exceeds length or no longer exists");
+    
     comment.content = content;
     const updatedComment = await this.repository.save(comment);
     return updatedComment as CommentDTO;
