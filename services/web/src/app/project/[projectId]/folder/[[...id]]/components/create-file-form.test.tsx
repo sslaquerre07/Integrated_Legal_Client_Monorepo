@@ -1,11 +1,10 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useCreateFileMutation } from "$src/store/nodesApi/nodesApiSlice";
 import CreateFileForm, { useCreateFileForm } from "./create-file-form";
-import { makeStore } from "$src/store/store";
-import { renderWithProviders } from "$src/test/utils/render";
+import { renderFormDialog } from "$src/test/utils/render-form-dialog";
+import { projectMockData } from "$src/test/fixtures/project-test-data";
 import { messages } from "$src/i18n/messages";
 import { mockUseParams } from "$src/test/mocks/next-navigation";
-import WrappedDialog from "$src/app/components/wrapped-dialog";
 
 jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
   useCreateFileMutation: jest.fn(),
@@ -13,41 +12,23 @@ jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
 
 const mockUseCreateFileMutation = useCreateFileMutation as jest.Mock;
 
-function CreateFileFormHarness() {
-  const { form, formId } = useCreateFileForm();
-
-  return (
-    <WrappedDialog
-      open
-      onClose={() => {}}
-      title={messages.FoldersPage.createFileModal.title}
-      content={
-        <CreateFileForm
-          form={form}
-          formId={formId}
-          onDone={() => {}}
-        />
-      }
-      formControl={form.control}
-      formId={formId}
-    />
-  );
-}
-
 function renderForm(folderId: string | null = null) {
   mockUseParams.mockReturnValue({
-    projectId: "project-1",
+    projectId: projectMockData.id,
     ...(folderId ? { id: [folderId] } : {}),
   });
-  const store = makeStore();
-  return renderWithProviders(<CreateFileFormHarness />, { store });
+  return renderFormDialog({
+    useForm: useCreateFileForm,
+    title: messages.FoldersPage.createFileModal.title,
+    renderForm: (props) => <CreateFileForm {...props} />,
+  });
 }
 
 describe("CreateFileForm", () => {
   const createFile = jest.fn();
 
   beforeEach(() => {
-    createFile.mockReset().mockResolvedValue({ data: undefined });
+    createFile.mockResolvedValue({ data: undefined });
     mockUseCreateFileMutation.mockReturnValue([
       createFile,
       { isError: false, error: undefined },
@@ -74,17 +55,17 @@ describe("CreateFileForm", () => {
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(createFile).toHaveBeenNthCalledWith(1, {
-        projectId: "project-1",
-        parentId: "current-folder-id",
-        file: files[0],
-      });
-      expect(createFile).toHaveBeenNthCalledWith(2, {
-        projectId: "project-1",
-        parentId: "current-folder-id",
-        file: files[1],
-      });
       expect(createFile).toHaveBeenCalledTimes(2);
+    });
+    expect(createFile).toHaveBeenNthCalledWith(1, {
+      projectId: projectMockData.id,
+      parentId: "current-folder-id",
+      file: files[0],
+    });
+    expect(createFile).toHaveBeenNthCalledWith(2, {
+      projectId: projectMockData.id,
+      parentId: "current-folder-id",
+      file: files[1],
     });
   });
 
@@ -106,7 +87,7 @@ describe("CreateFileForm", () => {
 
     await waitFor(() => {
       expect(createFile).toHaveBeenCalledWith({
-        projectId: "project-1",
+        projectId: projectMockData.id,
         parentId: undefined,
         file: files[0],
       });

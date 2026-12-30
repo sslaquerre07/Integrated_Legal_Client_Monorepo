@@ -15,6 +15,7 @@ import {
   rootFileMockData,
   rootFolderMockData,
 } from "$src/test/fixtures/node-test-data";
+import { projectMockData } from "$src/test/fixtures/project-test-data";
 import { messages } from "$src/i18n/messages";
 
 jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
@@ -55,12 +56,12 @@ async function renderPage({
   await store.dispatch(
     nodesApiSlice.util.upsertQueryData(
       "getFolderStructure",
-      folderStructureArgs("project-1", folderId),
+      folderStructureArgs(projectMockData.id, folderId),
       structure,
     ),
   );
   mockUseParams.mockReturnValue({
-    projectId: "project-1",
+    projectId: projectMockData.id,
     ...(folderId ? { id: [folderId] } : {}),
   });
   await act(async () => {

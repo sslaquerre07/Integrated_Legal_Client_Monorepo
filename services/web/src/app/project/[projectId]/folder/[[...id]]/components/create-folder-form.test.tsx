@@ -1,11 +1,10 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useCreateFolderMutation } from "$src/store/nodesApi/nodesApiSlice";
 import { CreateFolderForm, useCreateFolderForm } from "./create-folder-form";
-import { makeStore } from "$src/store/store";
-import { renderWithProviders } from "$src/test/utils/render";
+import { renderFormDialog } from "$src/test/utils/render-form-dialog";
+import { projectMockData } from "$src/test/fixtures/project-test-data";
 import { messages } from "$src/i18n/messages";
 import { mockUseParams } from "$src/test/mocks/next-navigation";
-import WrappedDialog from "$src/app/components/wrapped-dialog";
 
 jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
   useCreateFolderMutation: jest.fn(),
@@ -13,34 +12,16 @@ jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
 
 const mockUseCreateFolderMutation = useCreateFolderMutation as jest.Mock;
 
-function CreateFolderFormHarness() {
-  const { form, formId } = useCreateFolderForm();
-
-  return (
-    <WrappedDialog
-      open
-      onClose={() => {}}
-      title={messages.FoldersPage.createFolderModal.title}
-      content={
-        <CreateFolderForm
-          form={form}
-          formId={formId}
-          onDone={() => {}}
-        />
-      }
-      formControl={form.control}
-      formId={formId}
-    />
-  );
-}
-
 function renderForm(folderId: string | null = null) {
   mockUseParams.mockReturnValue({
-    projectId: "project-1",
+    projectId: projectMockData.id,
     ...(folderId ? { id: [folderId] } : {}),
   });
-  const store = makeStore();
-  return renderWithProviders(<CreateFolderFormHarness />, { store });
+  return renderFormDialog({
+    useForm: useCreateFolderForm,
+    title: messages.FoldersPage.createFolderModal.title,
+    renderForm: (props) => <CreateFolderForm {...props} />,
+  });
 }
 
 describe("CreateFolderForm", () => {
@@ -61,29 +42,27 @@ describe("CreateFolderForm", () => {
     const submitButton = screen.getByRole("button", {
       name: messages.Components.wrappedDialog.submitButton,
     });
-    for (const name of ["", "   ", "Real Folder"]) {
-      fireEvent.change(input, { target: { value: name } });
+    for (const invalidName of ["", "   "]) {
+      fireEvent.change(input, { target: { value: invalidName } });
       fireEvent.blur(input);
-
-      if (name.trim()) {
-        await waitFor(() => expect(submitButton).toBeEnabled());
-        fireEvent.click(submitButton);
-      } else {
-        await waitFor(() => {
-          expect(
-            screen.getByText(
-              messages.FoldersPage.createFolderModal.form
-                .nameValidationError,
-            ),
-          ).toBeInTheDocument();
-        });
-        expect(submitButton).toBeDisabled();
-      }
+      await waitFor(() => {
+        expect(
+          screen.getByText(
+            messages.FoldersPage.createFolderModal.form.nameValidationError,
+          ),
+        ).toBeInTheDocument();
+      });
+      expect(submitButton).toBeDisabled();
     }
+
+    fireEvent.change(input, { target: { value: "Real Folder" } });
+    fireEvent.blur(input);
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(createFolder).toHaveBeenCalledWith({
-        projectId: "project-1",
+        projectId: projectMockData.id,
         name: "Real Folder",
         parentId: undefined,
       });
@@ -105,7 +84,7 @@ describe("CreateFolderForm", () => {
 
     await waitFor(() => {
       expect(createFolder).toHaveBeenCalledWith({
-        projectId: "project-1",
+        projectId: projectMockData.id,
         name: "New Folder",
         parentId: "current-folder-id",
       });
@@ -125,7 +104,7 @@ describe("CreateFolderForm", () => {
 
     await waitFor(() => {
       expect(createFolder).toHaveBeenCalledWith({
-        projectId: "project-1",
+        projectId: projectMockData.id,
         name: "Root Folder",
         parentId: undefined,
       });

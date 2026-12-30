@@ -6,6 +6,7 @@ import {
   rootFolderMockData,
   folderStructureMockData,
 } from "$src/test/fixtures/node-test-data";
+import { projectMockData } from "$src/test/fixtures/project-test-data";
 import { mockUseParams } from "$src/test/mocks/next-navigation";
 import NodeSection from "./node-section";
 import { renderWithProviders } from "$src/test/utils/render";
@@ -30,7 +31,7 @@ async function renderSection(
   await store.dispatch(
     nodesApiSlice.util.upsertQueryData(
       "getFolderStructure",
-      folderStructureArgs("project-1", folderId),
+      folderStructureArgs(projectMockData.id, folderId),
       folderStructureMockData,
     ),
   );
@@ -46,7 +47,7 @@ async function renderSection(
 
 describe("NodeSection", () => {
   it("renders the correct number of child node cards in each section", async () => {
-    mockUseParams.mockReturnValue({ projectId: "project-1" });
+    mockUseParams.mockReturnValue({ projectId: projectMockData.id });
 
     const { rerender } = await renderSection(
       [rootFolderMockData, rootFileMockData],
@@ -60,7 +61,7 @@ describe("NodeSection", () => {
 
   it("shows the home breadcrumb and dashboard link", async () => {
     mockUseParams.mockReturnValue({
-      projectId: "project-1",
+      projectId: projectMockData.id,
       id: [rootFolderMockData.id],
     });
 
