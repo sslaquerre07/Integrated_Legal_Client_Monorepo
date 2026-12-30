@@ -5,12 +5,24 @@ import FolderIcon from "@mui/icons-material/Folder";
 import IconButton from "@mui/material/IconButton";
 import { useDeleteNodeMutation } from "$src/store/nodesApi/nodesApiSlice";
 import { NodeDto } from "@repo/types";
-import { Button, CardHeader, Menu, MenuItem, Typography } from "@mui/material";
+import {
+  Button,
+  CardHeader,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Typography,
+} from "@mui/material";
 import WrappedDialog from "$src/app/components/wrapped-dialog";
 import RenameNodeForm, { useRenameNodeForm } from "./rename-node-form";
 import { messages } from "$src/i18n/messages";
 import Link from "next/link";
-import { MoreVert as MoreVertIcon } from "@mui/icons-material";
+import {
+  MoreVert as MoreVertIcon,
+  Delete as DeleteIcon,
+  Edit as EditIcon,
+} from "@mui/icons-material";
 import { useState } from "react";
 import { notify } from "$src/utils/notify";
 
@@ -48,16 +60,7 @@ export default function NodeCard({
 
   return (
     <>
-      <Card
-        className="flex items-center whitespace-nowrap h-full w-full"
-        sx={{
-          "@media (hover: hover)": {
-            "&:not(:hover, :has(:focus-visible)) .MuiCardHeader-action": {
-              opacity: anchorEl ? 1 : 0,
-            },
-          },
-        }}
-      >
+      <Card className="h-full">
         <CardActionArea component={Link} href={determineNavigationPath(id)}>
           <CardHeader
             avatar={isFolder ? <FolderIcon /> : undefined}
@@ -96,7 +99,10 @@ export default function NodeCard({
             setOpenRenameDialog(true);
           }}
         >
-          {messages.FoldersPage.nodeCard.rename}
+          <ListItemIcon>
+            <EditIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>{messages.FoldersPage.nodeCard.rename}</ListItemText>
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -104,7 +110,10 @@ export default function NodeCard({
             setOpenDeleteDialog(true);
           }}
         >
-          {messages.FoldersPage.nodeCard.delete}
+          <ListItemIcon>
+            <DeleteIcon color="error" fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>{messages.FoldersPage.nodeCard.delete}</ListItemText>
         </MenuItem>
       </Menu>
 

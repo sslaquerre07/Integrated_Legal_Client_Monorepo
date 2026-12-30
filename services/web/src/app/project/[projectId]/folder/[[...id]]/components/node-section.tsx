@@ -4,11 +4,11 @@ import { messages } from "$src/i18n/messages";
 import CreateFileForm, { useCreateFileForm } from "./create-file-form";
 import { CreateFolderForm, useCreateFolderForm } from "./create-folder-form";
 import { Button, Grid, Stack, Typography } from "@mui/material";
-import BackButton from "$src/app/components/back-button";
+import BackButton from "$src/app/project/components/back-button";
 import { useParams } from "next/navigation";
 import WrappedBreadcrumbs, {
   Crumb,
-} from "$src/app/components/wrapped-breadcrumbs";
+} from "$src/app/project/components/wrapped-breadcrumbs";
 import { ProjectHomeProps } from "../page.types";
 import NodeCard from "./node-card";
 import { useSelector } from "react-redux";

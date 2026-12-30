@@ -8,7 +8,7 @@ import { messages } from "$src/i18n/messages";
 import { useCreateFileMutation } from "$src/store/nodesApi/nodesApiSlice";
 import { getErrorMessage } from "$src/utils/general-helper";
 import { ProjectHomeProps } from "../page.types";
-import { FormFileInputField } from "$src/app/components/form-field-input-field";
+import { FormFileInputField } from "$src/app/project/[projectId]/folder/[[...id]]/components/form-file-input-field";
 
 type CreateFileFormValues = {
   files: File[];
