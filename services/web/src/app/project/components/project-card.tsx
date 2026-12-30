@@ -1,10 +1,16 @@
-import { MoreVert as MoreVertIcon } from "@mui/icons-material";
+import {
+  Delete as DeleteIcon,
+  Edit as EditIcon,
+  MoreVert as MoreVertIcon,
+} from "@mui/icons-material";
 import {
   Button,
   Card,
   CardActionArea,
   CardHeader,
   IconButton,
+  ListItemIcon,
+  ListItemText,
   Menu,
   MenuItem,
   Typography,
@@ -70,7 +76,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
             setOpenRenameDialog(true);
           }}
         >
-          {messages.ProjectsPage.projectCard.renameAction}
+          <ListItemIcon>
+            <EditIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {messages.ProjectsPage.projectCard.renameAction}
+          </ListItemText>
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -78,7 +89,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
             setOpenDeleteDialog(true);
           }}
         >
-          {messages.ProjectsPage.projectCard.deleteAction}
+          <ListItemIcon>
+            <DeleteIcon color="error" fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {messages.ProjectsPage.projectCard.deleteAction}
+          </ListItemText>
         </MenuItem>
       </Menu>
 
