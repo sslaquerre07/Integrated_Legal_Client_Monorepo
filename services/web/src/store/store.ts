@@ -1,9 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
+import versionHistoryStateReducer from "./versionHistoryState/versionHistoryStateSlice";
 import { baseApi } from "./baseApi";
 
 export const makeStore = () =>
   configureStore({
     reducer: {
+      versionHistoryState: versionHistoryStateReducer,
       [baseApi.reducerPath]: baseApi.reducer,
     },
 

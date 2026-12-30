@@ -11,3 +11,13 @@ export function getErrorMessage(error: FetchBaseQueryError | SerializedError): s
   // SerializedError: something thrown in your code
   return error.message ?? 'Something went wrong';
 }
+
+// Formats a timestamp in the user's time zone, e.g. "August 23, 2023, 12:45AM"
+export function formatDateTime(timestamp: string): string {
+  const date = new Date(timestamp);
+  const day = date.toLocaleDateString('en-US', { dateStyle: 'long' });
+  const time = date
+    .toLocaleTimeString('en-US', { timeStyle: 'short' })
+    .replace(/\s/g, '');
+  return `${day}, ${time}`;
+}

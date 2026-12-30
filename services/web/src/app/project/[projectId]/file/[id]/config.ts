@@ -1,9 +1,30 @@
 import type { ViewerConfig } from "@embedpdf/viewer-react";
-export const config: ViewerConfig = {
+import { messages } from "$src/i18n/messages";
+
+export interface PDFViewerState {
+  toggleVersionHistory: () => void;
+  isVersionHistoryOpen: boolean;
+}
+
+export const config: ViewerConfig<PDFViewerState> = {
   readOnly: false, // need to this be false - or commenting would be disabled
+  appState: {
+    toggleVersionHistory: () => undefined,
+    isVersionHistoryOpen: false,
+  },
+
+  // The viewer has no history icon of its own
+  icons: {
+    history: ["M3 12a9 9 0 1 0 3-6.7L3 8", "M3 3v5h5", "M12 7v5l4 2"],
+  },
 
   layout: (layout) =>
-    layout.add({ custom: "back" }, { to: "main", before: "menu:document" }),
+    layout
+      .add({ custom: "back" }, { to: "main", before: "menu:document" })
+      .add(
+        { command: "app:toggle-version-history", importance: 5 },
+        { to: "main", section: "end" },
+      ),
 
   plugins: {
     stage: {
@@ -13,6 +34,17 @@ export const config: ViewerConfig = {
       disabledCommands: [
         "view:rotate-clockwise",
         "view:rotate-counterclockwise",
+      ],
+      commands: [
+        {
+          id: "app:toggle-version-history",
+          label: messages.VersionHistory.title,
+          icon: "history",
+          active: ({ appState }) =>
+            (appState as PDFViewerState).isVersionHistoryOpen,
+          run: ({ appState }) =>
+            (appState as PDFViewerState).toggleVersionHistory(),
+        },
       ],
     },
   },

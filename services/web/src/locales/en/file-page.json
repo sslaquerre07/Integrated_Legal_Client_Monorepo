@@ -1,4 +1,11 @@
 {
+  "VersionHistory": {
+    "title": "History Version",
+    "collapse": "Collapse version history",
+    "currentVersion": "Current Version",
+    "noVersions": "No versions found.",
+    "loadError": "Failed to load versions:"
+  },
   "FileViewPage": {
     "errorPrefix": "An Error occurred:",
     "loadingStatus": "Loading file..."
