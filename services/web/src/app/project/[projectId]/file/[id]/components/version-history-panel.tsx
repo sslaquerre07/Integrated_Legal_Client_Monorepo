@@ -52,7 +52,7 @@ export default function VersionHistoryPanel({
     >
       <Stack
         direction="row"
-        className="items-center justify-between border-b border-company py-2 pl-2 pr-8"
+        className="h-[65px] shrink-0 items-center justify-between border-b border-company pl-2 pr-8"
       >
         <IconButton
           aria-label={messages.VersionHistory.collapse}
