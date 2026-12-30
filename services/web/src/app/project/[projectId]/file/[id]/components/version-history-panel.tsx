@@ -33,10 +33,8 @@ export default function VersionHistoryPanel({
     error,
   } = useGetFileVersionsQuery(nodeId);
 
-  // TODO: update this when more of the versioning is implemented (multiple versions)
-  const currentVersion = versions?.find((version) => version.isCurrent);
-
-  const activeVersionId = selectedVersionId ?? currentVersion?.id;
+  const activeVersionId =
+    selectedVersionId ?? versions?.find((version) => version.isCurrent)?.id;
 
   const getStatusText = () =>
     isError
@@ -72,13 +70,16 @@ export default function VersionHistoryPanel({
       <Stack className="min-h-0 flex-1 overflow-y-auto p-4">
         {isLoading ? (
           <CircularProgress size="1.5rem" className="text-highlighted" />
-        ) : currentVersion && !isError ? (
-          <Stack component="ul">
-            <VersionHistoryItem
-              version={currentVersion}
-              isSelected={currentVersion.id === activeVersionId}
-              onSelect={setSelectedVersionId}
-            />
+        ) : versions?.length && !isError ? (
+          <Stack component="ul" className="gap-2">
+            {versions.map((version) => (
+              <VersionHistoryItem
+                key={version.id}
+                version={version}
+                isSelected={version.id === activeVersionId}
+                onSelect={setSelectedVersionId}
+              />
+            ))}
           </Stack>
         ) : (
           <Typography className="font-roboto-mono text-xs text-light-company">
