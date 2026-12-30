@@ -60,6 +60,25 @@
         "serverError": "Could not rename the node.",
         "submitButtonContent": "Submit"
       }
+    },
+    "permissions": {
+      "title": "Project Permissions",
+      "authenticatedUsers": "Authenticated Users",
+      "empty": "No users have permissions for this project.",
+      "loading": "Loading project permissions",
+      "loadError": "Unable to load project permissions",
+      "addUser": "Add User",
+      "searchByEmail": "Search by email",
+      "searchLoading": "Loading search results",
+      "alreadyAdded": "Already added",
+      "cancel": "Cancel",
+      "add": "Add",
+      "noSearchResults": "No matching users",
+      "revoke": "Revoke permission",
+      "confirmRevokeTitle": "Revoke permission?",
+      "confirmRevoke": "Revoke",
+      "revokeDescription": "Remove this user's access to the project?",
+      "revoking": "Revoking permission"
     }
   }
 }

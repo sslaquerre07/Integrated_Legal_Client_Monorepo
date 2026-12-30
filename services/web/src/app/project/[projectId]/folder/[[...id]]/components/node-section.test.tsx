@@ -76,4 +76,32 @@ describe("NodeSection", () => {
       }),
     ).toHaveAttribute("href", "/project");
   });
+
+  it("shows create containers at the start of each section", async () => {
+    mockUseParams.mockReturnValue({ projectId: "project-1" });
+
+    const { rerender } = await renderSection([], true);
+
+    expect(
+      screen.getByText(messages.FoldersPage.createFolderModal.title),
+    ).toBeInTheDocument();
+
+    rerender(<NodeSection nodes={[]} />);
+
+    expect(
+      screen.getByText(messages.FoldersPage.createFileModal.title),
+    ).toBeInTheDocument();
+  });
+
+  it("shows manage permissions on the project-specific folder page", async () => {
+    mockUseParams.mockReturnValue({ projectId: "project-1" });
+
+    await renderSection([], true);
+
+    expect(
+      screen.getByRole("button", {
+        name: messages.DashboardPage.managePermissionsButton.content,
+      }),
+    ).toBeInTheDocument();
+  });
 });

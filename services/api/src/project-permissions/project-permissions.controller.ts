@@ -1,14 +1,24 @@
 import { Controller, Delete, Get, HttpCode, Param, Put } from '@nestjs/common';
-import { type ProjectPermissionParamsDto } from '@repo/types';
+import {
+  type ProjectPermissionParamsDto,
+  type ProjectPermissionUserDto,
+} from '@repo/types';
 import { ProjectPermissionsService } from './project-permissions.service';
 
-@Controller('projects/:projectId/users/:userId')
+@Controller('projects/:projectId/users')
 export class ProjectPermissionsController {
   constructor(
     private readonly projectPermissionsService: ProjectPermissionsService,
   ) {}
 
-  @Put()
+  @Get()
+  async getPermissions(
+    @Param('projectId') projectId: string,
+  ): Promise<ProjectPermissionUserDto[]> {
+    return this.projectPermissionsService.getPermissions(projectId);
+  }
+
+  @Put(':userId')
   @HttpCode(204)
   async grant(
     @Param() params: ProjectPermissionParamsDto,
@@ -16,7 +26,7 @@ export class ProjectPermissionsController {
     await this.projectPermissionsService.grant(params.projectId, params.userId);
   }
 
-  @Delete()
+  @Delete(':userId')
   @HttpCode(204)
   async revoke(
     @Param() params: ProjectPermissionParamsDto,
@@ -24,7 +34,7 @@ export class ProjectPermissionsController {
     await this.projectPermissionsService.revoke(params.projectId, params.userId);
   }
 
-  @Get()
+  @Get(':userId')
   async hasPermission(
     @Param() params: ProjectPermissionParamsDto,
   ): Promise<{ hasPermission: boolean }> {

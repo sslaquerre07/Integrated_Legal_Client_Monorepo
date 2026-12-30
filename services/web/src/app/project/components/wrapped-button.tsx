@@ -23,7 +23,12 @@ export default function WrappedButton({
       className="whitespace-nowrap rounded-lg bg-white/5 px-3 py-2 font-roboto-mono text-base font-bold text-white"
       disableElevation
       startIcon={icon}
-      sx={{ textTransform: "none" }}
+      sx={{
+        textTransform: "none",
+        "&.Mui-disabled": { 
+          opacity: 0.5,
+        },
+      }}
       onClick={onClick}
       disabled={disabled}
     >

@@ -5,7 +5,7 @@ import CreateFileForm, { useCreateFileForm } from "./create-file-form";
 import { CreateFolderForm, useCreateFolderForm } from "./create-folder-form";
 import { Button, Grid, Stack, Typography } from "@mui/material";
 import BackButton from "$src/app/project/components/back-button";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import WrappedBreadcrumbs, {
   Crumb,
 } from "$src/app/project/components/wrapped-breadcrumbs";
@@ -14,6 +14,7 @@ import NodeCard from "./node-card";
 import { useSelector } from "react-redux";
 import { selectPath } from "$src/store/nodesApi/selectors";
 import WrappedDialog from "$src/app/components/wrapped-dialog";
+import WrappedButton from "$src/app/project/components/wrapped-button";
 import { useState } from "react";
 
 type NodeSectionProps = {
@@ -29,6 +30,7 @@ export default function NodeSection({
   const [openCreateFileDialog, setOpenCreateFileDialog] = useState(false);
   const { form: folderForm, formId: folderFormId } = useCreateFolderForm();
   const { form: fileForm, formId: fileFormId } = useCreateFileForm();
+  const router = useRouter();
 
   const sectionLabel = isFolderNodeSection
     ? messages.FoldersPage.sections.folders
@@ -59,8 +61,19 @@ export default function NodeSection({
   return (
     <>
       {isFolderNodeSection ? (
-        <Stack className="items-center">
-          <WrappedBreadcrumbs crumbs={crumbs} />
+        <Stack direction="row" className="items-center justify-between gap-3">
+          <Stack direction="row" className="items-center gap-3">
+            <BackButton goBackToWhere="/project" />
+            <WrappedBreadcrumbs crumbs={crumbs} />
+          </Stack>
+          <WrappedButton
+            content={messages.DashboardPage.managePermissionsButton.content}
+            onClick={() =>
+              router.push(
+                `/project/${encodeURIComponent(projectId)}/permissions`,
+              )
+            }
+          />
         </Stack>
       ) : null}
       <Stack spacing={2}>
