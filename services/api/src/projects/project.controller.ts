@@ -107,8 +107,12 @@ export class ProjectController {
      */
     @Delete(":id")
     async deleteProject(
-        @Param("id") id: string
+        @Param("id") id: string,
+        @CurrentUser("isAdmin") isAdmin: boolean
     ): Promise<void> {
+        if (!isAdmin) {
+            throw new ForbiddenException("Only admins can create projects.");
+        }
         // TODO: Check if the project has no nodes before allowing deletion
         await this.projectService.removeProject(id);
     }
