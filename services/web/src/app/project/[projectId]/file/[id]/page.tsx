@@ -60,7 +60,7 @@ export default function FileViewPage() {
       : messages.FileViewPage.loadingStatus;
 
   return (
-    <Stack direction="row" className="bg-company h-screen text-white">
+    <Stack direction="row" className="dark bg-company h-screen text-white">
       <Stack className="flex-1 min-h-0">
         {fileUrl && !isError ? (
           <PDFViewer

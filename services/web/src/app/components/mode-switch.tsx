@@ -3,10 +3,15 @@
 import { Button } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import { messages } from "$src/i18n/messages";
+import { usePathname } from "next/navigation";
+
+// TODO: implement dark/light mode for file page - also has "dark" class on root element in page.tsx
+const FILE_PAGE = /^\/project\/[^/]+\/file\//;
 
 export function ModeSwitch() {
   const { mode, setMode } = useColorScheme();
-  if (!mode) return null;
+  const pathname = usePathname();
+  if (!mode || FILE_PAGE.test(pathname)) return null;
   const isDarkMode = mode == 'dark';
 
   return (
