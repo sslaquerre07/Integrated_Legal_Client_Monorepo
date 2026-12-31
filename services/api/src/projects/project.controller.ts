@@ -26,10 +26,17 @@ export class ProjectController {
      */
     @Get()
     async getAllProjects(
-        @CurrentUser("id") userId: string
+        @CurrentUser("id") userId: string,
+        @CurrentUser("isAdmin") isAdmin: boolean
     ): Promise<ProjectDto[]> {
-        const projects = await this.projectService.getAllProjects(userId);
-        return projects.map((project) => this.createProjectDto(project));
+        if (isAdmin) {
+            const projects = await this.projectService.getAllProjects();
+            return projects.map((project) => this.createProjectDto(project));
+        }
+        else {
+            const projects = await this.projectService.getAllProjectsByUserId(userId);
+            return projects.map((project) => this.createProjectDto(project));
+        }
     }
 
     /**
@@ -39,9 +46,10 @@ export class ProjectController {
     @Get(":id")
     async getProjectById(
         @Param("id") projectId: string,
-        @CurrentUser("id") userId: string
+        @CurrentUser("id") userId: string,
+        @CurrentUser("isAdmin") isAdmin: boolean
     ): Promise<ProjectDto> {
-        if (!(await this.projectPermissionsService.hasPermission(projectId, userId)).hasPermission) {
+        if (!(await this.projectPermissionsService.hasPermission(projectId, userId)).hasPermission && !isAdmin) {
             throw new UnauthorizedException("You do not have permission to access this project.");
         }
         const project = await this.projectService.getProjectById(projectId);
@@ -55,12 +63,14 @@ export class ProjectController {
     @Post()
     async createProject(
         @Body("name") name: string,
+        @CurrentUser("id") userId: string,
         @CurrentUser("isAdmin") isAdmin: boolean
     ): Promise<ProjectDto> {
         if (!isAdmin) {
             throw new ForbiddenException("Only admins can create projects.");
         }
         const newProject = await this.projectService.createProject(name);
+        this.projectPermissionsService.grant(newProject.id, userId); // Grant the creator permission to the new project
         return this.createProjectDto(newProject);
     }
 

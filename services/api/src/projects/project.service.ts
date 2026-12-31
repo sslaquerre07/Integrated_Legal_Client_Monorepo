@@ -10,7 +10,11 @@ export class ProjectService {
         private readonly repository: Repository<Project>,
     ) {}
 
-    async getAllProjects(userId: string): Promise<Project[]> {
+    async getAllProjects(): Promise<Project[]> {
+        return this.repository.find();;
+    }
+
+    async getAllProjectsByUserId(userId: string): Promise<Project[]> {
         return this.repository
             .createQueryBuilder("project")
             .innerJoin(
