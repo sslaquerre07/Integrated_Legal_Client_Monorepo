@@ -8,11 +8,12 @@ import { SessionAuth } from "./session-auth.provider";
 import { EmailVerificationMailer } from "./email-verification.mailer";
 import { SessionsController } from "./sessions.controller";
 import { EmailVerificationController } from "./email-verification.controller";
+import { AdminAccountMailer } from "./admin-account.mailer";
 
 @Module({
     imports: [TypeOrmModule.forFeature([User])],
     controllers: [AuthController, SessionsController, EmailVerificationController],
-    providers: [UsersService, CredentialsService, SessionAuth, EmailVerificationMailer],
+    providers: [UsersService, CredentialsService, SessionAuth, EmailVerificationMailer, AdminAccountMailer],
     exports: [UsersService],
 })
 export class AuthModule {}

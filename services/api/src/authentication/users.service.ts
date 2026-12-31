@@ -13,11 +13,12 @@ export class UsersService {
   async createUser(
     email: string,
     passwordHash: string | null,
+    isAdmin: boolean = false
   ) {
     const user = this.repository.create({
       email,
       passwordHash,
-      isAdmin: false,
+      isAdmin,
       isVerified: false,
     });
     return await this.repository.save(user);

@@ -6,6 +6,7 @@ import {
 import { Body, Controller, ForbiddenException, Post } from "@nestjs/common";
 import { CredentialsService } from "./credentials.service";
 import type { PublicUser } from "./credentials.service";
+import { AdminAccountMailer } from "./admin-account.mailer";
 import type { SignUpDto } from "@repo/types";
 
 @Public()
@@ -15,13 +16,16 @@ export class AuthController {
         private readonly credentialsService: CredentialsService,
         private readonly signInService: SignInService,
         private readonly emailVerificationService: EmailVerificationService,
+        private readonly adminAccountMailer: AdminAccountMailer,
     ) {}
 
     @Post('register')
     async register(@Body() body: SignUpDto): Promise<PublicUser> {
-        const user = await this.credentialsService.register(body.email, body.password);
+        const user = await this.credentialsService.register(body.email, body.password, body.isAdmin ?? false);
         await this.signInService.signIn(user.id, {method: 'password'});
         await this.emailVerificationService.send(user);
+        if (body.isAdmin === true)
+            await this.adminAccountMailer.send(user.email);
         return user;
     }
 
