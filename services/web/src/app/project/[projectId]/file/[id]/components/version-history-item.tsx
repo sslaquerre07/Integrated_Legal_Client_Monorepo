@@ -36,7 +36,7 @@ export default function VersionHistoryItem({
         {version.isCurrent && (
           <Typography
             component="span"
-            className="font-roboto-mono text-xs text-light-company"
+            className="font-roboto-mono text-xs text-company-light"
           >
             {messages.VersionHistory.currentVersion}
           </Typography>

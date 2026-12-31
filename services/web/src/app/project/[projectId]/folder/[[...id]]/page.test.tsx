@@ -15,6 +15,7 @@ import {
   rootFileMockData,
   rootFolderMockData,
 } from "$src/test/fixtures/node-test-data";
+import { projectMockData } from "$src/test/fixtures/project-test-data";
 import { messages } from "$src/i18n/messages";
 
 jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
@@ -45,14 +46,6 @@ jest.mock(
     },
 );
 
-jest.mock(
-  "$src/app/project/components/horizontal-divider",
-  () =>
-    function HorizontalDividerMock() {
-      return <hr data-testid="section-divider" />;
-    },
-);
-
 const mockUseGetFolderStructureQuery = useGetFolderStructureQuery as jest.Mock;
 
 async function renderPage({
@@ -63,12 +56,12 @@ async function renderPage({
   await store.dispatch(
     nodesApiSlice.util.upsertQueryData(
       "getFolderStructure",
-      folderStructureArgs("project-1", folderId),
+      folderStructureArgs(projectMockData.id, folderId),
       structure,
     ),
   );
   mockUseParams.mockReturnValue({
-    projectId: "project-1",
+    projectId: projectMockData.id,
     ...(folderId ? { id: [folderId] } : {}),
   });
   await act(async () => {
@@ -124,6 +117,6 @@ describe("FoldersPage", () => {
     expect(screen.getByTestId("file-section")).not.toHaveTextContent(
       rootFolderMockData.name,
     );
-    expect(screen.getByTestId("section-divider")).toBeInTheDocument();
+    expect(screen.getByRole("separator")).toBeInTheDocument();
   });
 });

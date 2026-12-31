@@ -49,12 +49,12 @@ export default function VersionHistoryPanel({
     <Stack
       component="aside"
       aria-label={messages.VersionHistory.title}
-      className="h-full shrink-0 overflow-hidden border-x border-company bg-darkest-company"
+      className="h-full shrink-0 overflow-hidden border-x border-company bg-company-darkest"
       sx={{ width: "35%", minWidth: "18rem", maxWidth: "505px" }}
     >
       <Stack
         direction="row"
-        className="h-[65px] shrink-0 items-center justify-between border-b border-company pl-2 pr-8"
+        className="h-[57px] shrink-0 items-center justify-between border-b border-company pl-2 pr-8"
       >
         <IconButton
           aria-label={messages.VersionHistory.collapse}
@@ -73,7 +73,7 @@ export default function VersionHistoryPanel({
 
       <Stack className="min-h-0 flex-1 overflow-y-auto p-4">
         {isLoading ? (
-          <CircularProgress size="1.5rem" className="text-highlighted" />
+          <CircularProgress size="1.5rem" className="text-(--mui-palette-company-accent)" />
         ) : versions?.length && !isError ? (
           <Stack component="ul" className="gap-2">
             {versions.map((version) => (
@@ -86,7 +86,7 @@ export default function VersionHistoryPanel({
             ))}
           </Stack>
         ) : (
-          <Typography className="font-roboto-mono text-xs text-light-company">
+          <Typography className="font-roboto-mono text-xs text-company-light">
             {getStatusText()}
           </Typography>
         )}

@@ -5,7 +5,7 @@ import { useGetAllProjectsQuery } from "$src/store/projectsApi/projectsApiSlice"
 import { useSignOutMutation } from "$src/store/authApi/authApiSlice";
 import { messages } from "$src/i18n/messages";
 import Loading from "$src/app/loading";
-import { Button, Stack, Typography } from "@mui/material";
+import { Button, Fab, Grid, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 import WrappedDialog from "$src/app/components/wrapped-dialog";
 import {
@@ -14,6 +14,7 @@ import {
 } from "./components/create-project-form";
 import { ProjectCard } from "$src/app/project/components/project-card";
 import { notify } from "$src/utils/notify";
+import { Add as AddIcon } from "@mui/icons-material";
 
 export default function ProjectsPage() {
   const { data, isLoading, isError, error } = useGetAllProjectsQuery();
@@ -35,65 +36,68 @@ export default function ProjectsPage() {
   if (isLoading || !data) return <Loading />;
 
   return (
-    <Stack className="bg-company min-h-screen flex flex-col gap-7 p-8 text-white">
-      <Stack className="justify-between" direction="row">
-        <Typography component="h1" variant="h4" color="inherit">
-          {messages.ProjectsPage.title}
-        </Typography>
-        <Button
-          variant="contained"
-          onClick={() => void handleSignOut()}
-          disabled={signOutState.isLoading}
-        >
-          {signOutState.isLoading
-            ? messages.ProjectsPage.signingOut
-            : messages.ProjectsPage.signOut}
-        </Button>
+    <>
+      <Stack spacing={4} className="p-page">
+        <Stack spacing={4} direction="row" className="justify-between">
+          <Typography component="h1" variant="h4">
+            {messages.ProjectsPage.title}
+          </Typography>
+          <Button
+            variant="outlined"
+            onClick={() => void handleSignOut()}
+            disabled={signOutState.isLoading}
+          >
+            {signOutState.isLoading
+              ? messages.ProjectsPage.signingOut
+              : messages.ProjectsPage.signOut}
+          </Button>
+        </Stack>
+
+        <Grid container spacing={2}>
+          {data.map((project) => (
+            <Grid
+              key={project.id}
+              size={{ xs: 12, sm: 6, md: 5, lg: 4, xl: 3 }}
+            >
+              <ProjectCard project={project} />
+            </Grid>
+          ))}
+        </Grid>
       </Stack>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {data.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
-      </div>
-      <>
-        <Stack
-          direction="row"
-          className="fixed bottom-8 right-8 z-10 flex items-center gap-2"
-        >
-          <WrappedDialog
-            open={open}
-            onClose={() => {
-              setOpen(false);
-            }}
-            content={
-              <CreateProjectForm
-                form={form}
-                formId={formId}
-                onDone={() => {
-                  setOpen(false);
-                  notify.success(
-                    messages.ProjectsPage.projectCreatedNotification.message,
-                  );
-                }}
-              />
-            }
-            formControl={form.control}
+      <Fab
+        color="primary"
+        variant="extended"
+        className="fixed bottom-8 right-8"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        <AddIcon sx={{ mr: 1 }} />
+        {messages.ProjectsPage.createProjectButton.content}
+      </Fab>
+
+      <WrappedDialog
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+        content={
+          <CreateProjectForm
+            form={form}
             formId={formId}
-            title={messages.ProjectsPage.createProjectModal.title}
-            trigger={
-              <Button
-                variant="contained"
-                onClick={() => {
-                  setOpen(true);
-                }}
-              >
-                {messages.ProjectsPage.createProjectButton.content}
-              </Button>
-            }
+            onDone={() => {
+              setOpen(false);
+              notify.success(
+                messages.ProjectsPage.projectCreatedNotification.message,
+              );
+            }}
           />
-        </Stack>
-      </>
-    </Stack>
+        }
+        formControl={form.control}
+        formId={formId}
+        title={messages.ProjectsPage.createProjectModal.title}
+      />
+    </>
   );
 }

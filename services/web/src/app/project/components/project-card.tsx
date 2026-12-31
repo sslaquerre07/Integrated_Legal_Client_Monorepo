@@ -1,11 +1,19 @@
-import { MoreVert as MoreVertIcon } from "@mui/icons-material";
 import {
+  Delete as DeleteIcon,
+  Edit as EditIcon,
+  MoreVert as MoreVertIcon,
+} from "@mui/icons-material";
+import {
+  Button,
   Card,
   CardActionArea,
   CardHeader,
   IconButton,
+  ListItemIcon,
+  ListItemText,
   Menu,
   MenuItem,
+  Typography,
 } from "@mui/material";
 import { ProjectDto } from "@repo/types";
 import Link from "next/link";
@@ -14,6 +22,7 @@ import WrappedDialog from "../../components/wrapped-dialog";
 import { messages } from "$src/i18n/messages";
 import { RenameProjectForm, useRenameProjectForm } from "./rename-project-form";
 import { notify } from "$src/utils/notify";
+import { useDeleteProjectMutation } from "$src/store/projectsApi/projectsApiSlice";
 
 type ProjectCardProps = {
   project: ProjectDto;
@@ -21,28 +30,46 @@ type ProjectCardProps = {
 
 export function ProjectCard({ project }: ProjectCardProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [openForm, setOpenForm] = useState(false);
+  const [openRenameDialog, setOpenRenameDialog] = useState(false);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const { form, formId } = useRenameProjectForm(project.name);
   const closeMenu = () => setAnchorEl(null);
 
+  const [deleteProject] = useDeleteProjectMutation();
+
+  const handleDeleteProject = async () => {
+    const result = await deleteProject(project.id);
+    if (result.error) {
+      notify.error(messages.ProjectsPage.projectDeletedNotification.error);
+    } else {
+      notify.success(
+        messages.ProjectsPage.projectDeletedNotification.success.replace(
+          "{projectName}",
+          project.name,
+        ),
+      );
+    }
+    setOpenDeleteDialog(false);
+  };
+
   return (
     <>
-      <Card
-        sx={{
-          "@media (hover: hover)": {
-            "&:not(:hover, :has(:focus-visible)) .MuiCardHeader-action": {
-              opacity: anchorEl ? 1 : 0,
-            },
-          },
-        }}
-      >
+      <Card className="h-full">
         <CardActionArea
-          disableRipple
           component={Link}
           href={`/project/${encodeURIComponent(project.id)}/folder`}
         >
           <CardHeader
-            title={project.name}
+            sx={{
+              "& .MuiCardHeader-content": {
+                minWidth: 0,
+              },
+            }}
+            title={
+              <Typography noWrap variant="body1">
+                {project.name}
+              </Typography>
+            }
             action={
               <IconButton
                 onClick={(e) => {
@@ -61,20 +88,35 @@ export function ProjectCard({ project }: ProjectCardProps) {
         <MenuItem
           onClick={() => {
             closeMenu();
-            setOpenForm(true);
+            setOpenRenameDialog(true);
           }}
         >
-          {messages.ProjectsPage.projectCard.renameAction}
+          <ListItemIcon>
+            <EditIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {messages.ProjectsPage.projectCard.renameAction}
+          </ListItemText>
         </MenuItem>
-        <MenuItem onClick={closeMenu}>
-          {messages.ProjectsPage.projectCard.deleteAction}
+        <MenuItem
+          onClick={() => {
+            closeMenu();
+            setOpenDeleteDialog(true);
+          }}
+        >
+          <ListItemIcon>
+            <DeleteIcon color="error" fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {messages.ProjectsPage.projectCard.deleteAction}
+          </ListItemText>
         </MenuItem>
       </Menu>
 
       <WrappedDialog
-        open={openForm}
+        open={openRenameDialog}
         onClose={() => {
-          setOpenForm(false);
+          setOpenRenameDialog(false);
           form.reset();
         }}
         title={messages.ProjectsPage.renameProjectModal.title}
@@ -86,12 +128,37 @@ export function ProjectCard({ project }: ProjectCardProps) {
             form={form}
             formId={formId}
             onDone={() => {
-              setOpenForm(false);
+              setOpenRenameDialog(false);
               notify.success(
                 messages.ProjectsPage.projectRenamedNotification.message,
               );
             }}
           />
+        }
+      />
+
+      <WrappedDialog
+        open={openDeleteDialog}
+        onClose={() => {
+          setOpenDeleteDialog(false);
+        }}
+        title={messages.ProjectsPage.projectCard.deleteModal.title.replace(
+          "{projectName}",
+          project.name,
+        )}
+        content={
+          <Typography>
+            {messages.ProjectsPage.projectCard.deleteModal.content}
+          </Typography>
+        }
+        actionButton={
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleDeleteProject}
+          >
+            {messages.ProjectsPage.projectCard.deleteModal.deleteButton}
+          </Button>
         }
       />
     </>

@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import Home from "./page";
+import { act, render, screen } from "@testing-library/react";
+import ProjectsPage from "./page";
 
 jest.mock("$src/store/projectsApi/projectsApiSlice", () => ({
   useGetAllProjectsQuery: () => ({
@@ -7,7 +7,10 @@ jest.mock("$src/store/projectsApi/projectsApiSlice", () => ({
     isLoading: false,
     isError: false,
   }),
+  useDeleteProjectMutation: () => [jest.fn()],
+  useRenameProjectMutation: () => [jest.fn(), { isError: false }],
 }));
+
 jest.mock("$src/store/authApi/authApiSlice", () => ({
   useSignOutMutation: () => [
     jest.fn(),
@@ -16,8 +19,10 @@ jest.mock("$src/store/authApi/authApiSlice", () => ({
 }));
 
 describe("ProjectsPage", () => {
-  it("renders a link to the project folder page", () => {
-    render(<Home />);
+  it("renders a link to the project folder page", async () => {
+    await act(async () => {
+      render(<ProjectsPage />);
+    });
     expect(screen.getByRole("link", { name: "Project 1" })).toHaveAttribute(
       "href",
       "/project/project-1/folder",

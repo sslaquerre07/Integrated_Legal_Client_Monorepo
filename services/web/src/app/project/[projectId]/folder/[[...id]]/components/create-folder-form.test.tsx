@@ -1,8 +1,8 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useCreateFolderMutation } from "$src/store/nodesApi/nodesApiSlice";
-import CreateFolderForm from "./create-folder-form";
-import { makeStore } from "$src/store/store";
-import { renderWithProviders } from "$src/test/utils/render";
+import { CreateFolderForm, useCreateFolderForm } from "./create-folder-form";
+import { renderFormDialog } from "$src/test/utils/render-form-dialog";
+import { projectMockData } from "$src/test/fixtures/project-test-data";
 import { messages } from "$src/i18n/messages";
 import { mockUseParams } from "$src/test/mocks/next-navigation";
 
@@ -13,9 +13,15 @@ jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
 const mockUseCreateFolderMutation = useCreateFolderMutation as jest.Mock;
 
 function renderForm(folderId: string | null = null) {
-  mockUseParams.mockReturnValue(folderId ? { id: [folderId] } : {});
-  const store = makeStore();
-  return renderWithProviders(<CreateFolderForm />, { store });
+  mockUseParams.mockReturnValue({
+    projectId: projectMockData.id,
+    ...(folderId ? { id: [folderId] } : {}),
+  });
+  return renderFormDialog({
+    useForm: useCreateFolderForm,
+    title: messages.FoldersPage.createFolderModal.title,
+    renderForm: (props) => <CreateFolderForm {...props} />,
+  });
 }
 
 describe("CreateFolderForm", () => {
@@ -23,25 +29,40 @@ describe("CreateFolderForm", () => {
 
   beforeEach(() => {
     createFolder.mockResolvedValue({ data: { id: "new-folder-id" } });
-    mockUseCreateFolderMutation.mockReturnValue([createFolder]);
+    mockUseCreateFolderMutation.mockReturnValue([
+      createFolder,
+      { isError: false },
+    ]);
   });
 
   it("only creates a folder when the name has text", async () => {
     renderForm();
 
-    for (const name of ["", "   ", "Real Folder"]) {
-      fireEvent.change(screen.getByRole("textbox"), {
-        target: { value: name },
+    const input = screen.getByRole("textbox");
+    const submitButton = screen.getByRole("button", {
+      name: messages.Components.wrappedDialog.submitButton,
+    });
+    for (const invalidName of ["", "   "]) {
+      fireEvent.change(input, { target: { value: invalidName } });
+      fireEvent.blur(input);
+      await waitFor(() => {
+        expect(
+          screen.getByText(
+            messages.FoldersPage.createFolderModal.form.nameValidationError,
+          ),
+        ).toBeInTheDocument();
       });
-      fireEvent.click(
-        screen.getByRole("button", {
-          name: messages.FoldersPage.createFolderModal.form.submitButtonContent,
-        }),
-      );
+      expect(submitButton).toBeDisabled();
     }
+
+    fireEvent.change(input, { target: { value: "Real Folder" } });
+    fireEvent.blur(input);
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(createFolder).toHaveBeenCalledWith({
+        projectId: projectMockData.id,
         name: "Real Folder",
         parentId: undefined,
       });
@@ -54,34 +75,36 @@ describe("CreateFolderForm", () => {
     const input = screen.getByRole("textbox");
 
     fireEvent.change(input, { target: { value: "  New Folder  " } });
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: messages.FoldersPage.createFolderModal.form.submitButtonContent,
-      }),
-    );
+    fireEvent.blur(input);
+    const submitButton = screen.getByRole("button", {
+      name: messages.Components.wrappedDialog.submitButton,
+    });
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(createFolder).toHaveBeenCalledWith({
+        projectId: projectMockData.id,
         name: "New Folder",
         parentId: "current-folder-id",
       });
-      expect(input).toHaveValue("");
     });
   });
 
   it("creates a folder without a parent id in the root folder", async () => {
     renderForm();
-    fireEvent.change(screen.getByRole("textbox"), {
-      target: { value: "Root Folder" },
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: "Root Folder" } });
+    fireEvent.blur(input);
+    const submitButton = screen.getByRole("button", {
+      name: messages.Components.wrappedDialog.submitButton,
     });
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: messages.FoldersPage.createFolderModal.form.submitButtonContent,
-      }),
-    );
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(createFolder).toHaveBeenCalledWith({
+        projectId: projectMockData.id,
         name: "Root Folder",
         parentId: undefined,
       });

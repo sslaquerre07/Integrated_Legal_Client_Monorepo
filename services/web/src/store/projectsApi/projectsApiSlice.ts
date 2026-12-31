@@ -7,7 +7,7 @@ export const projectsApiSlice = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getAllProjects: builder.query<ProjectDto[], void>({
       query: () => projectsUrl(),
-      providesTags: ['Project'],
+      providesTags: ["Project"],
     }),
     getProjectById: builder.query<ProjectDto, string>({
       query: (id) => projectsUrl(`/${encodeURIComponent(id)}`),
@@ -18,7 +18,7 @@ export const projectsApiSlice = baseApi.injectEndpoints({
         method: "POST",
         body: { name },
       }),
-      invalidatesTags: ['Project']
+      invalidatesTags: ["Project"],
     }),
     renameProject: builder.mutation<
       ProjectDto,
@@ -29,7 +29,7 @@ export const projectsApiSlice = baseApi.injectEndpoints({
         method: "PATCH",
         body: { newName },
       }),
-      invalidatesTags: ['Project']
+      invalidatesTags: ["Project"],
     }),
     archiveProject: builder.mutation<
       ProjectDto,
@@ -46,6 +46,7 @@ export const projectsApiSlice = baseApi.injectEndpoints({
         url: projectsUrl(`/${encodeURIComponent(id)}`),
         method: "DELETE",
       }),
+      invalidatesTags: ["Project"],
     }),
   }),
 });
