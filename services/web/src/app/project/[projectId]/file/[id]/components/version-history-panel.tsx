@@ -65,7 +65,7 @@ export default function VersionHistoryPanel({
         </IconButton>
         <Typography
           component="h2"
-          className="font-roboto-mono text-2xl font-bold text-white"
+          className="text-2xl font-bold text-white"
         >
           {messages.VersionHistory.title}
         </Typography>
@@ -86,7 +86,7 @@ export default function VersionHistoryPanel({
             ))}
           </Stack>
         ) : (
-          <Typography className="font-roboto-mono text-xs text-company-light">
+          <Typography className="text-xs text-company-light">
             {getStatusText()}
           </Typography>
         )}

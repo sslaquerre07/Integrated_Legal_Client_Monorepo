@@ -29,14 +29,14 @@ export default function VersionHistoryItem({
       >
         <Typography
           component="span"
-          className="font-roboto-mono font-bold leading-[normal]"
+          className="font-bold leading-[normal]"
         >
           {formatDateTime(version.createdAt)}
         </Typography>
         {version.isCurrent && (
           <Typography
             component="span"
-            className="font-roboto-mono text-xs text-company-light"
+            className="text-xs text-company-light"
           >
             {messages.VersionHistory.currentVersion}
           </Typography>
