@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CircularProgress,
   Chip,
@@ -18,6 +18,7 @@ import WrappedDialog from "$src/app/components/wrapped-dialog";
 import { useSearchUsersQuery } from "$src/store/usersApi/usersApiSlice";
 import { useGrantProjectPermissionMutation } from "$src/store/projectPermissionsApi/projectPermissionsApiSlice";
 import { messages } from "$src/i18n/messages";
+import { notify } from "$src/utils/notify";
 
 type AddUserDialogProps = {
   projectId: string;
@@ -30,14 +31,24 @@ export default function AddUserDialog({
 }: AddUserDialogProps) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
+  const [debouncedEmail, setDebouncedEmail] = useState("");
   const [selectedUsers, setSelectedUsers] = useState<
     ProjectPermissionUserDto[]
   >([]);
   const [grantPermission, grantState] =
     useGrantProjectPermissionMutation();
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setDebouncedEmail(email);
+    }, 300);
+
+    return () => window.clearTimeout(timeout);
+  }, [email]);
+
   const { data: searchResults = [], isFetching } = useSearchUsersQuery(
-    { email },
-    { skip: email.trim().length === 0 },
+    { email: debouncedEmail },
+    { skip: debouncedEmail.trim().length === 0 },
   );
 
   const existingUserIds = useMemo(
@@ -58,18 +69,45 @@ export default function AddUserDialog({
   const handleClose = () => {
     setSelectedUsers([]);
     setEmail("");
+    setDebouncedEmail("");
     setOpen(false);
   };
 
   const handleAdd = async () => {
-    await Promise.all(
+    const results = await Promise.allSettled(
       selectedUsers.map(({ id }) =>
         grantPermission({ projectId, userId: id }).unwrap(),
       ),
     );
-    setSelectedUsers([]);
-    setEmail("");
-    setOpen(false);
+    const successfulCount = results.filter(
+      ({ status }) => status === "fulfilled",
+    ).length;
+    const failedUsers = selectedUsers.filter(
+      (_, index) => results[index].status === "rejected",
+    );
+
+    if (successfulCount === selectedUsers.length) {
+      notify.success(
+        messages.FoldersPage.permissions.addNotification.success.replace(
+          "{count}",
+          String(successfulCount),
+        ),
+      );
+      setSelectedUsers([]);
+      setEmail("");
+      setDebouncedEmail("");
+      setOpen(false);
+    } else if (successfulCount === 0) {
+      notify.error(messages.FoldersPage.permissions.addNotification.error);
+    } else {
+      notify.error(
+        messages.FoldersPage.permissions.addNotification.partial.replace(
+          "{successCount}",
+          String(successfulCount),
+        ).replace("{totalCount}", String(selectedUsers.length)),
+      );
+      setSelectedUsers(failedUsers);
+    }
   };
 
   return (
@@ -132,7 +170,7 @@ export default function AddUserDialog({
                     </ListItem>
                   );
                 })}
-                {searchResults.length === 0 && email.trim() ? (
+                {searchResults.length === 0 && debouncedEmail.trim() ? (
                   <ListItem>
                     <ListItemText
                       primary={messages.FoldersPage.permissions.noSearchResults}

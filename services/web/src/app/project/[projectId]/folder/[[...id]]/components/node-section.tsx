@@ -62,7 +62,6 @@ export default function NodeSection({
       {isFolderNodeSection ? (
         <Stack direction="row" className="items-center justify-between gap-3">
           <Stack direction="row" className="items-center gap-3">
-            <BackButton goBackToWhere="/project" />
             <WrappedBreadcrumbs crumbs={crumbs} />
           </Stack>
           <Button

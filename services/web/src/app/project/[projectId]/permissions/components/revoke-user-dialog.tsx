@@ -6,6 +6,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { useRevokeProjectPermissionMutation } from "$src/store/projectPermissionsApi/projectPermissionsApiSlice";
 import { messages } from "$src/i18n/messages";
 import WrappedDialog from "$src/app/components/wrapped-dialog";
+import { notify } from "$src/utils/notify";
 
 type RevokeUserDialogProps = {
   projectId: string;
@@ -23,8 +24,19 @@ export default function RevokeUserDialog({
     useRevokeProjectPermissionMutation();
 
   const handleRevoke = async () => {
-    await revokePermission({ projectId, userId }).unwrap();
-    setOpen(false);
+    try {
+      await revokePermission({ projectId, userId }).unwrap();
+      notify.success(
+        messages.FoldersPage.permissions.revokeNotification.success.replace(
+          "{email}",
+          email,
+        ),
+      );
+    } catch {
+      notify.error(messages.FoldersPage.permissions.revokeNotification.error);
+    } finally {
+      setOpen(false);
+    }
   };
 
   return (
@@ -38,7 +50,7 @@ export default function RevokeUserDialog({
       <WrappedDialog
         title={messages.FoldersPage.permissions.confirmRevokeTitle}
         content={
-          <Stack className="gap-6 pt-6">
+          <Stack className="gap-6 py-3">
             <Typography>
               {messages.FoldersPage.permissions.revokeDescription}
             </Typography>
@@ -51,6 +63,7 @@ export default function RevokeUserDialog({
             onClick={() => void handleRevoke()}
             disabled={revokeState.isLoading}
             variant="outlined"
+            color="error"
           >
             {messages.FoldersPage.permissions.confirmRevoke}
           </Button>

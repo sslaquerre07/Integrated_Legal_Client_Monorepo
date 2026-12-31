@@ -19,6 +19,17 @@ jest.mock(
   }),
 );
 
+jest.mock("$src/utils/notify", () => ({
+  notify: {
+    error: jest.fn(),
+    success: jest.fn(),
+  },
+}));
+
+const { notify: mockNotify } = jest.requireMock("$src/utils/notify") as {
+  notify: { error: jest.Mock; success: jest.Mock };
+};
+
 const { useSearchUsersQuery } = jest.requireMock(
   "$src/store/usersApi/usersApiSlice",
 ) as {
@@ -28,6 +39,8 @@ const { useSearchUsersQuery } = jest.requireMock(
 describe("AddUserDialog", () => {
   beforeEach(() => {
     mockGrantPermission.mockReset();
+    mockNotify.error.mockReset();
+    mockNotify.success.mockReset();
     mockGrantPermission.mockReturnValue({
       unwrap: () => Promise.resolve(),
     });
@@ -71,6 +84,55 @@ describe("AddUserDialog", () => {
         userId: "user-1",
       }),
     );
+  });
+
+  it("reports partial failures and retains users that failed", async () => {
+    useSearchUsersQuery.mockReturnValue({
+      data: [
+        { id: "user-1", email: "one@example.com" },
+        { id: "user-2", email: "two@example.com" },
+      ],
+      isFetching: false,
+    });
+    mockGrantPermission.mockImplementation(({ userId }) => ({
+      unwrap: () =>
+        userId === "user-1"
+          ? Promise.resolve()
+          : Promise.reject(new Error("failed")),
+    }));
+
+    renderWithProviders(
+      <AddUserDialog
+        projectId="project-1"
+        existingUsers={[]}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.FoldersPage.permissions.addUser,
+      }),
+    );
+    fireEvent.change(
+      screen.getByLabelText(messages.FoldersPage.permissions.searchByEmail),
+      { target: { value: "example" } },
+    );
+    fireEvent.click(screen.getByText("one@example.com"));
+    fireEvent.click(screen.getByText("two@example.com"));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.FoldersPage.permissions.add,
+      }),
+    );
+
+    await waitFor(() =>
+      expect(mockNotify.error).toHaveBeenCalledWith(
+        messages.FoldersPage.permissions.addNotification.partial
+          .replace("{successCount}", "1")
+          .replace("{totalCount}", "2"),
+      ),
+    );
+    expect(screen.getAllByText("two@example.com")).not.toHaveLength(0);
   });
 
   it("disables existing users in search results", () => {
