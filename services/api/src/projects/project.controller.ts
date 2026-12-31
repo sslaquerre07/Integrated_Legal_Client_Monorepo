@@ -90,8 +90,12 @@ export class ProjectController {
     @Patch(":id/archive")
     async archiveProject(
         @Param("id") id: string,
-        @Body("isArchived") isArchived: boolean
+        @Body("isArchived") isArchived: boolean,
+        @CurrentUser("isAdmin") isAdmin: boolean
     ): Promise<ProjectDto> {
+        if (!isAdmin) {
+            throw new ForbiddenException("Only admins can create projects.");
+        }
         // Will become more complex later once we add node statuses and other features
         const updatedProject = await this.projectService.updateProject(id, { isArchived: isArchived });
         return this.createProjectDto(updatedProject);
