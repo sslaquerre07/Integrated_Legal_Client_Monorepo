@@ -71,10 +71,14 @@ export class ProjectController {
      */
     @Patch(":id/rename")
     async renameProject(
-        @Param("id") id: string,
-        @Body("newName") newName: string
+        @Param("id") projectId: string,
+        @Body("newName") newName: string,
+        @CurrentUser("id") userId: string
     ): Promise<ProjectDto> {
-        const updatedProject = await this.projectService.updateProject(id, { name: newName });
+        if (!(await this.projectPermissionsService.hasPermission(projectId, userId)).hasPermission) {
+            throw new UnauthorizedException("You do not have permission to access this project.");
+        }
+        const updatedProject = await this.projectService.updateProject(projectId, { name: newName });
         return this.createProjectDto(updatedProject);
     }
 
