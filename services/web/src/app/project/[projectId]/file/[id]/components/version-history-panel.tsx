@@ -10,7 +10,7 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { messages } from "$src/i18n/messages";
 import { useAppDispatch } from "$src/store/hooks";
 import { useGetFileVersionsQuery } from "$src/store/nodesApi/nodesApiSlice";
-import { setVersionHistoryOpen } from "$src/store/versionHistoryState/versionHistoryStateSlice";
+import { setVersionHistoryOpen } from "$src/store/pdfViewerState/pdfViewerStateSlice";
 import { getErrorMessage } from "$src/utils/general-helper";
 import VersionHistoryItem from "./version-history-item";
 

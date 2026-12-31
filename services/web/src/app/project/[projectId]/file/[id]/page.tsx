@@ -14,14 +14,10 @@ import { config } from "$src/app/project/[projectId]/file/[id]/config";
 import { theme } from "$src/app/project/[projectId]/file/[id]/theme";
 import { useAppDispatch, useAppSelector } from "$src/store/hooks";
 import {
-  setCommentPageOpen,
   setPageNumber,
   toggleCommentPageOpen,
-} from "$src/store/pdfViewerState/pdfViewerStateSlice";
-import {
-  setVersionHistoryOpen,
   toggleVersionHistoryOpen,
-} from "$src/store/versionHistoryState/versionHistoryStateSlice";
+} from "$src/store/pdfViewerState/pdfViewerStateSlice";
 import CommentsPanel from "./components/comments-panel";
 import VersionHistoryPanel from "./components/version-history-panel";
 
@@ -31,7 +27,7 @@ export default function FileViewPage() {
     (state) => state.pdfViewerState.isCommentPageOpen,
   );
   const isVersionHistoryOpen = useAppSelector(
-    (state) => state.versionHistoryState.isVersionHistoryOpen,
+    (state) => state.pdfViewerState.isVersionHistoryOpen,
   );
   const stopWatchingPage = useRef<(() => void) | undefined>(undefined);
 
@@ -58,16 +54,6 @@ export default function FileViewPage() {
     version: selectedVersionId,
   });
 
-  // The sidebars are mutually exclusive
-  const toggleComments = () => {
-    dispatch(setVersionHistoryOpen(false));
-    dispatch(toggleCommentPageOpen());
-  };
-  const toggleVersionHistory = () => {
-    dispatch(setCommentPageOpen(false));
-    dispatch(toggleVersionHistoryOpen());
-  };
-
   const getStatusText = () =>
     isError
       ? `${messages.FileViewPage.errorPrefix} ${getErrorMessage(error)}`
@@ -81,9 +67,10 @@ export default function FileViewPage() {
             src={fileUrl}
             {...config}
             appState={{
-              toggleComments,
+              toggleComments: () => dispatch(toggleCommentPageOpen()),
               isCommentPageOpen,
-              toggleVersionHistory,
+              toggleVersionHistory: () =>
+                dispatch(toggleVersionHistoryOpen()),
               isVersionHistoryOpen,
             }}
             onReady={subscribeToPageChanges}

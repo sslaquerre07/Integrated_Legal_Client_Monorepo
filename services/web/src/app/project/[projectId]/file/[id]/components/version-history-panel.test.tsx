@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { renderWithProviders } from "$src/test/utils/render";
 import { makeStore } from "$src/store/store";
-import { setVersionHistoryOpen } from "$src/store/versionHistoryState/versionHistoryStateSlice";
+import { setVersionHistoryOpen } from "$src/store/pdfViewerState/pdfViewerStateSlice";
 import { useGetFileVersionsQuery } from "$src/store/nodesApi/nodesApiSlice";
 import { messages } from "$src/i18n/messages";
 import VersionHistoryPanel from "./version-history-panel";
@@ -60,7 +60,7 @@ describe("VersionHistoryPanel", () => {
       screen.getByRole("button", { name: messages.VersionHistory.collapse }),
     );
 
-    expect(store.getState().versionHistoryState.isVersionHistoryOpen).toBe(
+    expect(store.getState().pdfViewerState.isVersionHistoryOpen).toBe(
       false,
     );
   });
