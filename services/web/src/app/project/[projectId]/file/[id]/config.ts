@@ -17,7 +17,6 @@ export const config: ViewerConfig<PDFViewerState> = {
     isVersionHistoryOpen: false,
   },
 
-  // The viewer has no history icon of its own
   icons: {
     history: ["M3 12a9 9 0 1 0 3-6.7L3 8", "M3 3v5h5", "M12 7v5l4 2"],
   },
@@ -47,8 +46,8 @@ export const config: ViewerConfig<PDFViewerState> = {
     },
     commands: {
       disabledCommands: [
-        'view:rotate-clockwise',
-        'view:rotate-counterclockwise',
+        "view:rotate-clockwise",
+        "view:rotate-counterclockwise",
       ],
       commands: [
         {
@@ -57,8 +56,7 @@ export const config: ViewerConfig<PDFViewerState> = {
           icon: "comment",
           active: ({ appState }) =>
             (appState as PDFViewerState).isCommentPageOpen,
-          run: ({ appState }) =>
-            (appState as PDFViewerState).toggleComments(),
+          run: ({ appState }) => (appState as PDFViewerState).toggleComments(),
         },
         {
           id: "app:toggle-version-history",
