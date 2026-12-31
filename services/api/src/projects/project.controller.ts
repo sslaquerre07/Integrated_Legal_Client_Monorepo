@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
+import { CurrentUser } from "@nestjs/authentication";
 import { ProjectService } from "./project.service";
 import { Project } from "../common/entities/project.entity";
 import { ProjectDto } from "@repo/types";
@@ -19,12 +20,13 @@ export class ProjectController {
     }
 
     /**
-     * Retrieves all projects.
+     * Retrieves projects the current user has access to.
      */
     @Get()
-    async getAllProjects(): Promise<ProjectDto[]> {
-        // TODO: When users implemented, only get authorized projects
-        const projects = await this.projectService.getAllProjects();
+    async getAllProjects(
+        @CurrentUser("id") userId: string
+    ): Promise<ProjectDto[]> {
+        const projects = await this.projectService.getAllProjects(userId);
         return projects.map((project) => this.createProjectDto(project));
     }
 
