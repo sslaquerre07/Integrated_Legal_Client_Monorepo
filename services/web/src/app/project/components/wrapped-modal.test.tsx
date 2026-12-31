@@ -1,19 +1,27 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import WrappedModal from "./wrapped-modal";
 import { Typography } from "@mui/material";
+import { useState } from "react";
 
 function renderModal() {
-  return render(
-    <WrappedModal
-      title="Example modal"
-      content={<Typography>Modal content</Typography>}
-      trigger={(open) => (
-        <button type="button" onClick={open}>
+  function TestModal() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
           Open modal
         </button>
-      )}
-    />,
-  );
+        <WrappedModal
+          title="Example modal"
+          content={<Typography>Modal content</Typography>}
+          open={open}
+          onClose={() => setOpen(false)}
+        />
+      </>
+    );
+  }
+
+  return render(<TestModal />);
 }
 
 describe("WrappedModal", () => {

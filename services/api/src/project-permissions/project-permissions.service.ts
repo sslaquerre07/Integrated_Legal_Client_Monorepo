@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Project } from '../common/entities/project.entity';
 import { User } from '../common/entities/user.entity';
 import { UserPermission } from '../common/entities/user-permissions.entity';
+import { type ProjectPermissionUserDto } from '@repo/types';
 
 @Injectable()
 export class ProjectPermissionsService {
@@ -46,6 +47,22 @@ export class ProjectPermissionsService {
       userId,
     });
     return { hasPermission: permission !== null };
+  }
+
+  async getPermissions(
+    projectId: string,
+  ): Promise<ProjectPermissionUserDto[]> {
+    await this.projectsRepository.findOneByOrFail({ id: projectId });
+
+    const permissions = await this.permissionsRepository.find({
+      where: { projectId },
+      relations: { user: true },
+    });
+
+    return permissions.map(({ user }) => ({
+      id: user.id,
+      email: user.email,
+    }));
   }
 
   private async requireProjectAndUser(

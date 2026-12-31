@@ -11,6 +11,8 @@ const style = {
   transform: "translate(-50%, -50%)",
   width: "80%",
   maxWidth: 800,
+  maxHeight: "80vh",
+  overflow: "hidden",
   boxShadow: 24,
   p: 4,
 };
@@ -18,23 +20,18 @@ const style = {
 type WrappedModalProps = {
   title: string;
   content: React.ReactNode;
-  trigger: (open: () => void) => React.ReactNode; // The component (e.g., button) that opens the modal
+  open: boolean;
+  onClose: () => void;
 };
 
 export default function WrappedModal({
   title,
   content,
-  trigger,
+  open,
+  onClose,
 }: WrappedModalProps) {
-  const [open, setOpen] = React.useState(false);
-  const handleOpen = () => setOpen(true);
-  const handleClose = () => setOpen(false);
-
   return (
-    <>
-      {trigger(handleOpen)}
-
-      <Modal open={open} onClose={handleClose} aria-labelledby="modal-title">
+    <Modal open={open} onClose={onClose} aria-labelledby="modal-title">
         <Box sx={style} className="bg-company rounded-lg">
           <Typography
             id="modal-title"
@@ -46,7 +43,6 @@ export default function WrappedModal({
           </Typography>
           {content}
         </Box>
-      </Modal>
-    </>
+    </Modal>
   );
 }

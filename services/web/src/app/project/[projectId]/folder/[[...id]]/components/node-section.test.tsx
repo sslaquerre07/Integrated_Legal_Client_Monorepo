@@ -76,4 +76,29 @@ describe("NodeSection", () => {
       }),
     ).toHaveAttribute("href", "/project");
   });
+
+  it("shows create file and folder controls in the folder section", async () => {
+    mockUseParams.mockReturnValue({ projectId: "project-1" });
+
+    await renderSection([], true);
+
+    expect(
+      screen.getByText(messages.FoldersPage.createFolderModal.title),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.FoldersPage.createFileModal.title),
+    ).toBeInTheDocument();
+  });
+
+  it("shows manage permissions on the project-specific folder page", async () => {
+    mockUseParams.mockReturnValue({ projectId: "project-1" });
+
+    await renderSection([], true);
+
+    expect(
+      screen.getByRole("button", {
+        name: messages.ProjectsPage.managePermissionsButton.content,
+      }),
+    ).toBeInTheDocument();
+  });
 });

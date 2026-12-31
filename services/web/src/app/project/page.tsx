@@ -21,7 +21,6 @@ export default function ProjectsPage() {
   const { form, formId } = useCreateProjectForm();
 
   const [open, setOpen] = useState(false);
-
   const router = useRouter();
   const [signOut, signOutState] = useSignOutMutation();
 
