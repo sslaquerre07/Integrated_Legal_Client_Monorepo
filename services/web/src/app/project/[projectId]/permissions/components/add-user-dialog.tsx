@@ -11,10 +11,10 @@ import {
   ListItemText,
   Stack,
   TextField,
+  Button,
 } from "@mui/material";
 import type { ProjectPermissionUserDto } from "@repo/types";
-import WrappedModal from "$src/app/project/components/wrapped-modal";
-import WrappedButton from "$src/app/project/components/wrapped-button";
+import WrappedDialog from "$src/app/components/wrapped-dialog";
 import { useSearchUsersQuery } from "$src/store/usersApi/usersApiSlice";
 import { useGrantProjectPermissionMutation } from "$src/store/projectPermissionsApi/projectPermissionsApiSlice";
 import { messages } from "$src/i18n/messages";
@@ -74,11 +74,10 @@ export default function AddUserDialog({
 
   return (
     <>
-      <WrappedButton
-        content={messages.FoldersPage.permissions.addUser}
-        onClick={() => setOpen(true)}
-      />
-      <WrappedModal
+      <Button onClick={() => setOpen(true)} variant="outlined">
+        {messages.FoldersPage.permissions.addUser}
+      </Button>
+      <WrappedDialog
         title={messages.FoldersPage.permissions.addUser}
         content={
           <Stack className="h-[70vh] min-h-0 gap-4 pt-6">
@@ -86,7 +85,6 @@ export default function AddUserDialog({
               label={messages.FoldersPage.permissions.searchByEmail}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="[&_input]:text-white [&_label]:text-white"
               fullWidth
             />
             {selectedUsers.length > 0 ? (
@@ -96,12 +94,11 @@ export default function AddUserDialog({
                     key={user.id}
                     label={user.email}
                     onDelete={() => handleRemove(user.id)}
-                    className="bg-teal-400/10 text-white"
                   />
                 ))}
               </Stack>
             ) : null}
-            <Divider className="bg-white/10" />
+            <Divider />
             {isFetching ? (
               <Stack className="flex items-center justify-center py-8">
                 <CircularProgress
@@ -144,28 +141,19 @@ export default function AddUserDialog({
                 ) : null}
               </List>
             )}
-            <Stack
-              direction="row"
-              className="mt-auto items-center justify-between gap-3"
-            >
-              <Stack className="items-start">
-                <WrappedButton
-                  content={messages.FoldersPage.permissions.cancel}
-                  onClick={handleClose}
-                />
-              </Stack>
-              <Stack className="items-end">
-                <WrappedButton
-                  content={messages.FoldersPage.permissions.add}
-                  onClick={() => void handleAdd()}
-                  disabled={selectedUsers.length === 0 || grantState.isLoading}
-                />
-              </Stack>
-            </Stack>
           </Stack>
         }
         open={open}
         onClose={handleClose}
+        actionButton={
+          <Button
+            onClick={() => void handleAdd()}
+            disabled={selectedUsers.length === 0 || grantState.isLoading}
+            variant="outlined"
+          >
+            {messages.FoldersPage.permissions.add}
+          </Button>
+        }
       />
     </>
   );

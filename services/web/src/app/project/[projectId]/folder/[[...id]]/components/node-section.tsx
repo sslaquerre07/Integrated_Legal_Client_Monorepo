@@ -14,7 +14,6 @@ import NodeCard from "./node-card";
 import { useSelector } from "react-redux";
 import { selectPath } from "$src/store/nodesApi/selectors";
 import WrappedDialog from "$src/app/components/wrapped-dialog";
-import WrappedButton from "$src/app/project/components/wrapped-button";
 import { useState } from "react";
 
 type NodeSectionProps = {
@@ -66,14 +65,16 @@ export default function NodeSection({
             <BackButton goBackToWhere="/project" />
             <WrappedBreadcrumbs crumbs={crumbs} />
           </Stack>
-          <WrappedButton
-            content={messages.ProjectsPage.managePermissionsButton.content}
+          <Button
             onClick={() =>
               router.push(
                 `/project/${encodeURIComponent(projectId)}/permissions`,
               )
             }
-          />
+            variant="outlined"
+          >
+            {messages.ProjectsPage.managePermissionsButton.content}
+          </Button>
         </Stack>
       ) : null}
       <Stack spacing={2}>

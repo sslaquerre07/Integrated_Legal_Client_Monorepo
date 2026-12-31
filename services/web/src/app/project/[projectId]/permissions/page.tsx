@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import {
   CircularProgress,
+  Paper,
   Stack,
   Typography,
 } from "@mui/material";
@@ -24,7 +25,7 @@ export default function ProjectPermissionsPage() {
   if (isError) throw new Error(messages.FoldersPage.permissions.loadError);
 
   return (
-    <Stack className="bg-company min-h-screen gap-6 p-8 text-white">
+    <Stack className="min-h-screen gap-6 p-8">
       <Stack direction="row" className="items-center justify-between gap-3">
         <Stack direction="row" className="items-center gap-3">
           <BackButton goBackToWhere={`/project/${encodeURIComponent(projectId)}/folder`} />
@@ -47,10 +48,9 @@ export default function ProjectPermissionsPage() {
             {messages.FoldersPage.permissions.authenticatedUsers}
           </Typography>
           {users.map((user) => (
-            <Stack
+            <Paper
               key={user.id}
-              direction="row"
-              className="items-center justify-between gap-3 rounded-lg bg-white/5 px-4 py-3 font-roboto-mono"
+              className="flex items-center justify-between gap-3 rounded-lg px-4 py-3 font-roboto-mono"
             >
               <Typography>{user.email}</Typography>
               <RevokeUserDialog
@@ -58,10 +58,10 @@ export default function ProjectPermissionsPage() {
                 userId={user.id}
                 email={user.email}
               />
-            </Stack>
+            </Paper>
           ))}
           {users.length === 0 ? (
-            <Typography className="text-white/70">
+            <Typography>
               {messages.FoldersPage.permissions.empty}
             </Typography>
           ) : null}
