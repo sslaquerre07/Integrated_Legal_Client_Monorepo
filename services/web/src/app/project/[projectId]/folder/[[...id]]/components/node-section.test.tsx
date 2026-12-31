@@ -77,17 +77,14 @@ describe("NodeSection", () => {
     ).toHaveAttribute("href", "/project");
   });
 
-  it("shows create containers at the start of each section", async () => {
+  it("shows create file and folder controls in the folder section", async () => {
     mockUseParams.mockReturnValue({ projectId: "project-1" });
 
-    const { rerender } = await renderSection([], true);
+    await renderSection([], true);
 
     expect(
       screen.getByText(messages.FoldersPage.createFolderModal.title),
     ).toBeInTheDocument();
-
-    rerender(<NodeSection nodes={[]} />);
-
     expect(
       screen.getByText(messages.FoldersPage.createFileModal.title),
     ).toBeInTheDocument();
