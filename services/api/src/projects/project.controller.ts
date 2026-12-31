@@ -1,13 +1,15 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, UnauthorizedException } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
 import { ProjectService } from "./project.service";
+import { ProjectPermissionsService } from "../project-permissions/project-permissions.service";
 import { Project } from "../common/entities/project.entity";
 import { ProjectDto } from "@repo/types";
 
 @Controller("projects")
 export class ProjectController {
     constructor(
-        private readonly projectService: ProjectService
+        private readonly projectService: ProjectService,
+        private readonly projectPermissionsService: ProjectPermissionsService
     ) {}
 
     private createProjectDto(project: Project): ProjectDto {
@@ -36,9 +38,13 @@ export class ProjectController {
      */
     @Get(":id")
     async getProjectById(
-        @Param("id") id: string
+        @Param("id") projectId: string,
+        @CurrentUser("id") userId: string
     ): Promise<ProjectDto> {
-        const project = await this.projectService.getProjectById(id);
+        if (!(await this.projectPermissionsService.hasPermission(projectId, userId)).hasPermission) {
+            throw new UnauthorizedException("You do not have permission to access this project.");
+        }
+        const project = await this.projectService.getProjectById(projectId);
         return this.createProjectDto(project);
     }
 
@@ -48,8 +54,12 @@ export class ProjectController {
      */
     @Post()
     async createProject(
-        @Body("name") name: string
+        @Body("name") name: string,
+        @CurrentUser("isAdmin") isAdmin: boolean
     ): Promise<ProjectDto> {
+        if (!isAdmin) {
+            throw new ForbiddenException("Only admins can create projects.");
+        }
         const newProject = await this.projectService.createProject(name);
         return this.createProjectDto(newProject);
     }
