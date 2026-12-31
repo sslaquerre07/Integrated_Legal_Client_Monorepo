@@ -11,7 +11,19 @@ export class ProjectService {
     ) {}
 
     async getAllProjects(): Promise<Project[]> {
-        return this.repository.find();
+        return this.repository.find();;
+    }
+
+    async getAllProjectsByUserId(userId: string): Promise<Project[]> {
+        return this.repository
+            .createQueryBuilder("project")
+            .innerJoin(
+                "project.userPermissions",
+                "permission",
+                "permission.userId = :userId",
+                { userId },
+            )
+            .getMany();
     }
 
     async getProjectById(id: string): Promise<Project> {

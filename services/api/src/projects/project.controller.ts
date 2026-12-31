@@ -1,12 +1,15 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, UnauthorizedException } from "@nestjs/common";
+import { CurrentUser } from "@nestjs/authentication";
 import { ProjectService } from "./project.service";
+import { ProjectPermissionsService } from "../project-permissions/project-permissions.service";
 import { Project } from "../common/entities/project.entity";
 import { ProjectDto } from "@repo/types";
 
 @Controller("projects")
 export class ProjectController {
     constructor(
-        private readonly projectService: ProjectService
+        private readonly projectService: ProjectService,
+        private readonly projectPermissionsService: ProjectPermissionsService
     ) {}
 
     private createProjectDto(project: Project): ProjectDto {
@@ -19,13 +22,21 @@ export class ProjectController {
     }
 
     /**
-     * Retrieves all projects.
+     * Retrieves projects the current user has access to.
      */
     @Get()
-    async getAllProjects(): Promise<ProjectDto[]> {
-        // TODO: When users implemented, only get authorized projects
-        const projects = await this.projectService.getAllProjects();
-        return projects.map((project) => this.createProjectDto(project));
+    async getAllProjects(
+        @CurrentUser("id") userId: string,
+        @CurrentUser("isAdmin") isAdmin: boolean
+    ): Promise<ProjectDto[]> {
+        if (isAdmin) {
+            const projects = await this.projectService.getAllProjects();
+            return projects.map((project) => this.createProjectDto(project));
+        }
+        else {
+            const projects = await this.projectService.getAllProjectsByUserId(userId);
+            return projects.map((project) => this.createProjectDto(project));
+        }
     }
 
     /**
@@ -34,9 +45,14 @@ export class ProjectController {
      */
     @Get(":id")
     async getProjectById(
-        @Param("id") id: string
+        @Param("id") projectId: string,
+        @CurrentUser("id") userId: string,
+        @CurrentUser("isAdmin") isAdmin: boolean
     ): Promise<ProjectDto> {
-        const project = await this.projectService.getProjectById(id);
+        if (!(await this.projectPermissionsService.hasPermission(projectId, userId)).hasPermission && !isAdmin) {
+            throw new UnauthorizedException("You do not have permission to access this project.");
+        }
+        const project = await this.projectService.getProjectById(projectId);
         return this.createProjectDto(project);
     }
 
@@ -46,9 +62,15 @@ export class ProjectController {
      */
     @Post()
     async createProject(
-        @Body("name") name: string
+        @Body("name") name: string,
+        @CurrentUser("id") userId: string,
+        @CurrentUser("isAdmin") isAdmin: boolean
     ): Promise<ProjectDto> {
+        if (!isAdmin) {
+            throw new ForbiddenException("Only admins can create projects.");
+        }
         const newProject = await this.projectService.createProject(name);
+        this.projectPermissionsService.grant(newProject.id, userId); // Grant the creator permission to the new project
         return this.createProjectDto(newProject);
     }
 
@@ -59,10 +81,14 @@ export class ProjectController {
      */
     @Patch(":id/rename")
     async renameProject(
-        @Param("id") id: string,
-        @Body("newName") newName: string
+        @Param("id") projectId: string,
+        @Body("newName") newName: string,
+        @CurrentUser("id") userId: string
     ): Promise<ProjectDto> {
-        const updatedProject = await this.projectService.updateProject(id, { name: newName });
+        if (!(await this.projectPermissionsService.hasPermission(projectId, userId)).hasPermission) {
+            throw new UnauthorizedException("You do not have permission to access this project.");
+        }
+        const updatedProject = await this.projectService.updateProject(projectId, { name: newName });
         return this.createProjectDto(updatedProject);
     }
 
@@ -74,8 +100,12 @@ export class ProjectController {
     @Patch(":id/archive")
     async archiveProject(
         @Param("id") id: string,
-        @Body("isArchived") isArchived: boolean
+        @Body("isArchived") isArchived: boolean,
+        @CurrentUser("isAdmin") isAdmin: boolean
     ): Promise<ProjectDto> {
+        if (!isAdmin) {
+            throw new ForbiddenException("Only admins can create projects.");
+        }
         // Will become more complex later once we add node statuses and other features
         const updatedProject = await this.projectService.updateProject(id, { isArchived: isArchived });
         return this.createProjectDto(updatedProject);
@@ -87,8 +117,12 @@ export class ProjectController {
      */
     @Delete(":id")
     async deleteProject(
-        @Param("id") id: string
+        @Param("id") id: string,
+        @CurrentUser("isAdmin") isAdmin: boolean
     ): Promise<void> {
+        if (!isAdmin) {
+            throw new ForbiddenException("Only admins can create projects.");
+        }
         // TODO: Check if the project has no nodes before allowing deletion
         await this.projectService.removeProject(id);
     }
