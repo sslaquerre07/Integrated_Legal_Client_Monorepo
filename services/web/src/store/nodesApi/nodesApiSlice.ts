@@ -1,4 +1,4 @@
-import { FolderStructureDto, NodeDto } from "@repo/types";
+import { FolderStructureDto, NodeDto, VersionDto } from "@repo/types";
 import { baseApi } from "../baseApi";
 
 const nodesUrl = (path: string) => `nodes/${path}`;
@@ -36,6 +36,11 @@ export const nodesApiSlice = baseApi.injectEndpoints({
             // Return URL (pointer) to the blob object in browser memory
             return URL.createObjectURL(blob);
           },
+        }),
+      }),
+      getFileVersions: builder.query<VersionDto[], string>({
+        query: (id) => ({
+          url: nodesUrl(`file-versions/${encodeURIComponent(id)}`),
         }),
       }),
       createFile: builder.mutation<
@@ -95,6 +100,7 @@ export const nodesApiSlice = baseApi.injectEndpoints({
 export const {
   useGetFolderStructureQuery,
   useGetFileContentQuery,
+  useGetFileVersionsQuery,
   useCreateFileMutation,
   useCreateFolderMutation,
   useRenameNodeMutation,
