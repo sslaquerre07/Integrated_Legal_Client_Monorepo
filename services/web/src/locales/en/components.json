@@ -5,6 +5,11 @@
     "wrappedDialog": {
       "submitButton": "Submit",
       "cancelButton": "Cancel"
+    },
+    "modeSwitch": {
+      "switchTo": "Switch to",
+      "light": "Light",
+      "dark": "Dark"
     }
   }
 }
