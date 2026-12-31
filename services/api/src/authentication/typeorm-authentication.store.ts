@@ -48,13 +48,16 @@ export class TypeOrmAuthenticationStore implements SessionStore, EmailTokenStore
 
   async createSession(record: SessionRecord): Promise<void> {
     const metadata = (record.metadata ?? null) as Record<string, Json> | null;
-    await this.manager.insert(SessionEntity, {
-      ...record,
-      mfa: record.mfa ?? null,
-      metadata,
-    });
-    await this.manager.delete(SessionEntity, {
-      expiresAt: LessThanOrEqual(record.createdAt),
+    // Wrapping this in a transaction ensures if the delete fails, the insert fails as well
+    await this.manager.transaction(async (manager) => {
+      await manager.insert(SessionEntity, {
+        ...record,
+        mfa: record.mfa ?? null,
+        metadata,
+      });
+      await manager.delete(SessionEntity, {
+        expiresAt: LessThanOrEqual(record.createdAt),
+      });
     });
   }
 
