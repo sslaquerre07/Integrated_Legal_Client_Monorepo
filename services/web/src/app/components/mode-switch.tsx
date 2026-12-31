@@ -1,20 +1,21 @@
 'use client';
 
+import { Button } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
+import { messages } from "$src/i18n/messages";
 
 export function ModeSwitch() {
   const { mode, setMode } = useColorScheme();
   if (!mode) return null;
-
-  const next = mode === 'dark' ? 'light' : 'dark';
+  const isDarkMode = mode == 'dark';
 
   return (
-    <button
+    <Button
       type="button"
-      onClick={() => setMode(next)}
+      onClick={() => setMode(isDarkMode ? 'light' : 'dark')}
       className="fixed bottom-4 left-1/2 z-[2000] -translate-x-1/2 cursor-pointer rounded-full bg-black px-4 py-2 text-xs text-white"
     >
-      Switch to {next}
-    </button>
+      {messages.Components.modeSwitch.switchTo} {isDarkMode ? messages.Components.modeSwitch.light : messages.Components.modeSwitch.dark}
+    </Button>
   );
 }
