@@ -12,12 +12,12 @@ export class CredentialsService {
         private readonly passwordHasher: PasswordHasher,
     ) {}
 
-    async register(email: string, password: string) {
+    async register(email: string, password: string, isAdmin: boolean = false) {
         if (await this.usersService.findByEmail(email)) 
             throw new ConflictException("User already exists");
 
         // At this point the email address is not verified
-        const user = await this.usersService.createUser(email, await this.passwordHasher.hash(password));
+        const user = await this.usersService.createUser(email, await this.passwordHasher.hash(password), isAdmin);
         return this.toPublicUser(user);
     }
 
