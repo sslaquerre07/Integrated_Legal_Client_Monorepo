@@ -4,7 +4,6 @@ import { messages } from "$src/i18n/messages";
 import RevokeUserDialog from "./revoke-user-dialog";
 
 const mockRevokePermission = jest.fn();
-const mockNotify = { error: jest.fn(), success: jest.fn() };
 
 jest.mock(
   "$src/store/projectPermissionsApi/projectPermissionsApiSlice",
@@ -17,8 +16,15 @@ jest.mock(
 );
 
 jest.mock("$src/utils/notify", () => ({
-  notify: mockNotify,
+  notify: {
+    error: jest.fn(),
+    success: jest.fn(),
+  },
 }));
+
+const { notify: mockNotify } = jest.requireMock("$src/utils/notify") as {
+  notify: { error: jest.Mock; success: jest.Mock };
+};
 
 describe("RevokeUserDialog", () => {
   beforeEach(() => {
