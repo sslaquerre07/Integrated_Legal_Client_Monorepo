@@ -3,6 +3,9 @@
     "title": "Projects",
     "signOut": "Sign out",
     "signingOut": "Signing out...",
+    "managePermissionsButton": {
+        "content": "Manage Permissions"
+    },
 
     "createProjectModal": {
       "title": "Create Project"

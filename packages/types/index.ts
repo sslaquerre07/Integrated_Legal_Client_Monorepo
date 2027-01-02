@@ -4,6 +4,7 @@ export * from "./dtos/commentsDTO"
 export * from "./dtos/projectDTO"
 export * from "./dtos/projectPermissionsDTO"
 export * from "./dtos/auth.dto"
+export * from "./dtos/users.dto"
 
 // General Types
 

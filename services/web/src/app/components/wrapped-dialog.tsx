@@ -101,8 +101,8 @@ function DialogLayout({
       >
         <DialogTitle>{title}</DialogTitle>
         <DialogContent className="py-2">{content}</DialogContent>
-        <DialogActions>
-          <Button disabled={isSubmitting} onClick={onClose}>
+        <DialogActions sx={{ justifyContent: "space-between", p: 2 }}>
+          <Button variant="outlined" disabled={isSubmitting} onClick={onClose}>
             {messages.Components.wrappedDialog.cancelButton}
           </Button>
           {actionButton}

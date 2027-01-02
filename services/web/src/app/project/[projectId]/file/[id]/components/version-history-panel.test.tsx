@@ -1,0 +1,98 @@
+import { fireEvent, screen } from "@testing-library/react";
+import { renderWithProviders } from "$src/test/utils/render";
+import { makeStore } from "$src/store/store";
+import { setVersionHistoryOpen } from "$src/store/pdfViewerState/pdfViewerStateSlice";
+import { useGetFileVersionsQuery } from "$src/store/nodesApi/nodesApiSlice";
+import { messages } from "$src/i18n/messages";
+import VersionHistoryPanel from "./version-history-panel";
+
+jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
+  useGetFileVersionsQuery: jest.fn(),
+}));
+
+const mockUseGetFileVersionsQuery = useGetFileVersionsQuery as jest.Mock;
+
+const current = { id: "2", createdAt: "2023-08-23T00:45:00", isCurrent: true };
+const older = { id: "1", createdAt: "1998-08-23T00:45:00", isCurrent: false };
+
+describe("VersionHistoryPanel", () => {
+  it("lists every version and labels the current one", () => {
+    mockUseGetFileVersionsQuery.mockReturnValue({ data: [current, older] });
+
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />);
+
+    expect(mockUseGetFileVersionsQuery).toHaveBeenCalledWith("node-1");
+    expect(
+      screen.getByRole("heading", { name: messages.VersionHistory.title }),
+    ).toBeInTheDocument();
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent("August 23, 2023, 12:45AM");
+    expect(items[0]).toHaveTextContent(messages.VersionHistory.currentVersion);
+    expect(items[1]).toHaveTextContent("August 23, 1998, 12:45AM");
+    expect(items[1]).not.toHaveTextContent(
+      messages.VersionHistory.currentVersion,
+    );
+  });
+
+  it("starts on the current version", () => {
+    mockUseGetFileVersionsQuery.mockReturnValue({ data: [current, older] });
+
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />);
+
+    expect(screen.getByRole("button", { name: /2023/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: /1998/ })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("closes when collapsed", () => {
+    mockUseGetFileVersionsQuery.mockReturnValue({ data: [current] });
+    const store = makeStore();
+    store.dispatch(setVersionHistoryOpen(true));
+
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />, { store });
+    fireEvent.click(
+      screen.getByRole("button", { name: messages.VersionHistory.collapse }),
+    );
+
+    expect(store.getState().pdfViewerState.isVersionHistoryOpen).toBe(
+      false,
+    );
+  });
+
+  it("shows a loading state", () => {
+    mockUseGetFileVersionsQuery.mockReturnValue({ isLoading: true });
+
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />);
+
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+  });
+
+  it("shows the error when versions fail to load", () => {
+    mockUseGetFileVersionsQuery.mockReturnValue({
+      isError: true,
+      error: { status: 404, data: { message: "file not found" } },
+    });
+
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />);
+
+    expect(
+      screen.getByText(`${messages.VersionHistory.loadError} file not found`),
+    ).toBeInTheDocument();
+  });
+
+  it("says so when there are no versions", () => {
+    mockUseGetFileVersionsQuery.mockReturnValue({ data: [] });
+
+    renderWithProviders(<VersionHistoryPanel nodeId="node-1" onSelectVersion={jest.fn()} />);
+
+    expect(
+      screen.getByText(messages.VersionHistory.noVersions),
+    ).toBeInTheDocument();
+  });
+});

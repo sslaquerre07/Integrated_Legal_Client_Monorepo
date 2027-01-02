@@ -1,6 +1,8 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useRenameNodeMutation } from "$src/store/nodesApi/nodesApiSlice";
-import RenameNodeForm from "./rename-node-form";
+import RenameNodeForm, { useRenameNodeForm } from "./rename-node-form";
+import { renderFormDialog } from "$src/test/utils/render-form-dialog";
+import { rootFileMockData } from "$src/test/fixtures/node-test-data";
 import { messages } from "$src/i18n/messages";
 
 jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
@@ -9,51 +11,69 @@ jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
 
 const mockUseRenameNodeMutation = useRenameNodeMutation as jest.Mock;
 
+function renderForm() {
+  return renderFormDialog({
+    useForm: () => useRenameNodeForm("Original Name"),
+    title: messages.FoldersPage.renameNodeModal.title.replace(
+      "{nodeName}",
+      "Original Name",
+    ),
+    renderForm: (props) => (
+      <RenameNodeForm nodeId={rootFileMockData.id} {...props} />
+    ),
+  });
+}
+
 describe("RenameNodeForm", () => {
   const renameNode = jest.fn();
 
   beforeEach(() => {
-    renameNode.mockReset();
-    mockUseRenameNodeMutation.mockReturnValue([renameNode]);
+    renameNode.mockResolvedValue({ data: { id: rootFileMockData.id } });
+    mockUseRenameNodeMutation.mockReturnValue([
+      renameNode,
+      { isError: false },
+    ]);
   });
 
-  it("does not rename the node when the new name is empty or whitespace", () => {
-    render(<RenameNodeForm id="node-id" initialName="Original Name" />);
+  it("does not rename the node when the new name is empty or whitespace", async () => {
+    renderForm();
+    const input = screen.getByRole("textbox");
+    const submitButton = screen.getByRole("button", {
+      name: messages.Components.wrappedDialog.submitButton,
+    });
 
     for (const invalidName of ["", "   "]) {
-      fireEvent.change(screen.getByRole("textbox"), {
-        target: { value: invalidName },
+      fireEvent.change(input, { target: { value: invalidName } });
+      fireEvent.blur(input);
+      await waitFor(() => {
+        expect(
+          screen.getByText(
+            messages.FoldersPage.renameNodeModal.form.nameValidationError,
+          ),
+        ).toBeInTheDocument();
       });
-      fireEvent.click(
-        screen.getByRole("button", {
-          name: messages.FoldersPage.renameNodeModal.form.submitButtonContent,
-        }),
-      );
+      expect(submitButton).toBeDisabled();
     }
-
     expect(renameNode).not.toHaveBeenCalled();
   });
 
   it("trims the new name and sends the node id", async () => {
-    renameNode.mockResolvedValue({ data: { id: "node-id" } });
-    render(<RenameNodeForm id="node-id" initialName="Original Name" />);
+    renderForm();
     const input = screen.getByRole("textbox");
 
-    fireEvent.change(screen.getByRole("textbox"), {
-      target: { value: "  Renamed Node  " },
+    fireEvent.change(input, { target: { value: "  Renamed Node  " } });
+    fireEvent.blur(input);
+    const submitButton = screen.getByRole("button", {
+      name: messages.Components.wrappedDialog.submitButton,
     });
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: messages.FoldersPage.renameNodeModal.form.submitButtonContent,
-      }),
-    );
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(renameNode).toHaveBeenCalledWith({
-        id: "node-id",
+        id: rootFileMockData.id,
         name: "Renamed Node",
       });
-      expect(input).toHaveValue("");
     });
   });
 });

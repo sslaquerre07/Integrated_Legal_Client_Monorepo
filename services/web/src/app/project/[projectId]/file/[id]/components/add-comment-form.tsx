@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Stack, TextField } from "@mui/material";
+import { Button, Stack, TextField } from "@mui/material";
 import { useCreateCommentMutation } from "$src/store/commentsApi/commentsApiSlice";
-import WrappedButton from "$src/app/project/components/wrapped-button";
 import { messages } from "$src/i18n/messages";
 import { getErrorMessage } from "$src/utils/general-helper";
 
@@ -55,23 +54,15 @@ export default function AddCommentForm({
         slotProps={{ htmlInput: { maxLength: COMMENT_MAX_LENGTH } }}
         label={messages.Comments.newCommentLabel}
         disabled={isLoading}
-        sx={{
-          "& .MuiOutlinedInput-root": {
-            color: "white",
-            fontFamily: "var(--font-roboto-mono)",
-            backgroundColor: "#22313d",
-          },
-          "& .MuiInputLabel-root": {
-            color: "rgba(255,255,255,.65)",
-          },
-        }}
       />
       <Stack direction="row" className="justify-end">
-        <WrappedButton
-          content={messages.Comments.addComment}
+        <Button
+          variant="outlined"
           onClick={() => void addComment()}
           disabled={isLoading || !content.trim()}
-        />
+        >
+          {messages.Comments.addComment}
+        </Button>
       </Stack>
     </Stack>
   );

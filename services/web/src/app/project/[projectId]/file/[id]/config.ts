@@ -4,6 +4,8 @@ import { messages } from "$src/i18n/messages";
 export interface PDFViewerState {
   toggleComments: () => void;
   isCommentPageOpen: boolean;
+  toggleVersionHistory: () => void;
+  isVersionHistoryOpen: boolean;
 }
 
 export const config: ViewerConfig<PDFViewerState> = {
@@ -11,6 +13,12 @@ export const config: ViewerConfig<PDFViewerState> = {
   appState: {
     toggleComments: () => undefined,
     isCommentPageOpen: false,
+    toggleVersionHistory: () => undefined,
+    isVersionHistoryOpen: false,
+  },
+
+  icons: {
+    history: ["M3 12a9 9 0 1 0 3-6.7L3 8", "M3 3v5h5", "M12 7v5l4 2"],
   },
 
   layout: (layout) =>
@@ -26,6 +34,10 @@ export const config: ViewerConfig<PDFViewerState> = {
         },
         { to: "main", section: "end" },
       )
+      .add(
+        { command: "app:toggle-version-history", importance: 5 },
+        { to: "main", section: "end" },
+      )
       .remove("menu:view", { from: "main" }),
 
   plugins: {
@@ -34,8 +46,8 @@ export const config: ViewerConfig<PDFViewerState> = {
     },
     commands: {
       disabledCommands: [
-        'view:rotate-clockwise',
-        'view:rotate-counterclockwise',
+        "view:rotate-clockwise",
+        "view:rotate-counterclockwise",
       ],
       commands: [
         {
@@ -44,8 +56,16 @@ export const config: ViewerConfig<PDFViewerState> = {
           icon: "comment",
           active: ({ appState }) =>
             (appState as PDFViewerState).isCommentPageOpen,
+          run: ({ appState }) => (appState as PDFViewerState).toggleComments(),
+        },
+        {
+          id: "app:toggle-version-history",
+          label: messages.VersionHistory.title,
+          icon: "history",
+          active: ({ appState }) =>
+            (appState as PDFViewerState).isVersionHistoryOpen,
           run: ({ appState }) =>
-            (appState as PDFViewerState).toggleComments(),
+            (appState as PDFViewerState).toggleVersionHistory(),
         },
       ],
     },

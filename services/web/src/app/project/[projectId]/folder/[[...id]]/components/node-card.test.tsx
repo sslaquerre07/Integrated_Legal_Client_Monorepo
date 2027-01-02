@@ -1,7 +1,6 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import NodeCard from "./node-card";
 import { NodeDto } from "@repo/types";
-import { makeStore } from "$src/store/store";
 import {
   useDeleteNodeMutation,
   useRenameNodeMutation,
@@ -10,52 +9,61 @@ import {
   rootFileMockData,
   rootFolderMockData,
 } from "$src/test/fixtures/node-test-data";
-import { renderWithProviders } from "$src/test/utils/render";
+import { projectMockData } from "$src/test/fixtures/project-test-data";
 import { messages } from "$src/i18n/messages";
 
-// Keep the real API slice for the store, but replace the mutation hook so the
-// test verifies the component's request without possibility of making a network call
-jest.mock("$src/store/nodesApi/nodesApiSlice", () => {
-  const actual = jest.requireActual("$src/store/nodesApi/nodesApiSlice");
-  return {
-    ...actual,
-    useDeleteNodeMutation: jest.fn(),
-    useRenameNodeMutation: jest.fn(),
-  };
-});
+jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
+  useDeleteNodeMutation: jest.fn(),
+  useRenameNodeMutation: jest.fn(),
+}));
 
 describe("NodeCard", () => {
   const deleteNodeMutation = jest.fn();
   const renameNodeMutation = jest.fn();
 
   beforeEach(() => {
-    deleteNodeMutation.mockReset();
-    renameNodeMutation.mockReset();
+    deleteNodeMutation.mockResolvedValue({ data: undefined });
     renameNodeMutation.mockResolvedValue({
       data: { id: rootFileMockData.id },
     });
     // RTK Query hooks return the trigger function as the first tuple item.
     (useDeleteNodeMutation as jest.Mock).mockReturnValue([deleteNodeMutation]);
-    (useRenameNodeMutation as jest.Mock).mockReturnValue([renameNodeMutation]);
+    (useRenameNodeMutation as jest.Mock).mockReturnValue([
+      renameNodeMutation,
+      { isError: false },
+    ]);
   });
 
-  const renderNodeCard = (node: NodeDto) => {
-    const store = makeStore();
+  const renderNodeCard = async (node: NodeDto) => {
     const determineNavigationPath = (nodeId: string) =>
       nodeId === rootFolderMockData.id
-        ? `/project/project-1/folder/${nodeId}`
-        : `/project/project-1/file/${nodeId}`;
-    return renderWithProviders(
+        ? `/project/${projectMockData.id}/folder/${nodeId}`
+        : `/project/${projectMockData.id}/file/${nodeId}`;
+    const rendered = render(
       <NodeCard
         node={node}
         determineNavigationPath={determineNavigationPath}
       />,
-      { store },
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    return rendered;
+  };
+
+  const openNodeMenu = (node: NodeDto) => {
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.FoldersPage.nodeCard.menuButton.replace(
+          "{nodeName}",
+          node.name,
+        ),
+      }),
     );
   };
 
-  it("renders folder and file content with the appropriate icon", () => {
-    const { rerender } = renderNodeCard(rootFolderMockData);
+  it("renders folder and file content with the appropriate icon", async () => {
+    const { rerender } = await renderNodeCard(rootFolderMockData);
 
     expect(screen.getByText(rootFolderMockData.name)).toBeInTheDocument();
     expect(screen.getByTestId("FolderIcon")).toBeInTheDocument();
@@ -64,39 +72,56 @@ describe("NodeCard", () => {
       <NodeCard
         node={rootFileMockData}
         determineNavigationPath={(nodeId) =>
-          `/project/project-1/file/${nodeId}`
+          `/project/${projectMockData.id}/file/${nodeId}`
         }
       />,
     );
+    await act(async () => {
+      await Promise.resolve();
+    });
 
     expect(screen.getByText(rootFileMockData.name)).toBeInTheDocument();
     expect(screen.queryByTestId("FolderIcon")).not.toBeInTheDocument();
   });
 
-  it("deletes the node when the delete button is clicked", () => {
-    renderNodeCard(rootFileMockData);
+  it("deletes the node after confirmation from the actions menu", async () => {
+    await renderNodeCard(rootFileMockData);
 
+    openNodeMenu(rootFileMockData);
     fireEvent.click(
-      screen.getByRole("button", { name: messages.FoldersPage.nodeCard.delete }),
+      screen.getByRole("menuitem", {
+        name: messages.FoldersPage.nodeCard.delete,
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: messages.FoldersPage.nodeCard.deleteModal.deleteButton,
+      }),
     );
 
-    expect(deleteNodeMutation).toHaveBeenCalledWith(rootFileMockData.id);
+    await waitFor(() => {
+      expect(deleteNodeMutation).toHaveBeenCalledWith(rootFileMockData.id);
+    });
   });
 
   it("renames the node", async () => {
-    renderNodeCard(rootFileMockData);
+    await renderNodeCard(rootFileMockData);
 
+    openNodeMenu(rootFileMockData);
     fireEvent.click(
-      screen.getByRole("button", { name: messages.FoldersPage.nodeCard.rename }),
+      screen.getByRole("menuitem", {
+        name: messages.FoldersPage.nodeCard.rename,
+      }),
     );
     fireEvent.change(screen.getByRole("textbox"), {
       target: { value: "  Renamed File  " },
     });
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: messages.FoldersPage.renameNodeModal.form.submitButtonContent,
-      }),
-    );
+    const submitButton = screen.getByRole("button", {
+      name: messages.Components.wrappedDialog.submitButton,
+    });
+    fireEvent.blur(screen.getByRole("textbox"));
+    await waitFor(() => expect(submitButton).toBeEnabled());
+    fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(renameNodeMutation).toHaveBeenCalledWith({
@@ -106,14 +131,14 @@ describe("NodeCard", () => {
     });
   });
 
-  it("links folder content to its route", () => {
-    renderNodeCard(rootFolderMockData);
+  it("links folder content to its route", async () => {
+    await renderNodeCard(rootFolderMockData);
 
     expect(
       screen.getByRole("link", { name: rootFolderMockData.name }),
     ).toHaveAttribute(
       "href",
-      `/project/project-1/folder/${rootFolderMockData.id}`,
+      `/project/${projectMockData.id}/folder/${rootFolderMockData.id}`,
     );
   });
 });

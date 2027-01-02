@@ -24,18 +24,12 @@ export default function CommentsPanel({ nodeId }: CommentsPanelProps) {
   return (
     <Stack
       component="aside"
-      className="shrink-0 bg-company overflow-hidden"
-      sx={{
-        height: "100%",
-        width: "32%",
-        minWidth: "18rem",
-        maxWidth: "28rem",
-        borderLeft: "1px solid rgba(255,255,255,.15)",
-      }}
+      className="h-full shrink-0 overflow-hidden border-x border-company bg-company-darkest"
+      sx={{ width: "35%", minWidth: "18rem", maxWidth: "505px" }}
     >
       <Stack
         direction="row"
-        className="items-center justify-between px-5 py-4"
+        className="items-center justify-between px-5 py-3"
         sx={{ borderBottom: "1px solid rgba(255,255,255,.15)" }}
       >
         <Typography variant="h5" sx={{ fontFamily: "inherit", fontWeight: 700 }}>

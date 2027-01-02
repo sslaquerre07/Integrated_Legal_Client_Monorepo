@@ -20,6 +20,7 @@ import { AuthenticationGuard, AuthenticationModule } from '@nestjs/authenticatio
 import { FileTemplateEngine, LogMailTransport, MailModule } from '@nestjs/mail';
 import { join } from 'node:path';
 import { ActiveUserGuard } from './common/guards/active-user.guard';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -60,6 +61,7 @@ import { ActiveUserGuard } from './common/guards/active-user.guard';
     ProjectModule,
     ProjectPermissionsModule,
     StorageModule,
+    UsersModule,
     AuthModule
   ],
   providers: [

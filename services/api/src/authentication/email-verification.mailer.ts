@@ -2,7 +2,7 @@
 import { Injectable } from '@nestjs/common';
 import { AuthenticationRegistry, EmailVerificationHandler, type EmailVerificationLink } from '@nestjs/authentication';
 import { Mailer, type Mailable } from '@nestjs/mail';
-import { UsersService } from './users.service';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class VerifyEmailMail implements Mailable<EmailVerificationLink> {
