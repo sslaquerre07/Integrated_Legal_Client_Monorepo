@@ -42,7 +42,7 @@ export const commentsApiSlice = baseApi.injectEndpoints({
         method: "PATCH",
         body: { content },
       }),
-      invalidatesTags: ["Comment"],
+      invalidatesTags: (_result, error) => (error ? [] : ["Comment"]), // does not refetch on failed req
     }),
     deleteComment: builder.mutation<boolean, string>({
       query: (id) => ({
