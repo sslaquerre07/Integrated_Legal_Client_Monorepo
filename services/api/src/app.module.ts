@@ -7,6 +7,7 @@ import { ItemNode } from './common/entities/node.entity';
 import { Project } from './common/entities/project.entity';
 import { Version } from './common/entities/version.entity';
 import { Comment } from './common/entities/comment.entity';
+import { SessionEntity, EmailTokenEntity } from './common/entities/authentication.entity';
 import { CommentsModule } from './comments/comments.modules';
 import { getDatabaseConfig } from './database.config';
 import { ProjectModule } from './projects/project.module';
@@ -30,14 +31,11 @@ import { UsersModule } from './users/users.module';
       useFactory: async (configService: ConfigService) => {
         return {
           ...getDatabaseConfig((name) => configService.get<string>(name)),
-          entities: [ItemNode, Project, Version, Comment, User, UserPermission],
+          entities: [ItemNode, Project, Version, Comment, User, UserPermission, SessionEntity, EmailTokenEntity],
         };
       },
     }),
     AuthenticationModule.forRoot({
-      // TODO: Implement a persistent storage mechanism, this means if a backend instance
-      // fails in the cloud, all sessions will be lost (just a temporary workaround for now)
-      allowInMemoryStorage: true,
       session: {
         absoluteTtl: '1d', // Signed out after 1 day automatically no matter how active the user is
         idleTtl: '1h', // Signed out after 1 hour of inactivity
