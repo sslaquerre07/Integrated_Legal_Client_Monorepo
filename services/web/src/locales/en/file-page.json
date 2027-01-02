@@ -19,7 +19,7 @@
     "addCommentError": "Failed to add comment:",
     "editComment": "Edit comment",
     "editCommentLabel": "Edit comment",
-    "characterCount": "Characters: {count}/{max}",
+    "characterCounter": "Characters: {count}/{max}",
     "saveComment": "Save",
     "cancelEdit": "Cancel",
     "updateCommentError": "Failed to update comment:",

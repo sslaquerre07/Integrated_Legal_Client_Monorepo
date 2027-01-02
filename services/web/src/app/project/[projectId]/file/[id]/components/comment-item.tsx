@@ -7,7 +7,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import type { CommentDTO } from "@repo/types";
 import { useDeleteCommentMutation } from "$src/store/commentsApi/commentsApiSlice";
 import { messages } from "$src/i18n/messages";
-import CharacterCount from "$src/app/project/[projectId]/file/[id]/components/character-count";
+import CharacterCounter from "$src/app/project/[projectId]/file/[id]/components/character-counter";
 import EditCommentForm from "$src/app/project/[projectId]/file/[id]/components/edit-comment-form";
 
 interface CommentItemProps {
@@ -83,7 +83,7 @@ export default function CommentItem({
         >
           {formattedCreatedAt}
         </Typography>
-        {isEditing && <CharacterCount content={draft} />}
+        {isEditing && <CharacterCounter content={draft} />}
       </Stack>
     </Stack>
   );

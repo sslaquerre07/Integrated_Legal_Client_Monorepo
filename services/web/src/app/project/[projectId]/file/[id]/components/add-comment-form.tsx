@@ -6,7 +6,7 @@ import { useCreateCommentMutation } from "$src/store/commentsApi/commentsApiSlic
 import { messages } from "$src/i18n/messages";
 import { getErrorMessage } from "$src/utils/general-helper";
 import { COMMENT_MAX_LENGTH } from "$src/app/project/[projectId]/file/[id]/constants";
-import CharacterCount from "$src/app/project/[projectId]/file/[id]/components/character-count";
+import CharacterCounter from "$src/app/project/[projectId]/file/[id]/components/character-counter";
 
 interface AddCommentFormProps {
   nodeId: string;
@@ -56,7 +56,7 @@ export default function AddCommentForm({
         disabled={isLoading}
       />
       <Stack direction="row" className="items-center justify-between gap-3">
-        <CharacterCount content={content} />
+        <CharacterCounter content={content} />
         <Button
           variant="outlined"
           onClick={() => void addComment()}
