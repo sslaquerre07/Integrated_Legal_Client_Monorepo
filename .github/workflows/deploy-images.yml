@@ -107,7 +107,7 @@ jobs:
       - name: Update Backend Image Tag If Changed
         if: github.event_name == 'push' && env.CONDITION_BACKEND == 'true'
         run: |
-          cd terraform/
+          cd terraform/environments/stg
           python3 -c '
           import re
           with open("main.tf", "r") as f:
@@ -120,7 +120,7 @@ jobs:
       - name: Update Frontend Image Tag If Changed
         if: github.event_name == 'push' && env.CONDITION_FRONTEND == 'true'
         run: |
-          cd terraform/
+          cd terraform/environments/stg
           python3 -c '
           import re
           with open("main.tf", "r") as f:
