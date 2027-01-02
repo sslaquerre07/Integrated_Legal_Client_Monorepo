@@ -97,4 +97,57 @@ describe("CommentsPanel editing", () => {
       screen.getByRole("textbox", { name: messages.Comments.editCommentLabel }),
     ).toHaveValue("  Edited comment  ");
   });
+
+  it("saves only the chosen comment and keeps other open edits", async () => {
+    const contents: Record<string, string> = { "1": "First", "2": "Second" };
+    // Holds back the reload that follows the update until the test lets it finish
+    let finishReload = () => {};
+    let reload = Promise.resolve();
+    mockBaseQuery.mockImplementation(async ({ url, method, body }) => {
+      if (method === "PATCH") {
+        contents[url.split("/").pop()] = body.content;
+        reload = new Promise((resolve) => (finishReload = resolve));
+        return { data: null };
+      }
+      await reload;
+      return {
+        data: Object.entries(contents).map(([id, content]) => [
+          { id, page: 3, content, createdAt: "2025-01-01T12:00:00Z" },
+        ]),
+      };
+    });
+    const store = makeStore();
+    store.dispatch(setPageNumber(3));
+    renderWithProviders(<CommentsPanel nodeId="node-1" />, { store });
+
+    const editButtons = await screen.findAllByRole("button", {
+      name: messages.Comments.editComment,
+    });
+    editButtons.forEach((button) => fireEvent.click(button));
+    const [firstInput, secondInput] = screen.getAllByRole("textbox", {
+      name: messages.Comments.editCommentLabel,
+    });
+    fireEvent.change(firstInput, { target: { value: "First edited" } });
+    fireEvent.change(secondInput, { target: { value: "Second unsaved" } });
+    fireEvent.click(
+      screen.getAllByRole("button", { name: messages.Comments.saveComment })[0],
+    );
+
+    // Only the saved comment shows a spinner while its new text loads
+    await waitFor(() => expect(firstInput).not.toBeInTheDocument());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(screen.getAllByRole("progressbar")).toHaveLength(1);
+    expect(screen.queryByText("First")).not.toBeInTheDocument();
+    expect(secondInput).toBeInTheDocument();
+
+    finishReload();
+    expect(
+      await screen.findByText("First edited", { ignore: "textarea" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", { name: messages.Comments.editCommentLabel }),
+    ).toHaveValue("Second unsaved");
+    expect(contents).toEqual({ "1": "First edited", "2": "Second" });
+  });
 });

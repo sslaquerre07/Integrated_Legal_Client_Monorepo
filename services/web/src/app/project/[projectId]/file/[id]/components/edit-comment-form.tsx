@@ -12,6 +12,7 @@ interface EditCommentFormProps {
   comment: CommentDTO;
   content: string;
   onContentChange: (content: string) => void;
+  onUpdated: () => void;
   onClose: () => void;
 }
 
@@ -19,6 +20,7 @@ export default function EditCommentForm({
   comment,
   content,
   onContentChange,
+  onUpdated,
   onClose,
 }: EditCommentFormProps) {
   const [updateComment, { isLoading }] = useUpdateCommentMutation();
@@ -33,7 +35,10 @@ export default function EditCommentForm({
 
     void updateComment({ id: comment.id, content: trimmedContent })
       .unwrap()
-      .then(onClose)
+      .then(() => {
+        onUpdated();
+        onClose();
+      })
       .catch((error) => {
         notify.error(
           `${messages.Comments.updateCommentError} ${getErrorMessage(error)}`,

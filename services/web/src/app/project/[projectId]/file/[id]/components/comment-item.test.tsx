@@ -18,8 +18,18 @@ const mockUseDeleteCommentMutation =
 const mockDeleteComment = jest.fn();
 const mockUpdateComment = jest.fn();
 
+function renderCommentItem() {
+  renderWithProviders(
+    <CommentItem
+      comment={commentMockData}
+      isReloading={false}
+      onUpdated={jest.fn()}
+    />,
+  );
+}
+
 function openEditForm() {
-  renderWithProviders(<CommentItem comment={commentMockData} />);
+  renderCommentItem();
   fireEvent.click(
     screen.getByRole("button", { name: messages.Comments.editComment }),
   );
@@ -46,7 +56,7 @@ describe("CommentItem", () => {
   });
 
   it("shows comment content and delete action", () => {
-    renderWithProviders(<CommentItem comment={commentMockData} />);
+    renderCommentItem();
 
     expect(screen.getByText("Test comment")).toBeInTheDocument();
     fireEvent.click(

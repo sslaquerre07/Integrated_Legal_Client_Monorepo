@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CircularProgress, Stack, Typography } from "@mui/material";
 import { useGetPageCommentsQuery } from "$src/store/commentsApi/commentsApiSlice";
 import { useAppSelector } from "$src/store/hooks";
@@ -15,11 +16,20 @@ export default function CommentsPanel({ nodeId }: CommentsPanelProps) {
   const pageNumber = useAppSelector(
     (state) => state.pdfViewerState.pageNumber,
   );
-  const { data: threads, isLoading, isFetching, isError } =
+  const { data: threads, currentData, isFetching, isError, refetch } =
     useGetPageCommentsQuery(
       { id: nodeId, page: pageNumber ?? 0 },
       { skip: pageNumber === null },
     );
+
+  const isLoadingPage = isFetching && !currentData;
+
+  const [reloadingIds, setReloadingIds] = useState<string[]>([]);
+  const reloadComment = async (id: string) => {
+    setReloadingIds((ids) => [...ids, id]);
+    await refetch();
+    setReloadingIds((ids) => ids.filter((reloadingId) => reloadingId !== id));
+  };
 
   return (
     <Stack
@@ -38,7 +48,7 @@ export default function CommentsPanel({ nodeId }: CommentsPanelProps) {
       </Stack>
 
       <Stack className="flex-1 min-h-0 overflow-y-auto gap-3 p-4">
-        {isLoading || isFetching ? (
+        {isLoadingPage ? (
           <CircularProgress size="1.5rem" sx={{ color: "#2dd4bf" }} />
         ) : threads?.length ? (
           threads.map((thread) =>
@@ -46,6 +56,8 @@ export default function CommentsPanel({ nodeId }: CommentsPanelProps) {
               <CommentItem
                 key={`${comment.id}`}
                 comment={comment}
+                isReloading={reloadingIds.includes(comment.id)}
+                onUpdated={() => void reloadComment(comment.id)}
               />
             )),
           )
