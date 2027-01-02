@@ -29,6 +29,10 @@ export default function FileViewPage() {
   const isVersionHistoryOpen = useAppSelector(
     (state) => state.pdfViewerState.isVersionHistoryOpen,
   );
+
+  const [hasOpenedComments, setHasOpenedComments] = useState(false);
+  if (isCommentPageOpen && !hasOpenedComments) setHasOpenedComments(true);
+
   const stopWatchingPage = useRef<(() => void) | undefined>(undefined);
 
   const subscribeToPageChanges = (viewer: Viewer) => {
@@ -88,7 +92,11 @@ export default function FileViewPage() {
           </Stack>
         )}
       </Stack>
-      {isCommentPageOpen && <CommentsPanel nodeId={id} />}
+      {hasOpenedComments && (
+        <div className="contents" hidden={!isCommentPageOpen}>
+          <CommentsPanel nodeId={id} />
+        </div>
+      )}
       {isVersionHistoryOpen && (
         <VersionHistoryPanel
           nodeId={id}
