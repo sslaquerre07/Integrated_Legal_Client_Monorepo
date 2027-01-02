@@ -17,6 +17,12 @@
     "newCommentLabel": "New comment",
     "addComment": "Add comment",
     "addCommentError": "Failed to add comment:",
+    "editComment": "Edit comment",
+    "editCommentLabel": "Edit comment",
+    "characterCounter": "Characters: {count}/{max}",
+    "saveComment": "Save",
+    "cancelEdit": "Cancel",
+    "updateCommentError": "Failed to update comment:",
     "deleteComment": "Delete comment",
     "unknownDate": "Unknown date"
   }

@@ -5,8 +5,8 @@ import { Button, Stack, TextField } from "@mui/material";
 import { useCreateCommentMutation } from "$src/store/commentsApi/commentsApiSlice";
 import { messages } from "$src/i18n/messages";
 import { getErrorMessage } from "$src/utils/general-helper";
-
-const COMMENT_MAX_LENGTH = 250;
+import { COMMENT_MAX_LENGTH } from "$src/app/project/[projectId]/file/[id]/constants";
+import CharacterCounter from "$src/app/project/[projectId]/file/[id]/components/character-counter";
 
 interface AddCommentFormProps {
   nodeId: string;
@@ -55,7 +55,8 @@ export default function AddCommentForm({
         label={messages.Comments.newCommentLabel}
         disabled={isLoading}
       />
-      <Stack direction="row" className="justify-end">
+      <Stack direction="row" className="items-center justify-between gap-3">
+        <CharacterCounter content={content} />
         <Button
           variant="outlined"
           onClick={() => void addComment()}

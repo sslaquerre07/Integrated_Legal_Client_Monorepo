@@ -94,6 +94,21 @@ describe("AddCommentForm", () => {
     alertSpy.mockRestore();
   });
 
+  it("keeps count of the characters while writing a comment", () => {
+    renderWithProviders(
+      <AddCommentForm nodeId="node-1" pageNumber={3} />,
+    );
+
+    expect(screen.getByText("Characters: 0/250")).toBeInTheDocument();
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: messages.Comments.newCommentLabel,
+      }),
+      { target: { value: "New comment" } },
+    );
+    expect(screen.getByText("Characters: 11/250")).toBeInTheDocument();
+  });
+
   it("limits comment content to 250 characters", () => {
     renderWithProviders(
       <AddCommentForm nodeId="node-1" pageNumber={3} />,

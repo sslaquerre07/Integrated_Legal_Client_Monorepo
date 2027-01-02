@@ -6,6 +6,7 @@
       "submitButton": "Submit",
       "cancelButton": "Cancel"
     },
+    "networkError": "Could not reach the server. Check your internet connection and try again.",
     "modeSwitch": {
       "switchTo": "Switch to",
       "light": "Light",

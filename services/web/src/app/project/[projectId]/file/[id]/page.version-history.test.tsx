@@ -8,10 +8,20 @@ import {
 import { renderWithProviders } from "$src/test/utils/render";
 import { mockUseParams } from "$src/test/mocks/next-navigation";
 import { messages } from "$src/i18n/messages";
+import { makeStore } from "$src/store/store";
+import { setPageNumber } from "$src/store/pdfViewerState/pdfViewerStateSlice";
+import { useGetPageCommentsQuery } from "$src/store/commentsApi/commentsApiSlice";
 
 jest.mock("$src/store/nodesApi/nodesApiSlice", () => ({
   useGetFileContentQuery: jest.fn(),
   useGetFileVersionsQuery: jest.fn(),
+}));
+
+jest.mock("$src/store/commentsApi/commentsApiSlice", () => ({
+  useGetPageCommentsQuery: jest.fn(() => ({ data: [] })),
+  useCreateCommentMutation: jest.fn(() => [jest.fn(), { isLoading: false }]),
+  useUpdateCommentMutation: jest.fn(() => [jest.fn(), { isLoading: false }]),
+  useDeleteCommentMutation: jest.fn(() => [jest.fn(), { isLoading: false }]),
 }));
 
 // The real viewer loads a WebAssembly PDF engine, which jsdom can't run.
@@ -130,7 +140,46 @@ describe("FileViewPage version history", () => {
       screen.getByRole("button", { name: messages.VersionHistory.title }),
     );
     expect(screen.getByRole("heading", historyHeading)).toBeInTheDocument();
-    expect(screen.queryByText(commentsTitle)).not.toBeInTheDocument();
+    expect(screen.getByText(commentsTitle)).not.toBeVisible();
+  });
+
+  it("keeps unsaved comment text while version history is open", async () => {
+    mockUseParams.mockReturnValue({ projectId: "project-1", id: "file-123" });
+    (useGetFileContentQuery as jest.Mock).mockReturnValue({ data: "blob:x" });
+    (useGetFileVersionsQuery as jest.Mock).mockReturnValue({ data: versions });
+    (useGetPageCommentsQuery as jest.Mock).mockReturnValue({
+      data: [
+        [{ id: "1", page: 3, content: "Original", createdAt: new Date() }],
+      ],
+    });
+    const store = makeStore();
+    store.dispatch(setPageNumber(3));
+    await act(async () => {
+      renderWithProviders(<FileViewPage />, { store });
+    });
+    const clickButton = (name: string) =>
+      fireEvent.click(screen.getByRole("button", { name }));
+    const getInput = (name: string) => screen.getByRole("textbox", { name });
+
+    clickButton(messages.Comments.title);
+    clickButton(messages.Comments.editComment);
+    fireEvent.change(getInput(messages.Comments.editCommentLabel), {
+      target: { value: "Unsaved edit" },
+    });
+    fireEvent.change(getInput(messages.Comments.newCommentLabel), {
+      target: { value: "Unsaved comment" },
+    });
+
+    clickButton(messages.VersionHistory.title);
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+
+    clickButton(messages.Comments.title);
+    expect(getInput(messages.Comments.editCommentLabel)).toHaveValue(
+      "Unsaved edit",
+    );
+    expect(getInput(messages.Comments.newCommentLabel)).toHaveValue(
+      "Unsaved comment",
+    );
   });
 
   it("opens from the toolbar, collapses from the panel and reopens", async () => {
