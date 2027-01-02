@@ -107,27 +107,37 @@ jobs:
       - name: Update Backend Image Tag If Changed
         if: github.event_name == 'push' && env.CONDITION_BACKEND == 'true'
         run: |
-          cd terraform/
           python3 -c '
           import re
-          with open("main.tf", "r") as f:
-              content = f.read()
-          new_content = re.sub(r"(application-images-fe-and-be/backend:)[^\"]+", r"\g<1>${{ github.sha }}", content)
-          with open("main.tf", "w") as f:
-              f.write(new_content)
+          from pathlib import Path
+          sha = "${{ github.sha }}"
+          for environment in ("stg", "prd"):
+              main_tf = Path("terraform/environments") / environment / "main.tf"
+              content = main_tf.read_text()
+              new_content = re.sub(
+                  r"(application-images-fe-and-be/backend:)[^\"]+",
+                  lambda match: match.group(1) + sha,
+                  content,
+              )
+              main_tf.write_text(new_content)
           '
 
       - name: Update Frontend Image Tag If Changed
         if: github.event_name == 'push' && env.CONDITION_FRONTEND == 'true'
         run: |
-          cd terraform/
           python3 -c '
           import re
-          with open("main.tf", "r") as f:
-              content = f.read()
-          new_content = re.sub(r"(application-images-fe-and-be/frontend:)[^\"]+", r"\g<1>${{ github.sha }}", content)
-          with open("main.tf", "w") as f:
-              f.write(new_content)
+          from pathlib import Path
+          sha = "${{ github.sha }}"
+          for environment in ("stg", "prd"):
+              main_tf = Path("terraform/environments") / environment / "main.tf"
+              content = main_tf.read_text()
+              new_content = re.sub(
+                  r"(application-images-fe-and-be/frontend:)[^\"]+",
+                  lambda match: match.group(1) + sha,
+                  content,
+              )
+              main_tf.write_text(new_content)
           '
 
       - name: Create Pull Request with Image Tag Update
